@@ -1,4 +1,4 @@
-# Florida Fishing engineering and verification
+# EC Fishing engineering and verification
 
 Stefan Bayne · December 6, 2026
 
@@ -40,9 +40,9 @@ Record the device model, OS, version and build, date, expected result, and obser
 | Check | Pass condition |
 | --- | --- |
 | Launch and theme | Static launch hands off without a blank flash. System, Light, and Dark cover the map and every screen. Relaunch keeps the chosen mode. |
-| Search and selection | Search Fort Walton Beach or Okaloosa Island. The filtered map and list agree, the selected record stays in sync, and clearing search restores the list. |
+| Search and selection | Search Fort Walton Beach, Okaloosa Island, Navarre, Destin, Niceville, and Santa Rosa Beach. The map frames the filtered results when you return from the list, and clearing search restores the regional view. |
 | Optional location | Decline the prompt and keep browsing. Test approximate location and unavailable location states. |
-| Access and navigation | Check Island Pier license coverage, Ross Marler’s accessible platform, Liza Jackson fishing hours, John Beasley beach access, and the Okaloosa Day Use Area entrance and license requirement. Confirm Apple Maps resolves each published parking destination. |
+| Access and navigation | Check both license-covered piers, Henderson Beach’s required day-use reservation, and visitor parking at the new sites. Confirm Apple Maps resolves each published parking destination. Okaloosa Day Use Area and Thomas Pilcher Park use checked access coordinates because the street addresses resolve to highway segments. |
 | Saved and offline | Save a spot, relaunch, go offline, and read the spot’s access details. Removing it updates both tabs. |
 | Weather and alerts | Check the next hours against the NWS point forecast. Verify Central Time and missing rain values. Exercise an active alert, an empty response, a failed request, and expired cached data. Check that an alert failure never reads like an all-clear. |
 | Tides | Confirm named station and Central Time against NOAA, including a device set to Eastern Time. Verify the high/low-only view without an hourly curve. Lose connectivity, confirm the rest of the page still works, then recover through retry. |
@@ -53,7 +53,7 @@ The app needs location permission only for recentering on the visitor. Audit the
 
 ## First build QA
 
-December 6, 2026 · iPhone 17 Pro running iOS 27.3 · Florida Fishing 1.0 (1)
+December 6, 2026 · iPhone 17 Pro running iOS 27.3 · Florida Fishing 1.0 (1), before the EC Fishing rename
 
 - Built the Release configuration with Xcode 27.1, installed it on the physical iPhone, and launched it. Captured and inspected the native Explore screen in Light and Dark. The map loaded, displayed the five catalog pins, and showed the selected spot.
 - Ran the app’s catalog and network decoders against the bundled records and live services. All five spots returned hourly NWS forecasts. Point alerts decoded, including empty results. Both assigned stations returned hourly and high/low tide predictions. The Destin sample verified a high/low-only station.

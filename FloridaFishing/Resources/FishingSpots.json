@@ -42,30 +42,6 @@
     "tideStation": null
   },
   {
-    "id": "liza-jackson",
-    "name": "Liza Jackson Park",
-    "town": "Fort Walton Beach",
-    "access": "pier",
-    "latitude": 30.40573117,
-    "longitude": -86.63742,
-    "parking": "Liza Jackson Park entrance",
-    "directionsQuery": "Liza Jackson Park, 338 Miracle Strip Parkway, Fort Walton Beach, FL",
-    "fees": "Check city park information",
-    "hours": "Sunrise to 9 PM",
-    "license": "Check FWC visitor license rules",
-    "licenseCovered": false,
-    "accessNote": "Use the fishing pier during park hours. The boat ramp has separate hours.",
-    "sources": [
-      "https://www.fwb.org/Facilities/Facility/Details/Liza-Jackson-Park-31"
-    ],
-    "checkedOn": "Dec 6, 2026",
-    "tideStation": {
-      "id": "8729572",
-      "name": "Mary Esther, Santa Rosa Sound",
-      "hourly": true
-    }
-  },
-  {
     "id": "john-beasley",
     "name": "John Beasley Park",
     "town": "Okaloosa Island",
@@ -90,8 +66,8 @@
     "name": "Okaloosa Day Use Area",
     "town": "Okaloosa Island",
     "access": "shore",
-    "latitude": 30.3971,
-    "longitude": -86.5612,
+    "latitude": 30.3978,
+    "longitude": -86.5826,
     "parking": "Day Use Area entrance on US 98",
     "directionsQuery": "Okaloosa Day Use Area, US 98, Fort Walton Beach, FL",
     "fees": "National seashore entry fee or pass",
@@ -107,6 +83,142 @@
       "id": "8729547",
       "name": "Okaloosa Island",
       "hourly": true
+    },
+    "parkingCoordinate": {
+      "latitude": 30.395439,
+      "longitude": -86.57825
+    }
+  },
+  {
+    "id": "fort-walton-landing",
+    "name": "Fort Walton Beach Landing",
+    "town": "Fort Walton Beach",
+    "access": "pier",
+    "latitude": 30.402052,
+    "longitude": -86.606542,
+    "parking": "East-side visitor lot",
+    "directionsQuery": "Fort Walton Beach Landing, 131 Brooks Street SE, Fort Walton Beach, FL",
+    "fees": "Check city park information",
+    "hours": "Check city park information",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Follow the waterfront path to the fishing pier at the west end. Check event notices before using the east-side lot.",
+    "sources": [
+      "https://www.fwb.org/m/newsflash/home/detail/760",
+      "https://www.fwb.org/Facilities/Facility/Details/Fort-Walton-Beach-Landing-20"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "navarre-beach-pier",
+    "name": "Navarre Beach Fishing Pier",
+    "town": "Navarre Beach",
+    "access": "pier",
+    "latitude": 30.378495,
+    "longitude": -86.863475,
+    "parking": "Public lot by the pier entrance",
+    "directionsQuery": "Navarre Beach Fishing Pier, 8579 Gulf Boulevard, Navarre Beach, FL",
+    "fees": "Paid fishing admission",
+    "hours": "Seasonal hours. Check the pier before leaving.",
+    "license": "Fishing admission includes a license",
+    "licenseCovered": true,
+    "accessNote": "Buy fishing admission at the pier store. License coverage applies while fishing on this pier.",
+    "sources": [
+      "https://www.santarosa.fl.gov/249/Pier-Admission",
+      "https://navarrebeachpier.com/contact/"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8729678",
+      "name": "Navarre Beach",
+      "hourly": true
+    }
+  },
+  {
+    "id": "navarre-park",
+    "name": "Navarre Park",
+    "town": "Navarre",
+    "access": "pier",
+    "latitude": 30.40133,
+    "longitude": -86.86538,
+    "parking": "Navarre Park visitor lot",
+    "directionsQuery": "Navarre Park, 8513 Navarre Parkway, Navarre, FL",
+    "fees": "Free park admission",
+    "hours": "Sunrise to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Fish from the public pier on Santa Rosa Sound. The park entrance is on US 98 on the mainland.",
+    "sources": [
+      "https://www.santarosa.fl.gov/facilities/facility/details/Navarre-Park-15",
+      "https://visitnavarrebeach.com/fishing-in-navarre-beach/"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "henderson-beach",
+    "name": "Henderson Beach State Park",
+    "town": "Destin",
+    "access": "shore",
+    "latitude": 30.3827,
+    "longitude": -86.4369,
+    "parking": "State park day-use parking",
+    "directionsQuery": "Henderson Beach State Park, 17000 Emerald Coast Parkway, Destin, FL",
+    "fees": "$6 per vehicle. Day-use reservation required.",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Reserve entry before driving over. Use a day-use boardwalk to reach the Gulf shore and follow posted fishing and swim-area rules.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/henderson-beach-state-park"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "rocky-bayou",
+    "name": "Fred Gannon Rocky Bayou State Park",
+    "town": "Niceville",
+    "access": "shore",
+    "latitude": 30.5015043,
+    "longitude": -86.43739539,
+    "parking": "State park day-use parking",
+    "directionsQuery": "Fred Gannon Rocky Bayou State Park, 4281 State Road 20, Niceville, FL",
+    "fees": "$5 per vehicle",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Follow the park signs to the Rocky Bayou day-use shoreline for saltwater fishing. Keep the boat launch clear.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/fred-gannon-rocky-bayou-state-park",
+      "https://www.floridastateparks.org/sites/default/files/media/file/fgr-brochure.pdf#page=2"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "thomas-pilcher",
+    "name": "Thomas Pilcher Park",
+    "town": "Santa Rosa Beach",
+    "access": "pier",
+    "latitude": 30.39774,
+    "longitude": -86.16939,
+    "parking": "Passenger lot below the US 331 bridge",
+    "directionsQuery": "Thomas Pilcher Park, 21987 US-331, Santa Rosa Beach, FL",
+    "fees": "Free park admission",
+    "hours": "County lists 24-hour access",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the marked fishing pier or platforms on Choctawhatchee Bay. Follow the passenger parking signs below the bridge.",
+    "sources": [
+      "https://www.mywaltonfl.gov/facilities/facility/details/Thomas-Pilcher-Park-81"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null,
+    "parkingCoordinate": {
+      "latitude": 30.39697,
+      "longitude": -86.17027
     }
   }
 ]

@@ -1,4 +1,4 @@
-# Florida Fishing App Store preparation
+# EC Fishing App Store preparation
 
 Stefan Bayne · December 6, 2026
 
@@ -6,24 +6,24 @@ Stefan Bayne · December 6, 2026
 
 | Field | Draft |
 | --- | --- |
-| App name | Florida Fishing |
-| Subtitle | Public shore fishing spots |
+| App name | EC Fishing |
+| Subtitle | Emerald Coast Shore Fishing |
 | Platform | iPhone |
-| Version and proposed first build | 1.0 (1) |
-| Proposed bundle ID | `GetRight.FloridaFishing` |
-| Proposed SKU | `florida-fishing-ios` |
+| Version and expanded build | 1.0 (3) |
+| Registered bundle ID | `GetRight.FloridaFishing` |
+| SKU | `florida-fishing-ios` |
 | Proposed copyright | 2026 Stefan Bayne |
 | Primary language and category | English (U.S.), Sports |
-| Developer contact | Stefan Bayne. Confirm the public support contact and use the seller name shown in App Store Connect. |
-| Price and release | Proposed free download and manual release. Confirm storefronts and release settings in App Store Connect. |
+| Developer contact | Stefan Bayne. Public support is stefanbusiness95@gmail.com. |
+| Price and release | Free download, United States storefront only, and manual release. Mac and Vision Pro compatibility distribution is off. |
 
-Look for an existing app record before creating one. Confirm name availability, the bundle ID, team, and the next unused build number. Keep the support contact distinct from the private reviewer contact. [Required App Store Connect fields](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties)
+Use the existing [EC Fishing draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/info). Check the next unused build number before uploading. Keep the support contact distinct from the private reviewer contact. [Required App Store Connect fields](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties)
 
 ## Listing copy
 
 **Description**
 
-Find public places to fish from shore around Fort Walton Beach and Okaloosa Island.
+Find public shores and piers to fish from along Northwest Florida’s Gulf coast, from Navarre to South Walton.
 
 Browse a map of public piers and shoreline spots, or search by town or spot name. See where to park, where fishing is permitted, and which confirmed piers include license coverage with admission. Spot pages link to the park or pier operator for current hours, fees, and access notices.
 
@@ -39,20 +39,19 @@ Find a public fishing spot near your Florida stay. Check parking, pier access, a
 
 ## Review notes draft
 
-Florida Fishing helps visitors find shore fishing access in the Fort Walton Beach and Okaloosa Island area. No account or payment is required to use the app. Park admission, parking, and fishing licenses are handled by the responsible operators and agencies outside the app.
+EC Fishing helps visitors find public shore and pier fishing on Northwest Florida’s Gulf coast. No account or payment is required to use the app. Park admission, parking, and fishing licenses are handled by the responsible operators and agencies outside the app.
 
-1. Open **Explore**, then search for **Liza Jackson Park**.
-2. Open the spot to see its fishing and parking details. Scroll to **Today’s weather** and **Tide predictions**. The tide section names the Mary Esther, Santa Rosa Sound station.
+1. Open **Explore**, then search for **Navarre Beach Fishing Pier**.
+2. Open the spot to see its fishing and parking details. Scroll to **Today’s weather** and **Tide predictions**. The tide section names the Navarre Beach station.
 3. Tap **Save**, then open **Saved** and reopen the spot.
-4. Tap **Directions** to see the Liza Jackson Park entrance. **Open in Apple Maps** hands off to the Maps app.
+4. Tap **Directions** to see the Navarre Beach Fishing Pier parking destination. **Open in Apple Maps** hands off to the Maps app.
 
 Location permission is optional. The user can continue with town or spot search if they decline. Internet access is needed for live MapKit imagery, National Weather Service forecasts and alerts, NOAA tide predictions, and external links. The included catalog and saved details remain available offline.
 
 The location listings are original summaries supported by linked public operator sources. Weather forecasts and alerts come from the National Weather Service. Tide predictions come from NOAA CO-OPS. Maps and driving directions use Apple services.
 
-The attached walkthrough, `florida-fishing-iphone-dark.mov`, shows these steps on an iPhone 17 Pro running iOS 27.3 with Florida Fishing 1.0 (1).
+The [Navarre Beach walkthrough](../media/2026-12-06/ec-fishing-1.0-3/ec-fishing-northwest-walkthrough.mov) shows the steps on an iPhone 17 Pro running iOS 27.3 with EC Fishing 1.0 (3). The five-spot [build 2 walkthroughs](../media/2026-12-06/ec-fishing-1.0-2/README.md) are retained as QA history. [Apple review information guidance](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)
 
-Attach the [Dark walkthrough](../media/2026-12-06/videos/florida-fishing-iphone-dark.mov) in App Review Information and confirm the build number in the notes matches the submitted binary. The [Light walkthrough](../media/2026-12-06/videos/florida-fishing-iphone-light.mov) shows The Island Pier and its license coverage. [Apple review information guidance](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)
 
 ## Privacy and content rights
 
@@ -66,7 +65,7 @@ Attach the [Dark walkthrough](../media/2026-12-06/videos/florida-fishing-iphone-
 - Sign the intended build and verify a physical iPhone install. Record the exact device and OS. Archive and validate with Xcode Organizer.
 - Capture Explore in Light mode, Spot Details with nearby tides, and Saved or Explore in Dark mode. The [physical iPhone set](../media/2026-12-06/README.md) contains 20 inspected 1206 × 2622 screenshots. Five are marked as listing candidates for the iPhone with Dynamic Island medium display slot. Confirm the required slots against the final listing and retake any screen that changes. An iPhone 17 Pro Max capture at 1320 × 2868 is an accepted large-iPhone portrait size as of this plan. Use the specification for the device actually used. [Apple screenshot sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 - Record the first-review walkthrough on a physical iPhone. Begin before launch, search and select a spot, show access details, save and reopen it, then show the directions destination. Review the saved video, attach it, and reference it in the notes.
-- Verify the current App Store Connect record, test build, selected screenshots, metadata, age rating, privacy label, and release settings before submitting. Development-signed build 1.0 (1) has a local archive and ran on an iPhone 17 Pro. Distribution validation, the remaining physical-device checks, public URLs, and uploading and selecting the release media in App Store Connect are pending. See the [device QA record](ENGINEERING.md#first-build-qa).
+- Verify the current App Store Connect record, test build, selected screenshots, metadata, age rating, privacy label, and release settings before submitting. The pre-rename development build 1.0 (1) ran on an iPhone 17 Pro. EC Fishing 1.0 (2) archived and installed on the same device. Build 1.0 (3) passed Light and Dark walkthroughs on the physical iPhone. Xcode completed App Store distribution signing and Apple accepted the build for processing. See the [device QA record](ENGINEERING.md#first-build-qa).
 
 
 ## Preflight record
@@ -75,9 +74,9 @@ December 6, 2026 · iPhone release only
 
 | Item | Status |
 | --- | --- |
-| Listing and review copy | Complete as a draft. The review steps match the Dark walkthrough and describe the five-spot build. |
-| Screenshots and walkthrough | Five 1206 × 2622 iPhone PNG candidates with no alpha. Two physical iPhone walkthroughs are saved. The iPad compatibility check is in the media index. |
-| Local archive | Verified `GetRight.FloridaFishing`, iOS 27.1 SDK, version 1.0 (1), iPhone device family, bundled privacy manifest, and intended encryption flag. The archive uses development signing. App Store distribution validation remains open. |
-| Public support and privacy | Both drafts are on disk with the confirmed support address. Publish both pages and add the public policy link in the app. |
-| App Store Connect | Confirm the app record and name, next build number, reviewer contact, storefronts, age rating, content rights, privacy answers, and manual release setting. |
-| Release scope and QA | The archive has five spots. The product plan targets 10–15 source-checked records for public release. Decide the release scope before finalizing the listing and media. The engineering QA record lists the remaining device checks. |
+| Listing and review copy | Saved in the iOS draft with the Emerald Coast Shore Fishing subtitle, Sports category, and manual release. The description and reviewer notes cover the Northwest Florida build and the Navarre Beach review flow. |
+| Screenshots and walkthrough | The [expanded-build media](../media/2026-12-06/ec-fishing-1.0-3/README.md) contains 20 physical iPhone screenshots and the Navarre Beach walkthrough. Apple processed the eight selected build-3 screenshots in Asset Library. Screenshot placement is still unavailable on the draft version page. The header is attached and visible in Apple’s iPhone preview. |
+| Local archive | Verified `GetRight.FloridaFishing`, iOS 27.1 SDK, version 1.0 (3), iPhone device family, bundled privacy manifest, and intended encryption flag. Xcode distribution export and upload succeeded. |
+| Public support and privacy | Published and verified without sign-in. Both links are saved in App Store Connect and in the app’s About screen. [Support](https://ec-fishing-help.neongrant3.chatgpt.site/) · [Privacy policy](https://ec-fishing-help.neongrant3.chatgpt.site/privacy/) |
+| App Store Connect | Registered the explicit App ID `GetRight.FloridaFishing` on the matching Apple team and verified it in the New App form. Verified the EC Fishing iOS 1.0 draft in Prepare for Submission under Apple ID 6843752918. Build 1.0 (2) is selectable as the five-spot test build. Apple processed build 1.0 (3), and it is selected on the iOS 1.0 draft. The release remains unsubmitted. Apple calculated a 4+ rating. |
+| Release scope and QA | Stefan approved an expanded Northwest Florida Gulf coast catalog. Build 1.0 (3) holds ten source-checked spots from Navarre to South Walton. All ten NWS hourly forecasts returned data. Navarre Beach returned both NOAA hourly and high/low predictions. Apple Maps routes reached the corrected access points for Okaloosa Day Use Area and Thomas Pilcher Park. |

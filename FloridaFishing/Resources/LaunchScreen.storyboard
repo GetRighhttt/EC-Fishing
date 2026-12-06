@@ -24,7 +24,7 @@
                                             <constraint firstAttribute="height" constant="62" id="atlas-mark-height"/>
                                         </constraints>
                                     </imageView>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Florida Fishing" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="atlas-name">
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="EC Fishing" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="atlas-name">
                                         <rect key="frame" x="0.0" y="76" width="239" height="40"/>
                                         <fontDescription key="fontDescription" type="boldSystem" pointSize="34"/>
                                         <color key="textColor" name="LaunchInk"/>

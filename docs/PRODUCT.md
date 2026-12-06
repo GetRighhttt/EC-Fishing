@@ -1,10 +1,10 @@
-# Florida Fishing product and design
+# EC Fishing product and design
 
 Stefan Bayne · December 6, 2026
 
 ## Who it is for
 
-A visitor with a rod and a few hours should be able to choose a public place to fish without needing a boat or knowing the area. The first release covers Fort Walton Beach and Okaloosa Island, plus the Okaloosa Day Use Area toward Destin. Start with the iPhone and use the verified iOS flow as the reference if Android follows.
+A visitor with a rod and a few hours should be able to choose a public place to fish without needing a boat or knowing the area. The first release covers public shore and pier access on Northwest Florida’s Gulf coast from Navarre to South Walton, including Fort Walton Beach, Okaloosa Island, Destin, and Niceville. Expand along Florida’s coastline as more areas are checked. Start with the iPhone and use the verified iOS flow as the reference if Android follows.
 
 ## First spots
 
@@ -12,17 +12,22 @@ A visitor with a rod and a few hours should be able to choose a public place to 
 | --- | --- |
 | The Island Pier | Gulf pier. The operator says the daily fishing pass includes a license. Resolve the Boardwalk parking destination separately from the pier marker. [Pier operator](https://theislandpier.com/) · [Okaloosa County](https://myokaloosa.com/parks/pier) |
 | Ross Marler Park | Bay-side pier with an accessible fishing platform. Confirm directions use the visitor lot rather than trailer parking. [Okaloosa County](https://www.myokaloosa.com/parks/ross-marler) |
-| Liza Jackson Park | City park with a fishing pier. Show the park’s hours for fishing access and check where visitors should park. [City facility page](https://www.fwb.org/Facilities/Facility/Details/Liza-Jackson-Park-31) |
 | John Beasley Park | Beach access with fishing listed by the county. Confirm the fishing area, posted restrictions, and parking entrance. [Okaloosa County](https://www.myokaloosa.com/parks/john-beasley) |
 | Okaloosa Day Use Area | Bay shoreline with designated parking. The National Park Service lists an entrance fee and a separate shoreline fishing license requirement. [National Park Service](https://www.nps.gov/guis/planyourvisit/okaloosa-day-use-area.htm) |
+| Fort Walton Beach Landing | New west-end fishing pier and expanded east-side visitor parking. [City reopening notice](https://www.fwb.org/m/newsflash/home/detail/760) |
+| Navarre Beach Fishing Pier | Gulf pier with paid fishing admission, license included, and NOAA predictions for Navarre Beach. [Santa Rosa County](https://www.santarosa.fl.gov/249/Pier-Admission) · [NOAA prediction stations](https://tidesandcurrents.noaa.gov/stations.html?sort=1&type=Tide+Predictions) |
+| Navarre Park | Public pier on Santa Rosa Sound. The county lists free admission, parking, and sunrise-to-sunset hours. [Santa Rosa County](https://www.santarosa.fl.gov/facilities/facility/details/Navarre-Park-15) · [Navarre Beach tourism office](https://visitnavarrebeach.com/fishing-in-navarre-beach/) |
+| Henderson Beach State Park | Gulf shoreline fishing with a required day-use reservation. [Florida State Parks](https://www.floridastateparks.org/parks-and-trails/henderson-beach-state-park) |
+| Fred Gannon Rocky Bayou State Park | Saltwater fishing along the Rocky Bayou shoreline. Use the day-use area and keep the boat ramp clear. [Florida State Parks](https://www.floridastateparks.org/parks-and-trails/fred-gannon-rocky-bayou-state-park) · [Park map and fishing guidance](https://www.floridastateparks.org/sites/default/files/media/file/fgr-brochure.pdf#page=2) |
+| Thomas Pilcher Park | Free Choctawhatchee Bay fishing pier and platforms, with parking below the US 331 bridge. [Walton County](https://www.mywaltonfl.gov/facilities/facility/details/Thomas-Pilcher-Park-81) |
 
-Fort Walton Beach Landing is the first addition after those five. The city lists a fishing pier and parking information in its facility materials. Verify the exact visitor parking entrance and any event-day restrictions. Work toward 10–15 source-checked sites before the first public release, with access, parking, and license coverage verified for every published entry. [Fort Walton Beach Landing](https://www.fwb.org/Facilities/Facility/Details/Fort-Walton-Beach-Landing-20)
+The expanded catalog has ten spots. Hold Liza Jackson Park until fishing pier access and visitor routing are confirmed during the city’s west-side closure. Keep its existing spot ID when it returns. [City renovation notice](https://www.fwb.org/m/NewsFlash/home/detail/858)
 
 ## Emerald Coast expansion
 
 1. Start with Fort Walton Beach and Okaloosa Island. Make Fort Walton Beach the default map view and check the entire flow from search through arrival.
 2. Add Destin next, along with bay-side spots in Shalimar or Niceville when their fishing access and parking are documented.
-3. Extend east toward Miramar Beach and South Walton and west toward Navarre Beach. Add each area after checking public access, parking, license notes, and tide station fit. Keep the app listing tied to the areas actually published.
+3. Continue along the Northwest Florida coastline from the launch catalog, then add the rest of Florida in regions. Check public access, parking, license notes, and tide station fit before adding each area. Keep the app listing tied to the areas actually published.
 
 ## Gulf Atlas
 

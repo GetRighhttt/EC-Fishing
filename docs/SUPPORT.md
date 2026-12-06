@@ -1,10 +1,10 @@
-# Florida Fishing support
+# EC Fishing support
 
-Florida Fishing covers public shore fishing around Fort Walton Beach and Okaloosa Island. In **Explore**, search by town or spot name. Open a spot for access and parking details, and tap **Directions** to route to its parking area in Apple Maps. Use **Save** to find the spot again in **Saved**.
+EC Fishing covers public shore and pier fishing on Northwest Florida’s Gulf coast from Navarre to South Walton, including Fort Walton Beach, Okaloosa Island, Destin, and Niceville. In **Explore**, search by town or spot name. Open a spot for access and parking details, and tap **Directions** to route to its parking area in Apple Maps. Use **Save** to find the spot again in **Saved**.
 
 ## Common questions
 
-**Do I have to share my location?** Location is optional. You can search and browse without it. To change your choice, open iOS Settings and look up Florida Fishing.
+**Do I have to share my location?** Location is optional. You can search and browse without it. To change your choice, open iOS Settings and look up EC Fishing.
 
 **What works offline?** You can browse the included spot details and open saved spots. Live map imagery, current weather and alerts, fresh tide predictions, and official links need a connection.
 

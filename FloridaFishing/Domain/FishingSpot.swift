@@ -34,6 +34,7 @@ struct FishingSpot: Identifiable, Sendable {
     let coordinate: Coordinate
     let parking: String
     let directionsQuery: String
+    let parkingCoordinate: Coordinate?
     let fees: String
     let hours: String
     let license: String

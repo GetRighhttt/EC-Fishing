@@ -124,7 +124,7 @@ private struct AtlasSplashView: View {
                     .foregroundStyle(colors.launchInk)
                     .frame(width: 65, height: 62)
                     .scaleEffect(settled ? 1 : 1.06)
-                Text("Florida Fishing")
+                Text("EC Fishing")
                     .font(.system(size: 34, weight: .bold))
                     .foregroundStyle(colors.launchInk)
             }

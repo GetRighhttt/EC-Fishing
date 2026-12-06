@@ -14,6 +14,7 @@ struct SpotCatalog {
         let longitude: Double
         let parking: String
         let directionsQuery: String
+        let parkingCoordinate: CoordinateRecord?
         let fees: String
         let hours: String
         let license: String
@@ -22,6 +23,16 @@ struct SpotCatalog {
         let sources: [URL]
         let checkedOn: String
         let tideStation: StationRecord?
+
+        struct CoordinateRecord: Decodable {
+            let latitude: Double
+            let longitude: Double
+
+            var coordinate: FishingSpot.Coordinate? {
+                guard (-90...90).contains(latitude), (-180...180).contains(longitude) else { return nil }
+                return .init(latitude: latitude, longitude: longitude)
+            }
+        }
 
         struct StationRecord: Decodable {
             let id: String
@@ -36,7 +47,8 @@ struct SpotCatalog {
             return FishingSpot(
                 id: id, name: name, town: town, access: access,
                 coordinate: .init(latitude: latitude, longitude: longitude),
-                parking: parking, directionsQuery: directionsQuery, fees: fees, hours: hours,
+                parking: parking, directionsQuery: directionsQuery, parkingCoordinate: parkingCoordinate?.coordinate,
+                fees: fees, hours: hours,
                 license: license, licenseCovered: licenseCovered, accessNote: accessNote,
                 sources: sources, checkedOn: checkedOn,
                 tideStation: tideStation.map { .init(id: $0.id, name: $0.name, hourly: $0.hourly) }

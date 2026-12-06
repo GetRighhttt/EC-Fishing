@@ -14,6 +14,7 @@ struct SpotUIModel: Identifiable, Hashable {
     let longitude: Double
     let parking: String
     let directionsQuery: String
+    private let parkingCoordinate: FishingSpot.Coordinate?
     let fees: String
     let hours: String
     let license: String
@@ -33,6 +34,7 @@ struct SpotUIModel: Identifiable, Hashable {
         longitude = spot.coordinate.longitude
         parking = spot.parking
         directionsQuery = spot.directionsQuery
+        parkingCoordinate = spot.parkingCoordinate
         fees = spot.fees
         hours = spot.hours
         license = spot.license
@@ -52,7 +54,8 @@ struct SpotUIModel: Identifiable, Hashable {
         url.scheme = "https"
         url.host = "maps.apple.com"
         url.path = "/"
-        url.queryItems = [.init(name: "daddr", value: directionsQuery), .init(name: "dirflg", value: "d")]
+        let destination = parkingCoordinate.map { "\($0.latitude),\($0.longitude)" } ?? directionsQuery
+        url.queryItems = [.init(name: "daddr", value: destination), .init(name: "dirflg", value: "d")]
         return url.url
     }
 

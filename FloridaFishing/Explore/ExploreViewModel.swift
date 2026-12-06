@@ -35,7 +35,7 @@ final class ExploreViewModel {
     var visibleSpots: [SpotUIModel] {
         let words = query.split(whereSeparator: \.isWhitespace)
         return spots.filter { spot in
-            let searchable = [spot.name, spot.town, "Fort Walton Beach", spot.accessTitle].joined(separator: " ")
+            let searchable = [spot.name, spot.town, spot.directionsQuery, spot.accessTitle].joined(separator: " ")
             return matchesFilter(spot) && words.allSatisfy { searchable.localizedStandardContains($0) }
         }
     }

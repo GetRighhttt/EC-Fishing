@@ -12,16 +12,9 @@ struct ExploreView<AppearanceButton: View>: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var searchFocused: Bool
-    @State private var mapPosition = MapCameraPosition.region(Self.launchRegion)
+    @State private var mapPosition = MapCameraPosition.automatic
     @State private var showList = false
     @State private var location = SpotLocationModel()
-
-    private static var launchRegion: MKCoordinateRegion {
-        MKCoordinateRegion(
-            center: CLLocationCoordinate2D(latitude: 30.407, longitude: -86.605),
-            latitudinalMeters: 9_000, longitudinalMeters: 13_000
-        )
-    }
 
     private var colors: AtlasColors { AtlasColors(scheme: scheme) }
 
@@ -70,6 +63,7 @@ struct ExploreView<AppearanceButton: View>: View {
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: model.query) { _, _ in reframeSearch() }
         .onChange(of: model.filter) { _, _ in reframeSearch() }
+        .onChange(of: showList) { _, _ in reframeSearch() }
         .onChange(of: location.result) { _, fix in
             guard let fix else { return }
             let region = MKCoordinateRegion(center: fix.coordinate, latitudinalMeters: 4_000, longitudinalMeters: 4_000)
@@ -86,11 +80,11 @@ struct ExploreView<AppearanceButton: View>: View {
                 .frame(width: 35, height: 35)
                 .background(colors.accent, in: RoundedRectangle(cornerRadius: 11))
                 .accessibilityHidden(true)
-            Text("Florida Fishing")
+            Text("EC Fishing")
                 .font(.headline.weight(.heavy))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 6)
-            Text("Fort Walton Beach")
+            Text("Northwest Florida")
                 .font(.caption2)
                 .foregroundStyle(colors.muted)
                 .multilineTextAlignment(.trailing)
@@ -248,12 +242,24 @@ struct ExploreView<AppearanceButton: View>: View {
     }
 
     private func reframeSearch() {
-        guard !showList else { return }
+        let spots = model.visibleSpots
+        guard !showList, let first = spots.first else { return }
+
         let region: MKCoordinateRegion
-        if model.visibleSpots.count == 1, let coordinate = model.selectedSpot?.coordinate {
-            region = MKCoordinateRegion(center: coordinate, latitudinalMeters: 1_800, longitudinalMeters: 1_800)
+        if spots.count == 1 {
+            region = MKCoordinateRegion(center: first.coordinate, latitudinalMeters: 1_800, longitudinalMeters: 1_800)
         } else {
-            region = Self.launchRegion
+            let latitudes = spots.map(\.latitude)
+            let longitudes = spots.map(\.longitude)
+            let south = latitudes.min() ?? first.latitude
+            let north = latitudes.max() ?? first.latitude
+            let west = longitudes.min() ?? first.longitude
+            let east = longitudes.max() ?? first.longitude
+            region = MKCoordinateRegion(
+                center: .init(latitude: (south + north) / 2, longitude: (west + east) / 2),
+                span: .init(latitudeDelta: max(0.02, (north - south) * 1.25),
+                            longitudeDelta: max(0.02, (east - west) * 1.25))
+            )
         }
         withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
     }
