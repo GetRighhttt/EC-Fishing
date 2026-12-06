@@ -61,3 +61,11 @@ December 6, 2026 · iPhone 17 Pro running iOS 27.3 · Florida Fishing 1.0 (1), b
 - Still to verify on the physical release candidate: each parking route in Apple Maps, offline use, denied and approximate location, an alert failure, Dynamic Type, VoiceOver, and Reduce Motion.
 
 The [December 6 capture set](../media/2026-12-06/README.md) records both appearances on the physical iPhone, including search, filtering, live conditions, save and reopen, and the parking destination preview. The videos also show the splash handoff. The iPad Pro simulator check covered the iPhone compatibility window and a native-width Light and Dark preview. The first release stays iPhone-only.
+
+## TestFlight device QA
+
+December 6, 2026 · iPhone 17 Pro running iOS 27.3 · EC Fishing 1.0 (3)
+
+- Confirmed the internal install in App Store Connect and opened the distributed build from TestFlight on the paired iPhone.
+- Passed the Dark walkthrough on the distributed build. The test filtered for piers, searched for Navarre Beach, opened the parking details, saved and reopened the spot, and opened the directions preview. The live conditions displayed an NWS advisory and hourly forecast and the named NOAA Navarre tide prediction.
+- With Airplane Mode on and Wi-Fi off, the app opened The Island Pier from Saved after a cold launch and displayed its Boardwalk visitor parking preview. Xcode lost its connection during network restoration. A separate device check confirmed that Airplane Mode was off and Wi-Fi was on again.
