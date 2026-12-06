@@ -1,0 +1,63 @@
+# Florida Fishing engineering and verification
+
+Stefan Bayne · December 6, 2026
+
+## iPhone project
+
+Use a standalone Xcode project with SwiftUI, MapKit, and the system networking stack. Start with iOS 17 as the proposed deployment target to use the modern SwiftUI map APIs. Recheck Apple’s submission SDK and deployment requirements when preparing the actual archive. Use the device team already associated with Stefan’s developer account after confirming the bundle ID and signing in Xcode. [Apple upload requirements](https://developer.apple.com/support/upcoming-requirements/)
+
+Use MVVM with explicit screen models. Explore owns search, filtering, selected spot, and bookmark actions. The view owns keyboard focus, map camera, and navigation presentation. Spot Details owns loading, retry, and cancellation for weather, alerts, and tide predictions. Saved reads the same catalog and bookmark store. Put each feature’s SwiftUI motion in its own animation extension file. Add Swift documentation comments to the main types and boundaries using the nearby project convention, with `- Author: Stefan Bayne` and `- Since: YYYY-MM-DD` for the actual file date.
+
+## Data and service boundaries
+
+| Area | Approach |
+| --- | --- |
+| Bundled catalog | Use our own checked records with stable spot IDs. Decode records into domain models, then map into explicit UI models. Store fishing and parking coordinates separately. Include an area identifier, town aliases, water body, access type, license coverage as covered, separate license, or unknown, source links, last verification date, and an optional NOAA station ID, display name, local time zone, and supported prediction intervals. Keep the same spot IDs as areas grow. |
+| Spot sources | Use the FWC Pier Finder for discovery, then verify each entry against the managing city, county, or park. Record sources for hours, permitted areas, parking, and license coverage. The FWC layer has no published reuse terms in its item metadata. Use original summaries and individually checked facts for launch. |
+| Saved | Persist spot IDs and appearance on-device. The bundled catalog supplies offline spot detail. If a saved ID is missing after a catalog update, keep the store readable and explain that the spot is unavailable. |
+| Map and directions | Use the platform map and hand off to Apple Maps. Give the visitor a manual search path at launch and after denying location. Keep device location in memory while it is needed. Give each area a default map region so adding destinations does not scatter the first map view. |
+| NWS weather and alerts | Look up the selected catalog spot on `/points/{latitude},{longitude}` and use its returned `forecastHourly` URL. Check active alerts at the same public point. Use an operator-verified shore access point if an offshore pin maps to a marine-only grid. Send an identifying User-Agent with the confirmed support contact. Honor cache headers and refresh the point-to-grid lookup periodically. Display forecast periods for the spot’s local day, retain the issue time, and keep missing precipitation values unknown. |
+| NOAA tides | Fetch only for a spot with a verified station. Send the station ID and request dates. Use hourly predictions for the graph where NOAA supplies them. Show a high/low list when that is the only supported interval. Interpret timestamps in UTC and display the time at the spot, using America/Chicago for Fort Walton Beach and nearby launch spots. Label tides as predictions in feet relative to MLLW. Keep lookup state local to the detail screen. |
+| Network recovery | Cancel conditions requests when the spot changes or the detail closes. Let weather, alerts, and tides load and fail independently. Keep spot details visible. Show a retry and an official link when live data fails. Mark cached forecasts with their issue time and validity. Keep an empty alert response distinct from an unavailable or expired alert check. |
+
+Credit NOAA CO-OPS and link the prediction station. Live requests on December 6, 2026 returned hourly and high/low predictions for Okaloosa Island (8729547) and Mary Esther (8729572). East Pass at Destin (8729511) returned high/low only. The older Fort Walton Beach datum station (8729554) returned neither for the sample request. Use the named station that fits the spot’s water body and exposure. A nearby bay station can be a poor choice for an open Gulf pier. Leave tides unavailable until a suitable station is documented. [NOAA station selection](https://tidesandcurrents.noaa.gov/stations.html?sort=1&type=Tide+Predictions) · [NOAA predictions help](https://tidesandcurrents.noaa.gov/noaatidepredictionshelp.html) · [NOAA API](https://api.tidesandcurrents.noaa.gov/api/prod/) · [NOAA data terms](https://www.tidesandcurrents.noaa.gov/disclaimers.html)
+
+An NWS sample point in Fort Walton Beach returned the Mobile office grid, America/Chicago, hourly temperature, wind, precipitation probability, a short forecast, and a point alert response. Confirm each launch spot individually. Treat these as shore-area forecasts and link to official beach or marine guidance when the spot calls for it. [NWS forecast API](https://www.weather.gov/documentation/services-web-api) · [NWS beach forecast guidance](https://www.weather.gov/tae/ripcurrentawareness)
+
+For initial parking checks, distinguish the Island Pier’s Boardwalk parking, the Ross Marler visitor lot, and the signed Okaloosa Day Use Area entrance on US 98. Test each destination from both approaches when practical. [Island Pier county page](https://myokaloosa.com/parks/pier) · [Ross Marler Park](https://www.myokaloosa.com/parks/ross-marler) · [Okaloosa Day Use Area](https://www.nps.gov/guis/planyourvisit/okaloosa-day-use-area.htm)
+
+## Build order after documentation review
+
+1. Create the Xcode project, app icon, static launch screen, documented domain types, and source catalog. Build the Explore map and list with the first five Fort Walton Beach-area spots.
+2. Add spot details, directions, bookmarking, and appearance controls. Wire optional location and verify the denied and approximate-location paths.
+3. Add National Weather Service conditions and NOAA tide predictions with independent retry. Verify both palettes, Reduce Motion, VoiceOver, and Dynamic Type on the physical iPhone.
+4. Verify the remaining spot entries, build a signed release candidate, and capture the App Store materials from that build.
+
+## Physical-device verification
+
+Record the device model, OS, version and build, date, expected result, and observed result. Use the physical iPhone when available. Mark unrun checks as pending.
+
+| Check | Pass condition |
+| --- | --- |
+| Launch and theme | Static launch hands off without a blank flash. System, Light, and Dark cover the map and every screen. Relaunch keeps the chosen mode. |
+| Search and selection | Search Fort Walton Beach or Okaloosa Island. The filtered map and list agree, the selected record stays in sync, and clearing search restores the list. |
+| Optional location | Decline the prompt and keep browsing. Test approximate location and unavailable location states. |
+| Access and navigation | Check Island Pier license coverage, Ross Marler’s accessible platform, Liza Jackson fishing hours, John Beasley beach access, and the Okaloosa Day Use Area entrance and license requirement. Confirm Apple Maps resolves each published parking destination. |
+| Saved and offline | Save a spot, relaunch, go offline, and read the spot’s access details. Removing it updates both tabs. |
+| Weather and alerts | Check the next hours against the NWS point forecast. Verify Central Time and missing rain values. Exercise an active alert, an empty response, a failed request, and expired cached data. Check that an alert failure never reads like an all-clear. |
+| Tides | Confirm named station and Central Time against NOAA, including a device set to Eastern Time. Verify the high/low-only view without an hourly curve. Lose connectivity, confirm the rest of the page still works, then recover through retry. |
+| Accessibility | Increase Dynamic Type, navigate by VoiceOver, and turn on Reduce Motion. Filters and map alternatives remain usable, and the save action gives an accessible confirmation. |
+| Release build | Archive and validate using the intended team. Capture and inspect listing screenshots and the review walkthrough. |
+
+The app needs location permission only for recentering on the visitor. Audit the release for network requests and the manifest. Confirm applicable required-reason APIs, the App Privacy answers, and the published policy against the code that ships.
+
+## First build QA
+
+December 6, 2026 · iPhone 17 Pro running iOS 27.3 · Florida Fishing 1.0 (1)
+
+- Built the Release configuration with Xcode 27.1, installed it on the physical iPhone, and launched it. Captured and inspected the native Explore screen in Light and Dark. The map loaded, displayed the five catalog pins, and showed the selected spot.
+- Ran the app’s catalog and network decoders against the bundled records and live services. All five spots returned hourly NWS forecasts. Point alerts decoded, including empty results. Both assigned stations returned hourly and high/low tide predictions. The Destin sample verified a high/low-only station.
+- Created a local Release archive. App Store distribution validation and upload remain pending. The installed build uses development signing.
+- Still to verify on the physical release candidate: each parking route in Apple Maps, offline use, denied and approximate location, an alert failure, Dynamic Type, VoiceOver, and Reduce Motion.
+
+The [December 6 capture set](../media/2026-12-06/README.md) records both appearances on the physical iPhone, including search, filtering, live conditions, save and reopen, and the parking destination preview. The videos also show the splash handoff. The iPad Pro simulator check covered the iPhone compatibility window and a native-width Light and Dark preview. The first release stays iPhone-only.

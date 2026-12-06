@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="27000" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="atlas-controller">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="27000"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="atlas-scene">
+            <objects>
+                <viewController id="atlas-controller" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="atlas-background">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="14" translatesAutoresizingMaskIntoConstraints="NO" id="atlas-stack">
+                                <rect key="frame" x="77" y="368" width="239" height="116"/>
+                                <subviews>
+                                    <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchWave" translatesAutoresizingMaskIntoConstraints="NO" id="atlas-mark">
+                                        <rect key="frame" x="87" y="0.0" width="65" height="62"/>
+                                        <color key="tintColor" name="LaunchInk"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="65" id="atlas-mark-width"/>
+                                            <constraint firstAttribute="height" constant="62" id="atlas-mark-height"/>
+                                        </constraints>
+                                    </imageView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Florida Fishing" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="atlas-name">
+                                        <rect key="frame" x="0.0" y="76" width="239" height="40"/>
+                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="34"/>
+                                        <color key="textColor" name="LaunchInk"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <color key="backgroundColor" name="LaunchBlue"/>
+                        <constraints>
+                            <constraint firstItem="atlas-stack" firstAttribute="centerX" secondItem="atlas-background" secondAttribute="centerX" id="atlas-center-x"/>
+                            <constraint firstItem="atlas-stack" firstAttribute="centerY" secondItem="atlas-background" secondAttribute="centerY" id="atlas-center-y"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="atlas-responder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="LaunchWave" width="40" height="40"/>
+        <namedColor name="LaunchBlue"><color red="0.09" green="0.306" blue="0.518" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+        <namedColor name="LaunchInk"><color red="0.957" green="0.98" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/></namedColor>
+    </resources>
+</document>

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "island-pier",
+    "name": "The Island Pier",
+    "town": "Okaloosa Island",
+    "access": "pier",
+    "latitude": 30.3935,
+    "longitude": -86.5924,
+    "parking": "Boardwalk visitor parking",
+    "directionsQuery": "The Boardwalk on Okaloosa Island, 1450 Miracle Strip Parkway SE, Fort Walton Beach, FL",
+    "fees": "Paid fishing pass",
+    "hours": "Operator lists 5 AM to 9 PM",
+    "license": "Daily fishing pass includes license",
+    "licenseCovered": true,
+    "accessNote": "The pier entrance is behind Angler’s Beachside Grill. Check the operator’s hours before heading out.",
+    "sources": [
+      "https://theislandpier.com/",
+      "https://myokaloosa.com/parks/pier",
+      "https://www.theboardwalkoi.com/"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "ross-marler",
+    "name": "Ross Marler Park",
+    "town": "Okaloosa Island",
+    "access": "pier",
+    "latitude": 30.40094286,
+    "longitude": -86.59547,
+    "parking": "Ross Marler Park visitor lot",
+    "directionsQuery": "Ross Marler Park, 1275 Santa Rosa Boulevard, Fort Walton Beach, FL",
+    "fees": "Check county park information",
+    "hours": "One hour before sunrise to one hour after sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "The county lists an accessible fishing platform. Follow signs for passenger parking near the pier.",
+    "sources": [
+      "https://www.myokaloosa.com/parks/ross-marler"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "liza-jackson",
+    "name": "Liza Jackson Park",
+    "town": "Fort Walton Beach",
+    "access": "pier",
+    "latitude": 30.40573117,
+    "longitude": -86.63742,
+    "parking": "Liza Jackson Park entrance",
+    "directionsQuery": "Liza Jackson Park, 338 Miracle Strip Parkway, Fort Walton Beach, FL",
+    "fees": "Check city park information",
+    "hours": "Sunrise to 9 PM",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the fishing pier during park hours. The boat ramp has separate hours.",
+    "sources": [
+      "https://www.fwb.org/Facilities/Facility/Details/Liza-Jackson-Park-31"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8729572",
+      "name": "Mary Esther, Santa Rosa Sound",
+      "hourly": true
+    }
+  },
+  {
+    "id": "john-beasley",
+    "name": "John Beasley Park",
+    "town": "Okaloosa Island",
+    "access": "shore",
+    "latitude": 30.3934961,
+    "longitude": -86.583209,
+    "parking": "John Beasley Park beach lot",
+    "directionsQuery": "John Beasley Park, 1550 Miracle Strip Parkway, Fort Walton Beach, FL",
+    "fees": "Check county park information",
+    "hours": "Check county park information",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Follow the boardwalk to the beach. Check posted rules where fishing and swimming share the shoreline.",
+    "sources": [
+      "https://www.myokaloosa.com/parks/john-beasley"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "okaloosa-day-use",
+    "name": "Okaloosa Day Use Area",
+    "town": "Okaloosa Island",
+    "access": "shore",
+    "latitude": 30.3971,
+    "longitude": -86.5612,
+    "parking": "Day Use Area entrance on US 98",
+    "directionsQuery": "Okaloosa Day Use Area, US 98, Fort Walton Beach, FL",
+    "fees": "National seashore entry fee or pass",
+    "hours": "8 AM to sunset",
+    "license": "Shoreline fishing license required",
+    "licenseCovered": false,
+    "accessNote": "Use the signed entrance and designated parking. Park admission and a fishing license are separate.",
+    "sources": [
+      "https://www.nps.gov/guis/planyourvisit/okaloosa-day-use-area.htm"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8729547",
+      "name": "Okaloosa Island",
+      "hourly": true
+    }
+  }
+]

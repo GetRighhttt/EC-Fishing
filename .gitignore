@@ -1,0 +1,11 @@
+.DS_Store
+._*
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcarchive
+*.ipa
+*.mobileprovision
+*.p12
+*.jks
+*.keystore

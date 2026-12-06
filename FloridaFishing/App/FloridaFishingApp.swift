@@ -1,0 +1,16 @@
+import SwiftUI
+
+/// Shares the on-device catalog and saved spots between app tabs.
+///
+/// - Author: Stefan Bayne
+/// - Since: 2026-12-06
+@main
+struct FloridaFishingApp: App {
+    @State private var model = ExploreViewModel()
+
+    var body: some Scene {
+        WindowGroup {
+            AtlasRootView(model: model)
+        }
+    }
+}

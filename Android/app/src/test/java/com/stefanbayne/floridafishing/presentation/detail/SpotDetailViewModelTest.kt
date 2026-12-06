@@ -1,0 +1,139 @@
+package com.stefanbayne.floridafishing.presentation.detail
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
+import com.stefanbayne.floridafishing.domain.conditions.ForecastHour
+import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
+import com.stefanbayne.floridafishing.domain.conditions.SpotWeatherAlert
+import com.stefanbayne.floridafishing.domain.conditions.TideDay
+import com.stefanbayne.floridafishing.presentation.explore.SpotAccessUi
+import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
+import com.stefanbayne.floridafishing.presentation.explore.TideStationUi
+import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Checks that retry and navigation cancel the intended conditions requests.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SpotDetailViewModelTest {
+    @Test
+    fun `retry cancels the previous forecast while alerts and tides keep loading`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repository = PendingConditions()
+            val model = modelIn(store, repository)
+            runCurrent()
+
+            model.loadWeather()
+            runCurrent()
+            assertEquals(2, repository.forecasts.size)
+            assertEquals(setOf("forecast 1"), repository.finished)
+            assertSame(ConditionsLoad.Loading, model.uiState.value.forecast)
+
+            val issued = Instant.parse("2026-12-06T18:00:00Z")
+            repository.forecasts[1].complete(
+                SpotForecast(
+                    issued, TideDay.FloridaZone,
+                    listOf(ForecastHour(issued, 74, "F", "Sunny", "10 mph", "S", null)),
+                ),
+            )
+            runCurrent()
+
+            val forecast = model.uiState.value.forecast as ConditionsLoad.Ready<SpotDetailUiState.ForecastUi>
+            assertEquals("74°F", forecast.value.hours.single().temperature)
+            assertSame(ConditionsLoad.Loading, model.uiState.value.alerts)
+            assertSame(ConditionsLoad.Loading, model.uiState.value.tides)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `leaving the screen cancels all three requests without publishing failure`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repository = PendingConditions()
+            val model = modelIn(store, repository)
+            runCurrent()
+
+            store.clear()
+            runCurrent()
+
+            assertTrue(repository.finished.containsAll(setOf("forecast 1", "alerts", "tides")))
+            assertEquals(SpotDetailUiState(), model.uiState.value)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    private fun modelIn(store: ViewModelStore, repository: ConditionsRepository): SpotDetailViewModel {
+        val spot = SpotUiModel(
+            id = "liza-jackson",
+            name = "Liza Jackson Park",
+            town = "Fort Walton Beach",
+            access = SpotAccessUi.PIER,
+            latitude = 30.4057,
+            longitude = -86.6374,
+            parking = "Visitor parking",
+            directionsQuery = "Liza Jackson Park",
+            directionsUrl = "https://www.google.com/maps/",
+            fees = "Free",
+            hours = "Sunrise to sunset",
+            license = "Check state rules",
+            licenseCovered = false,
+            accessNote = "Fish from the pier.",
+            sources = emptyList(),
+            checkedOn = "2026-12-06",
+            tideStation = TideStationUi("8729572", "Mary Esther", true),
+        )
+        val factory = viewModelFactory { initializer { SpotDetailViewModel(spot, repository) } }
+        return ViewModelProvider.create(store, factory)[SpotDetailViewModel::class]
+    }
+
+    private class PendingConditions : ConditionsRepository {
+        val forecasts = mutableListOf<CompletableDeferred<SpotForecast>>()
+        val finished = mutableSetOf<String>()
+
+        override suspend fun forecast(latitude: Double, longitude: Double): SpotForecast {
+            val response = CompletableDeferred<SpotForecast>()
+            forecasts.add(response)
+            return response.waitFor("forecast ${forecasts.size}")
+        }
+
+        override suspend fun activeAlerts(latitude: Double, longitude: Double): List<SpotWeatherAlert> =
+            CompletableDeferred<List<SpotWeatherAlert>>().waitFor("alerts")
+
+        override suspend fun predictions(stationId: String, hourly: Boolean): TideDay =
+            CompletableDeferred<TideDay>().waitFor("tides")
+
+        private suspend fun <T> CompletableDeferred<T>.waitFor(request: String): T = try {
+            await()
+        } finally {
+            finished.add(request)
+        }
+    }
+}
