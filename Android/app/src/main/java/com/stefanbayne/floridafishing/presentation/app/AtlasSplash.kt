@@ -3,7 +3,7 @@ package com.stefanbayne.floridafishing.presentation.app
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,9 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
@@ -42,10 +40,10 @@ import kotlinx.coroutines.delay
 internal fun AtlasSplash(onHandoff: () -> Unit) {
     val colors = AtlasTheme.colors
     val reduceMotion = AtlasTheme.reduceMotion
-    val scale = remember { Animatable(1.06f) }
+    val progress = remember { Animatable(0f) }
     var visible by remember { mutableStateOf(!reduceMotion) }
     LaunchedEffect(reduceMotion) {
-        if (visible && !reduceMotion) scale.settleLaunchMark()
+        if (visible && !reduceMotion) progress.animateLaunchWave()
         visible = false
         if (!reduceMotion) delay(ATLAS_HANDOFF_MILLIS.toLong())
         onHandoff()
@@ -57,14 +55,15 @@ internal fun AtlasSplash(onHandoff: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Image(
-                    painterResource(R.drawable.launch_wave), contentDescription = null,
+                Canvas(
                     modifier = Modifier.size(width = 65.dp, height = 62.dp).graphicsLayer {
-                        scaleX = scale.value
-                        scaleY = scale.value
+                        val scale = 1.06f - 0.06f * progress.value
+                        scaleX = scale
+                        scaleY = scale
                     },
-                    colorFilter = ColorFilter.tint(colors.launchInk),
-                )
+                ) {
+                    drawAtlasLaunchWave(colors.launchInk, progress.value)
+                }
                 Text(stringResource(R.string.app_name), color = colors.launchInk, fontSize = 31.sp, fontWeight = FontWeight.Bold)
             }
         }

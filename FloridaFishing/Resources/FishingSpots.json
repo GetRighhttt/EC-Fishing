@@ -220,5 +220,576 @@
       "latitude": 30.39697,
       "longitude": -86.17027
     }
+  },
+  {
+    "id": "pensacola-beach-gulf-pier",
+    "name": "Pensacola Beach Gulf Pier",
+    "town": "Pensacola Beach",
+    "access": "pier",
+    "latitude": 30.3313,
+    "longitude": -87.1428,
+    "parking": "Casino Beach public lot",
+    "directionsQuery": "Casino Beach parking lot, 20 Casino Beach Boulevard, Pensacola Beach, FL",
+    "fees": "Paid fishing admission",
+    "hours": "Check current hours with the pier operator",
+    "license": "Fishing admission includes a license",
+    "licenseCovered": true,
+    "accessNote": "Buy a fishing pass at the Gulf pier and fish from the pier deck. The pier license applies while you fish from the pier.",
+    "sources": [
+      "https://www.fishpensacolabeachpier.com/prices.html",
+      "https://www.visitpensacola.com/plan-your-trip/getting-here/"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8729807",
+      "name": "Pensacola Beach Pier",
+      "hourly": true
+    }
+  },
+  {
+    "id": "fort-pickens-fishing-pier",
+    "name": "Fort Pickens Fishing Pier",
+    "town": "Pensacola Beach",
+    "access": "pier",
+    "latitude": 30.33,
+    "longitude": -87.2917,
+    "parking": "Marked street parking by the fishing pier",
+    "directionsQuery": "Fort Pickens Fishing Pier, Fort Pickens Road, Pensacola Beach, FL",
+    "fees": "National seashore entrance fee",
+    "hours": "Seasonal hours. Check park access before driving.",
+    "license": "The fishing pier’s license covers recreational anglers",
+    "licenseCovered": true,
+    "accessNote": "Use the fishing pier on Pensacola Bay. The ferry pier is closed to fishing. The park limits anglers to two poles or one pole and one cast net.",
+    "sources": [
+      "https://www.nps.gov/places/000/fort-pickens-fishing-pier.htm",
+      "https://www.nps.gov/guis/planyourvisit/parking.htm",
+      "https://www.nps.gov/guis/planyourvisit/fort-pickens-area.htm"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "mb-miller-county-pier",
+    "name": "M.B. Miller County Pier",
+    "town": "Panama City Beach",
+    "region": "northwestFlorida",
+    "access": "pier",
+    "latitude": 30.1888,
+    "longitude": -85.8331,
+    "parking": "Paid lot beside the pier",
+    "directionsQuery": "M.B. Miller County Pier parking, 12213 Front Beach Road, Panama City Beach, FL",
+    "fees": "Paid fishing admission and parking",
+    "hours": "Open 24 hours",
+    "license": "Fishing admission includes a license",
+    "licenseCovered": true,
+    "accessNote": "Use the county pier on Front Beach Road. Pier admission is cashless and parking uses a separate payment.",
+    "sources": [
+      "https://www.baycountyfl.gov/Facilities/Facility/Details/MB-Miller-County-Pier-5",
+      "https://www.visitpanamacitybeach.com/blog/post/activities-for-adults-in-pcb/"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8729210",
+      "name": "Panama City Beach",
+      "hourly": true
+    }
+  },
+  {
+    "id": "st-george-island-east-slough",
+    "name": "St. George Island State Park",
+    "town": "St. George Island",
+    "region": "bigBend",
+    "access": "shore",
+    "latitude": 29.716,
+    "longitude": -84.758,
+    "parking": "East Slough Beach Use Area lot",
+    "directionsQuery": "St. George Island State Park East Slough Beach Use Area, 1900 E Gulf Beach Drive, St. George Island, FL",
+    "fees": "State park entrance fee",
+    "hours": "8 AM to sundown",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the East Slough beach access for surf fishing on the Gulf side. Check park notices before driving toward the far east end.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/dr-julian-g-bruce-st-george-island-state-park/experiences-amenities",
+      "https://www.floridastateparks.org/parks-and-trails/dr-julian-g-bruce-st-george-island-state-park/hours-fees",
+      "https://www.floridastateparks.org/learn/managers-message-150"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "woolley-park",
+    "name": "Woolley Park Fishing Pier",
+    "town": "Panacea",
+    "region": "bigBend",
+    "access": "pier",
+    "latitude": 30.0274,
+    "longitude": -84.387,
+    "parking": "Park lot off Mound Street",
+    "directionsQuery": "Woolley Park, 48 Mound Street, Panacea, FL",
+    "fees": "Check posted fees",
+    "hours": "Check posted park hours",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Fish from the public pier overlooking Dickerson Bay.",
+    "sources": [
+      "https://www.visitwakulla.com/places/woolley-park/"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8728269",
+      "name": "Panacea, Dickerson Bay",
+      "hourly": true
+    }
+  },
+  {
+    "id": "adams-beach",
+    "name": "Adams Beach Shore Access",
+    "town": "Perry",
+    "region": "bigBend",
+    "access": "shore",
+    "latitude": 29.88266,
+    "longitude": -83.63187,
+    "parking": "Unpaved public pull-off at the end of Adams Beach Road",
+    "directionsQuery": "Adams Beach Coastal Access, Adams Beach Road, Perry, FL",
+    "fees": "Free public access",
+    "hours": "Check posted hours",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Fish from the shore at the public access. Keep the shallow launch clear.",
+    "sources": [
+      "https://myfwc.com/viewing/explore/nature-coast/",
+      "https://www.gulfbiz.net/fun/taylor/taylor-adams-beach.php"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "crystal-river-mullet-hole",
+    "name": "Mullet Hole at Crystal River Preserve",
+    "town": "Crystal River",
+    "region": "bigBend",
+    "access": "shore",
+    "latitude": 28.91806,
+    "longitude": -82.63208,
+    "parking": "First driveway on the left inside the main gate",
+    "directionsQuery": "Mullet Hole, Crystal River Preserve State Park, 3266 North Sailboat Avenue, Crystal River, FL",
+    "fees": "Free state park access",
+    "hours": "Daylight hours. Check posted gates.",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Fish from the shore along the canal that connects to Crystal River. Keep the kayak launch clear.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/crystal-river-preserve-state-park/experiences-amenities",
+      "https://www.floridastateparks.org/parks-and-trails/crystal-river-preserve-state-park"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "skyway-north-pier",
+    "name": "Skyway Fishing Pier · North Side",
+    "town": "St. Petersburg",
+    "region": "tampaBay",
+    "access": "pier",
+    "latitude": 27.642,
+    "longitude": -82.672,
+    "parking": "Vehicle spaces along the North Pier",
+    "directionsQuery": "Skyway Fishing Pier State Park North Pier, St. Petersburg, FL",
+    "fees": "Vehicle and angler fees",
+    "hours": "Open 24 hours",
+    "license": "Pier license covers anglers",
+    "licenseCovered": true,
+    "accessNote": "Enter from the St. Petersburg side. Complete FWC’s annual Skyway fishing course and have proof available before fishing.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/skyway-fishing-pier-state-park/hours-fees",
+      "https://myfwc.com/fishing/saltwater/recreational/skyway/",
+      "https://gis.myfwc.com/boating_guides/tampa_bay/pages/fishing_piers/Skyway_Pier_North/index.html"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "venice-fishing-pier",
+    "name": "Venice Fishing Pier",
+    "town": "Venice",
+    "region": "southwestFlorida",
+    "access": "pier",
+    "latitude": 27.0729,
+    "longitude": -82.4515,
+    "parking": "Brohard Park lot at the base of the pier",
+    "directionsQuery": "Venice Fishing Pier parking, 1600 Harbor Drive South, Venice, FL",
+    "fees": "Free fishing access",
+    "hours": "Open 24 hours",
+    "license": "Pier license covers anglers",
+    "licenseCovered": true,
+    "accessNote": "Enter from Brohard Park. Follow posted parking and beach access detours if work is underway.",
+    "sources": [
+      "https://www.venicegov.com/visiting/fishing-pier",
+      "https://www.venicegov.com/government/engineering/engineering-projects/beach-renourishment-project"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "matanzas-bridge-pier",
+    "name": "Matanzas Bridge Fishing Pier",
+    "town": "Fort Myers Beach",
+    "region": "southwestFlorida",
+    "access": "pier",
+    "latitude": 26.4568,
+    "longitude": -81.9527,
+    "parking": "Limited spaces under the bridge on San Carlos Island",
+    "directionsQuery": "Matanzas Bridge Fishing Pier, 700 Fishermans Wharf Drive, Fort Myers Beach, FL",
+    "fees": "Free parking",
+    "hours": "Check posted pier hours",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the Lee County pier on the San Carlos Island side of the bridge. The access road is off Main Street.",
+    "sources": [
+      "https://www.leegov.com/parks/beaches/matanzaspier",
+      "https://www.swflroads.com/project-files/42/SR%20865%20%28San%20Carlos%20Blvd%29%20Draft%20PER%2001-10-22.pdf#page=51"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8725366",
+      "name": "Matanzas Pass, Estero Island",
+      "hourly": false
+    }
+  },
+  {
+    "id": "delnor-wiggins-pass",
+    "name": "Delnor-Wiggins Pass State Park",
+    "town": "Naples",
+    "region": "southwestFlorida",
+    "access": "shore",
+    "latitude": 26.288,
+    "longitude": -81.827,
+    "parking": "Park’s north-end beach parking",
+    "directionsQuery": "Delnor-Wiggins Pass State Park, 11135 Gulf Shore Drive, Naples, FL",
+    "fees": "State park entrance fee",
+    "hours": "8 AM to sundown",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Walk north to fish from dry shoreline along Wiggins Pass. Observe the park’s water-entry closure near the pass.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/delnor-wiggins-pass-state-park/experiences-amenities",
+      "https://www.floridastateparks.org/parks-and-trails/delnor-wiggins-pass-state-park/hours-fees"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8725235",
+      "name": "Wiggins Pass, Cocohatchee River",
+      "hourly": false
+    }
+  },
+  {
+    "id": "white-street-pier",
+    "name": "Edward B. Knight Pier",
+    "town": "Key West",
+    "region": "floridaKeys",
+    "access": "pier",
+    "latitude": 24.54737,
+    "longitude": -81.78383,
+    "parking": "Street parking along Atlantic Boulevard",
+    "directionsQuery": "Edward B. Knight Pier, 1899 White Street, Key West, FL",
+    "fees": "Free pier access",
+    "hours": "Check posted pier hours",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Fish from the public pier at the foot of White Street. It is also called White Street Pier.",
+    "sources": [
+      "https://www.cityofkeywest-fl.gov/facilities/facility/details/Edward-B-Knight-Pier-42",
+      "https://gis.myfwc.com/boating_guides/Florida_Keys/pages/fishing_piers/white_street/index.html"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8724557",
+      "name": "Key West, White Street Pier",
+      "hourly": false
+    }
+  },
+  {
+    "id": "long-key-state-park",
+    "name": "Long Key State Park",
+    "town": "Long Key",
+    "region": "floridaKeys",
+    "access": "shore",
+    "latitude": 24.8136,
+    "longitude": -80.8229,
+    "parking": "Marked day-use lot inside the park",
+    "directionsQuery": "Long Key State Park day-use parking, 67400 Overseas Highway, Long Key, FL",
+    "fees": "State park entrance fee",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the Atlantic-side shoreline for flats fishing. Check park notices for access changes during tidal flooding.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/long-key-state-park",
+      "https://www.floridastateparks.org/parks-and-trails/long-key-state-park/experiences-amenities"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "oleta-river-fishing-pier",
+    "name": "Oleta River State Park Fishing Pier",
+    "town": "North Miami Beach",
+    "region": "southeastFlorida",
+    "access": "pier",
+    "latitude": 25.9148,
+    "longitude": -80.1406,
+    "parking": "Day-use parking inside the park",
+    "directionsQuery": "Oleta River State Park, 3400 NE 163rd Street, North Miami Beach, FL",
+    "fees": "State park entrance fee",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the marked fishing pier or the permitted shoreline along the Intracoastal. The park can close its entrance when it reaches capacity.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/oleta-river-state-park",
+      "https://www.floridastateparks.org/parks-and-trails/oleta-river-state-park/experiences-amenities"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "fisher-family-pier",
+    "name": "Fisher Family Pier",
+    "town": "Pompano Beach",
+    "region": "southeastFlorida",
+    "access": "pier",
+    "latitude": 26.2347,
+    "longitude": -80.0879,
+    "parking": "Pier Parking Garage on Pier Street",
+    "directionsQuery": "Pier Parking Garage, 3465 Pier Street, Pompano Beach, FL",
+    "fees": "Paid fishing admission and parking",
+    "hours": "7 AM to 10 PM",
+    "license": "Pier license covers anglers",
+    "licenseCovered": true,
+    "accessNote": "Buy fishing admission at the pier. The city allows up to three rods per angler.",
+    "sources": [
+      "https://parks.pompanobeachfl.gov/fisher-family-pier/pier-information",
+      "https://parks.pompanobeachfl.gov/beach"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "juno-beach-pier",
+    "name": "Juno Beach Pier",
+    "town": "Juno Beach",
+    "region": "southeastFlorida",
+    "access": "pier",
+    "latitude": 26.8936,
+    "longitude": -80.0562,
+    "parking": "Juno Beach Park lot by the pier",
+    "directionsQuery": "Juno Beach Pier parking, 14775 U.S. Highway 1, Juno Beach, FL",
+    "fees": "Paid fishing admission",
+    "hours": "Check current pier hours",
+    "license": "Pier license covers anglers",
+    "licenseCovered": true,
+    "accessNote": "Fish only from the section open to the public. The county lists a partial closure.",
+    "sources": [
+      "https://marinelife.org/juno-beach-pier/",
+      "https://discover.pbc.gov/parks/Locations/Juno-Beach.aspx"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "fort-pierce-south-jetty",
+    "name": "Fort Pierce South Jetty",
+    "town": "Fort Pierce",
+    "region": "spaceAndTreasureCoasts",
+    "access": "shore",
+    "latitude": 27.47,
+    "longitude": -80.2883,
+    "parking": "Jetty Park lot off Seaway Drive",
+    "directionsQuery": "Jetty Park, 1950 Seaway Drive, Fort Pierce, FL",
+    "fees": "Check posted parking fees",
+    "hours": "Check posted park hours",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the public jetty at the east end of Seaway Drive on the south side of Fort Pierce Inlet. Follow any posted access restrictions.",
+    "sources": [
+      "https://www.cityoffortpierce.com/m/newsflash/home/detail/1170",
+      "https://www.cityoffortpierce.com/DocumentCenter/View/28392/Addendum-No-4----Q-and-A---Attachments?bidId=#page=1"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8722212",
+      "name": "Fort Pierce Inlet, south jetty",
+      "hourly": false
+    }
+  },
+  {
+    "id": "constitution-bicentennial-fishing-dock",
+    "name": "Constitution Bicentennial Park Fishing Dock",
+    "town": "Cocoa Beach",
+    "region": "spaceAndTreasureCoasts",
+    "access": "pier",
+    "latitude": 28.35728,
+    "longitude": -80.62852,
+    "parking": "Park lot on the south side of the causeway",
+    "directionsQuery": "Constitution Bicentennial Park, 801 West Cocoa Beach Causeway, Cocoa Beach, FL",
+    "fees": "Check posted park fees",
+    "hours": "Check posted park hours",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the public fishing dock on the Banana River side of the park and keep the ramp clear.",
+    "sources": [
+      "https://www.cityofcocoabeach.com/Facilities/Facility/Details/Constitution-Bicentennial-Park-59",
+      "https://cityofcocoabeach.com/548/Boat-Ramps"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "daytona-beach-pier",
+    "name": "Daytona Beach Pier",
+    "town": "Daytona Beach",
+    "region": "northeastFlorida",
+    "access": "pier",
+    "latitude": 29.2267,
+    "longitude": -81.0054,
+    "parking": "Metered lot at Breakers Oceanfront Park",
+    "directionsQuery": "Breakers Oceanfront Park parking, 13 South Atlantic Avenue, Daytona Beach, FL",
+    "fees": "Free fishing access; paid parking nearby",
+    "hours": "Seasonal fishing hours",
+    "license": "Pier license covers anglers",
+    "licenseCovered": true,
+    "accessNote": "Fish from the public area at the east end of the pier.",
+    "sources": [
+      "https://www.daytonabeach.gov/529/Daytona-Beach-Pier"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "vilano-fishing-pier",
+    "name": "Vilano Fishing Pier",
+    "town": "Vilano Beach",
+    "region": "northeastFlorida",
+    "access": "pier",
+    "latitude": 29.918,
+    "longitude": -81.3041,
+    "parking": "Public lot at the west end of Vilano Road",
+    "directionsQuery": "Vilano Fishing Pier parking, 260 Vilano Road, St. Augustine, FL",
+    "fees": "Free pier access",
+    "hours": "Check posted pier hours",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Fish from the county pier on the Tolomato River side, near the Vilano Bridge.",
+    "sources": [
+      "https://www.sjcfl.us/parks_trails/vilano-fishing-pier/",
+      "https://www.sjcfl.us/fishing-piers/"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8720554",
+      "name": "Vilano Beach, Tolomato River",
+      "hourly": true
+    }
+  },
+  {
+    "id": "jacksonville-beach-fishing-pier",
+    "name": "Jacksonville Beach Fishing Pier",
+    "town": "Jacksonville Beach",
+    "region": "northeastFlorida",
+    "access": "pier",
+    "latitude": 30.29325,
+    "longitude": -81.38971,
+    "parking": "City pier lot on 1st Street North",
+    "directionsQuery": "Jacksonville Beach Pier parking, 503 1st Street North, Jacksonville Beach, FL",
+    "fees": "Paid fishing admission; seasonal parking rates",
+    "hours": "6 AM to 10:30 PM, weather permitting",
+    "license": "Fishing admission includes a license",
+    "licenseCovered": true,
+    "accessNote": "Buy fishing admission at the pier entrance. The city may close the pier during dangerous weather.",
+    "sources": [
+      "https://www.jacksonvillebeach.org/Facilities/Facility/Details/Jacksonville-Beach-Fishing-Pier-13",
+      "https://www.jacksonvillebeach.org/657/Paid-Parking-Information"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8720291",
+      "name": "Jacksonville Beach",
+      "hourly": true
+    }
+  },
+  {
+    "id": "helen-cooper-floyd-pier",
+    "name": "Little Jetties Fishing Pier",
+    "town": "Jacksonville",
+    "region": "northeastFlorida",
+    "access": "pier",
+    "latitude": 30.37929,
+    "longitude": -81.44428,
+    "parking": "Park lot down the access road off A1A",
+    "directionsQuery": "Helen Cooper Floyd Park, 3600 State Road A1A, Jacksonville, FL",
+    "fees": "Free park admission",
+    "hours": "Sunrise to sundown",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the city’s fishing pier near the junction of the Intracoastal Waterway and St. Johns River.",
+    "sources": [
+      "https://www.jacksonville.gov/departments/parks-and-recreation/jaxparks/all-parks/helen-cooper-floyd-park-little-jetties",
+      "https://gis.myfwc.com/boating_guides/duval/pages/fishing_piers/little_jetties/index.html"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8720211",
+      "name": "Mayport Naval Station, St. Johns River",
+      "hourly": true
+    }
+  },
+  {
+    "id": "little-talbot-island",
+    "name": "Little Talbot Island State Park",
+    "town": "Jacksonville",
+    "region": "northeastFlorida",
+    "access": "shore",
+    "latitude": 30.45837,
+    "longitude": -81.41824,
+    "parking": "Main Beach parking on Park Drive",
+    "directionsQuery": "Little Talbot Island State Park Main Beach parking, 12157 Heckscher Drive, Jacksonville, FL",
+    "fees": "State park entrance fee",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use a Main Beach boardwalk to reach the Atlantic shore for surf fishing. Water entry is prohibited south of Boardwalk 3.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/little-talbot-island-state-park/experiences-amenities",
+      "https://www.floridastateparks.org/park-alert-little-talbot"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "george-crady-bridge",
+    "name": "George Crady Bridge Fishing Pier",
+    "town": "Fernandina Beach",
+    "region": "northeastFlorida",
+    "access": "pier",
+    "latitude": 30.5217,
+    "longitude": -81.4452,
+    "parking": "Amelia Island State Park lot on the north side",
+    "directionsQuery": "Amelia Island State Park parking, 9550 First Coast Highway, Fernandina Beach, FL",
+    "fees": "State park entrance fee",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Enter from Amelia Island State Park. The middle section is closed, and the park prohibits after-hours fishing.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/george-crady-bridge-fishing-pier-state-park",
+      "https://www.floridastateparks.org/parks-and-trails/george-crady-bridge-fishing-pier-state-park/experiences-amenities"
+    ],
+    "checkedOn": "Dec 6, 2026",
+    "tideStation": {
+      "id": "8720135",
+      "name": "Nassau River Entrance",
+      "hourly": false
+    }
   }
 ]

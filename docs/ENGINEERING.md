@@ -69,3 +69,11 @@ December 6, 2026 · iPhone 17 Pro running iOS 27.3 · EC Fishing 1.0 (3)
 - Confirmed the internal install in App Store Connect and opened the distributed build from TestFlight on the paired iPhone.
 - Passed the Dark walkthrough on the distributed build. The test filtered for piers, searched for Navarre Beach, opened the parking details, saved and reopened the spot, and opened the directions preview. The live conditions displayed an NWS advisory and hourly forecast and the named NOAA Navarre tide prediction.
 - With Airplane Mode on and Wi-Fi off, the app opened The Island Pier from Saved after a cold launch and displayed its Boardwalk visitor parking preview. Xcode lost its connection during network restoration. A separate device check confirmed that Airplane Mode was off and Wi-Fi was on again.
+
+## iPhone 1.1 preview checks
+
+December 6, 2026 · iPhone 17 Pro · EC Fishing 1.1 (4), local device build
+
+- Checked the statewide map, region selection, the Jacksonville parking preview, and weather and tides across five dates. Verified Look Around with and without coverage. Checked separate parking and fishing pins in the satellite view.
+- Built and launched the updated splash on an iPhone 17 Pro and a Galaxy S21 FE. Reviewed rendered frames from the iOS ripple and ran the Android unit tests.
+- Before release, test upgrading from the App Store 1.0 build with saved spots and a custom appearance. Check the new parking routes to the actual entrances. [Release guide](RELEASES.md)

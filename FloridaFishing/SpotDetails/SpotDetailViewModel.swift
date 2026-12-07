@@ -1,4 +1,5 @@
 import Foundation
+import MapKit
 import Observation
 
 /// Loads each conditions section independently so a failed service leaves the visit details usable.
@@ -15,17 +16,33 @@ final class SpotDetailViewModel {
     }
 
     let spot: SpotUIModel
+    let calendarStart: Date
+    var timeZone: TimeZone { spot.region.timeZone }
+    var visitDay = VisitDay.today {
+        didSet {
+            if visitDay != oldValue {
+                tides = tideDays[visitDay].map(LoadState.ready) ?? .loading
+            }
+        }
+    }
     private(set) var forecast = LoadState<SpotForecast>.loading
     private(set) var alerts = LoadState<[SpotWeatherAlert]>.loading
     private(set) var tides = LoadState<TideDay>.loading
+    private(set) var lookAround = LoadState<LookAroundService.Preview?>.loading
 
     private let weatherService: WeatherService
     private let tideService: TideService
+    private let lookAroundService = LookAroundService()
+    private var tideDays: [VisitDay: TideDay] = [:]
 
-    init(spot: SpotUIModel, weatherService: WeatherService = .init(), tideService: TideService = .init()) {
+    init(
+        spot: SpotUIModel, weatherService: WeatherService = .init(),
+        tideService: TideService = .init(), calendarStart: Date = .now
+    ) {
         self.spot = spot
         self.weatherService = weatherService
         self.tideService = tideService
+        self.calendarStart = calendarStart
     }
 
     var nwsURL: URL? {
@@ -53,7 +70,7 @@ final class SpotDetailViewModel {
         guard !Task.isCancelled else { return }
         forecast = .loading
         do {
-            let value = try await weatherService.forecast(for: point)
+            let value = try await weatherService.forecast(for: point, in: timeZone, startingAt: calendarStart)
             try Task.checkCancellation()
             forecast = .ready(value)
         } catch {
@@ -75,13 +92,40 @@ final class SpotDetailViewModel {
 
     func loadTides() async {
         guard !Task.isCancelled, let station = spot.tideStation else { return }
+        let requestedDay = visitDay
+        if let cached = tideDays[requestedDay] {
+            tides = .ready(cached)
+            return
+        }
         tides = .loading
         do {
-            let day = try await tideService.predictions(station: station)
+            let day = try await tideService.predictions(
+                station: station, day: requestedDay, in: timeZone, now: calendarStart
+            )
             try Task.checkCancellation()
+            guard visitDay == requestedDay else { return }
+            tideDays[requestedDay] = day
             tides = .ready(day)
         } catch {
-            if !Task.isCancelled { tides = .failed }
+            if !Task.isCancelled, visitDay == requestedDay { tides = .failed }
+        }
+    }
+
+    func loadLookAround() async {
+        guard !Task.isCancelled else { return }
+        if case .ready = lookAround { return }
+        lookAround = .loading
+        let parking = spot.parkingCoordinate.map {
+            CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
+        }
+        do {
+            let preview = try await lookAroundService.preview(
+                for: spot.coordinate, parkingCoordinate: parking, parkingQuery: spot.directionsQuery
+            )
+            try Task.checkCancellation()
+            lookAround = .ready(preview)
+        } catch {
+            if !Task.isCancelled { lookAround = .failed }
         }
     }
 }

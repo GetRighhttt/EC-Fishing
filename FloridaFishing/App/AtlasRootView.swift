@@ -92,7 +92,7 @@ struct AtlasRootView: View {
             }
             withAnimation(.atlasLaunch) { markSettled = true }
             do {
-                try await Task.sleep(for: .milliseconds(420))
+                try await Task.sleep(for: .seconds(Animation.atlasLaunchDuration))
                 withAnimation(.atlasHandoff) { showSplash = false }
             } catch {
                 showSplash = false
@@ -118,10 +118,8 @@ private struct AtlasSplashView: View {
         ZStack {
             colors.launch.ignoresSafeArea()
             VStack(spacing: 14) {
-                Image("LaunchWave")
-                    .resizable()
-                    .scaledToFit()
-                    .foregroundStyle(colors.launchInk)
+                AtlasLaunchWave(progress: settled ? 1 : 0)
+                    .stroke(colors.launchInk, style: StrokeStyle(lineWidth: 4.1, lineCap: .round, lineJoin: .round))
                     .frame(width: 65, height: 62)
                     .scaleEffect(settled ? 1 : 1.06)
                 Text("EC Fishing")

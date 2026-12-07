@@ -9,6 +9,7 @@ struct SpotCatalog {
         let id: String
         let name: String
         let town: String
+        let region: FishingSpot.Region?
         let access: String
         let latitude: Double
         let longitude: Double
@@ -45,7 +46,7 @@ struct SpotCatalog {
                   (-90...90).contains(latitude), (-180...180).contains(longitude)
             else { return nil }
             return FishingSpot(
-                id: id, name: name, town: town, access: access,
+                id: id, name: name, town: town, region: region ?? .northwestFlorida, access: access,
                 coordinate: .init(latitude: latitude, longitude: longitude),
                 parking: parking, directionsQuery: directionsQuery, parkingCoordinate: parkingCoordinate?.coordinate,
                 fees: fees, hours: hours,

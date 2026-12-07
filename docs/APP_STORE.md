@@ -1,15 +1,17 @@
-# EC Fishing App Store preparation
+# EC Fishing App Store record
 
 Stefan Bayne · December 6, 2026
 
+EC Fishing 1.0 went live in the U.S. App Store on December 6, 2026. The preflight record below describes the state before submission. See the release guide when preparing an update. [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [Release guide](RELEASES.md)
+
 ## App and developer information
 
-| Field | Draft |
+| Field | 1.0 submission |
 | --- | --- |
 | App name | EC Fishing |
 | Subtitle | Emerald Coast Shore Fishing |
 | Platform | iPhone |
-| Version and expanded build | 1.0 (3) |
+| Version and build selected at preflight | 1.0 (3) |
 | Registered bundle ID | `GetRight.FloridaFishing` |
 | SKU | `florida-fishing-ios` |
 | Proposed copyright | 2026 Stefan Bayne |
@@ -17,7 +19,7 @@ Stefan Bayne · December 6, 2026
 | Developer contact | Stefan Bayne. Public support is stefanbusiness95@gmail.com. |
 | Price and release | Free download, United States storefront only, and manual release. Mac and Vision Pro compatibility distribution is off. |
 
-Use the existing [EC Fishing draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/info). Check the next unused build number before uploading. Keep the support contact distinct from the private reviewer contact. [Required App Store Connect fields](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties)
+Use the existing app record for updates. Check the next unused build number before uploading and use the designated reviewer contact fields. [EC Fishing in App Store Connect](https://appstoreconnect.apple.com/apps/6843752918/distribution/info) · [Required App Store Connect fields](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties)
 
 ## Listing copy
 

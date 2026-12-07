@@ -5,10 +5,9 @@ import Foundation
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
 struct TideDay: Sendable {
-    static let timeZone = TimeZone(identifier: "America/Chicago") ?? .gmt
-
     let start: Date
     let end: Date
+    let timeZone: TimeZone
     let samples: [TidePoint]
     let events: [TidePoint]
 }

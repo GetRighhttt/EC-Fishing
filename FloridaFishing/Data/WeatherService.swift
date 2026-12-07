@@ -11,7 +11,6 @@ struct WeatherService: Sendable {
 
     private struct Point: Decodable {
         let forecastHourly: URL
-        let timeZone: String
     }
 
     private struct Forecast: Decodable {
@@ -54,7 +53,10 @@ struct WeatherService: Sendable {
         self.session = session
     }
 
-    func forecast(for coordinate: FishingSpot.Coordinate, now: Date = .now) async throws -> SpotForecast {
+    func forecast(
+        for coordinate: FishingSpot.Coordinate, in timeZone: TimeZone,
+        startingAt firstDate: Date, now: Date = .now
+    ) async throws -> SpotForecast {
         guard let lookup = URL(string: "https://api.weather.gov/points/\(point(for: coordinate))")
         else { throw URLError(.badURL) }
         let point = try await read(Envelope<Point>.self, at: lookup).properties
@@ -62,18 +64,20 @@ struct WeatherService: Sendable {
         else { throw URLError(.badURL) }
 
         let payload = try await read(Envelope<Forecast>.self, at: point.forecastHourly).properties
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: point.timeZone) ?? TideDay.timeZone
-        let hours = payload.periods.filter { period in
-            period.endTime > now && calendar.isDate(period.startTime, inSameDayAs: now)
-        }.prefix(6).map { period in
-            ForecastHour(
-                start: period.startTime, temperature: period.temperature, unit: period.temperatureUnit,
-                summary: period.shortForecast, windSpeed: period.windSpeed, windDirection: period.windDirection,
-                rainChance: period.probabilityOfPrecipitation?.value
-            )
+        func hours(for day: VisitDay) -> [ForecastHour] {
+            let interval = day.interval(from: firstDate, in: timeZone)
+            return payload.periods.filter { period in
+                period.endTime > now && (interval.start..<interval.end).contains(period.startTime)
+            }.map { period in
+                ForecastHour(
+                    start: period.startTime, temperature: period.temperature, unit: period.temperatureUnit,
+                    summary: period.shortForecast, windSpeed: period.windSpeed, windDirection: period.windDirection,
+                    rainChance: period.probabilityOfPrecipitation?.value
+                )
+            }
         }
-        return SpotForecast(issued: payload.generatedAt, timeZone: calendar.timeZone, hours: hours)
+        let hoursByDay = Dictionary(uniqueKeysWithValues: VisitDay.allCases.map { ($0, hours(for: $0)) })
+        return SpotForecast(issued: payload.generatedAt, timeZone: timeZone, hoursByDay: hoursByDay)
     }
 
     func activeAlerts(at coordinate: FishingSpot.Coordinate, now: Date = .now) async throws -> [SpotWeatherAlert] {
@@ -86,9 +90,8 @@ struct WeatherService: Sendable {
         let payload = try await read(Alerts.self, at: address, cachePolicy: .reloadIgnoringLocalCacheData)
         return payload.features.compactMap { feature in
             let alert = feature.properties
-            let ends = min(alert.ends ?? alert.expires, alert.expires)
-            guard ends > now else { return nil }
-            return SpotWeatherAlert(id: feature.id, title: alert.event, headline: alert.headline, ends: ends)
+            guard alert.expires > now, (alert.ends ?? .distantFuture) > now else { return nil }
+            return SpotWeatherAlert(id: feature.id, title: alert.event, headline: alert.headline, ends: alert.ends)
         }
     }
 
@@ -98,7 +101,9 @@ struct WeatherService: Sendable {
         var request = URLRequest(url: url, cachePolicy: cachePolicy, timeoutInterval: 15)
         request.setValue("application/geo+json", forHTTPHeaderField: "Accept")
         let contact = Bundle.main.object(forInfoDictionaryKey: "WeatherSupportContact") as? String
-        let userAgent = contact.flatMap { $0.isEmpty ? nil : "FloridaFishing/1.0 (\($0))" } ?? "FloridaFishing/1.0"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1"
+        let app = "FloridaFishing/\(version)"
+        let userAgent = contact.flatMap { $0.isEmpty ? nil : "\(app) (\($0))" } ?? app
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
         guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode)

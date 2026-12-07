@@ -39,7 +39,7 @@ Keep the map as the first screen. Use a clear selected pin and a short spot card
 
 | Screen | What it shows | What moves |
 | --- | --- | --- |
-| Launch | Wave mark and app name on the matching blue background | Use a static iOS launch screen, then a brief SwiftUI settle inspired by the game’s kickoff entrance. Target about 420 ms. Start showing Explore as soon as the catalog is ready. |
+| Launch | Wave mark and app name on the matching blue background | In the 1.1 preview, the system launch screen hands off to a single ripple across the three lines. The in-app sequence takes 1.5 seconds including the fade. Reduce Motion skips the ripple. |
 | Explore | Map, town or spot search, Pier, Shore, and License covered filters, plus a list view | Use a 180 ms selection change for the pin and spot card. Keep the camera steady on pin selection. Reframe when the visitor selects a search result or taps the location control. |
 | Spot details | Fishing area, parking, hours, fees, license coverage, notices, today’s weather, optional tides, and official sources | Use the native navigation transition. Once tide data arrives, a small marker can trace the curve once, inspired by the game’s playbook. Keep the times and heights readable during the animation. |
 | Directions | The parking destination alongside the fishing area it serves | Use a short native transition. Open Apple Maps after the visitor confirms the parking destination. |

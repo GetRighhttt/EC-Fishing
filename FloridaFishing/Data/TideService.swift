@@ -21,17 +21,18 @@ struct TideService: Sendable {
         self.session = session
     }
 
-    func predictions(station: FishingSpot.TideStation, now: Date = .now) async throws -> TideDay {
-        var florida = Calendar(identifier: .gregorian)
-        florida.timeZone = TideDay.timeZone
-        let start = florida.startOfDay(for: now)
-        let end = florida.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+    func predictions(
+        station: FishingSpot.TideStation, day: VisitDay, in timeZone: TimeZone, now: Date = .now
+    ) async throws -> TideDay {
+        let interval = day.interval(from: now, in: timeZone)
+        let start = interval.start
+        let end = interval.end
 
         async let hourly = hourlySamples(station: station, start: start, end: end)
         async let highLow = fetch(station: station.id, interval: "hilo", start: start, end: end)
         let (samples, events) = try await (hourly, highLow)
         guard !samples.isEmpty || !events.isEmpty else { throw URLError(.cannotParseResponse) }
-        return TideDay(start: start, end: end, samples: samples, events: events)
+        return TideDay(start: start, end: end, timeZone: timeZone, samples: samples, events: events)
     }
 
     private func hourlySamples(station: FishingSpot.TideStation, start: Date, end: Date) async throws -> [TidePoint] {

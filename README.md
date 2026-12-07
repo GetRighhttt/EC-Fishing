@@ -1,19 +1,18 @@
-# Florida Fishing
+# EC Fishing
 
-A native iPhone and Android app for finding public pier and shore fishing around Fort Walton Beach and Okaloosa Island. Pick a spot, check access rules and local conditions, and get directions to the right parking entrance.
+A native app for finding public pier and shore fishing in Florida. Pick a spot, check access rules and local conditions, and get directions to its parking entrance. EC Fishing 1.0 is live for iPhone with ten Northwest Florida spots from Navarre to South Walton. [View on the U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
 
-I built Florida Fishing around a question a visitor can answer in a minute: where can I fish, and what do I need before I go? I built and tested the SwiftUI app first, then used it as the reference for the native Jetpack Compose app. Both apps use the same five-spot catalog.
+I built and tested the SwiftUI app first, then used it as the reference for the native Jetpack Compose app. The iPhone 1.1 preview expands the catalog to 34 spots along Florida’s coast. The Android development app covers five Fort Walton Beach-area spots.
 
 ## Screenshots and demos
 
-| Android | iPhone |
+| Android development build | iPhone 1.0 |
 | :---: | :---: |
-| <img src="media/2026-12-06/android/01-explore-map.png" width="260" alt="Florida Fishing on Android showing Fort Walton Beach and the selected Island Pier on the map"> | <img src="media/2026-12-06/iphone-light/01-explore-map.png" width="260" alt="Florida Fishing on iPhone showing Fort Walton Beach and the selected Island Pier on the map"> |
+| <img src="media/2026-12-06/android/01-explore-map.png" width="260" alt="Android Explore map with The Island Pier selected"> | <img src="media/2026-12-06/ec-fishing-1.0-3/light/01-explore-map.png" width="260" alt="EC Fishing 1.0 Explore map in Light mode"> |
 
-- Watch the [iPhone Dark walkthrough](media/2026-12-06/videos/florida-fishing-iphone-dark.mov) to see search, weather, tides, Saved, and the parking destination at Liza Jackson Park.
-- Watch the [iPhone Light walkthrough](media/2026-12-06/videos/florida-fishing-iphone-light.mov) for The Island Pier’s access and license details.
+- Watch the [iPhone 1.0 walkthrough](media/2026-12-06/ec-fishing-1.0-3/ec-fishing-northwest-walkthrough.mov) to see search, weather, tides, Saved, and the parking preview at Navarre Beach Fishing Pier.
 - See the [Android spot search](media/2026-12-06/android/02-spot-search.png), [tide predictions](media/2026-12-06/android/03-tide-predictions.png), and [saved details offline](media/2026-12-06/android/04-saved-details-offline.png).
-- Browse the [iPhone and iPad captures](media/2026-12-06/README.md) for both appearances and the iPad compatibility check.
+- Browse the [iPhone 1.0 screenshots](media/2026-12-06/ec-fishing-1.0-3/README.md) for both appearances or the [early device captures](media/2026-12-06/README.md) for the iPad compatibility check.
 
 ## Features
 
@@ -45,8 +44,8 @@ media/                    Screenshots and walkthroughs
 ## Run locally
 
 ```sh
-git clone https://github.com/GetRighhttt/FloridaFishing.git
-cd FloridaFishing
+git clone https://github.com/GetRighhttt/EC-Fishing.git
+cd EC-Fishing
 ```
 
 - **iPhone:** Open `FloridaFishing.xcodeproj`, select the `FloridaFishing` scheme, and run on iOS 17 or later. Select a development team when running on a physical iPhone.
@@ -61,7 +60,13 @@ cd Android
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-I checked both apps on physical devices, an iPhone 17 Pro and a Galaxy S21 FE. Android’s unit tests cover cancelling a forecast on retry and cancelling all three conditions requests on departure from Spot Details. The five-spot build is in development. [Product and design](docs/PRODUCT.md) · [Engineering and iPhone verification](docs/ENGINEERING.md)
+I checked both apps on physical devices, an iPhone 17 Pro and a Galaxy S21 FE. Android’s unit tests cover cancelling a forecast on retry and cancelling all three conditions requests on departure from Spot Details. [Engineering and device verification](docs/ENGINEERING.md)
+
+## Documentation and releases
+
+- [Changelog](CHANGELOG.md) records what shipped in 1.0 and what’s in the 1.1 preview.
+- [Release guide](docs/RELEASES.md) covers version numbers, TestFlight, App Store updates, and GitHub releases.
+- [Project docs](docs/README.md) link to product decisions, App Store materials, support, and privacy.
 
 Spot details cite the public park and pier operators. Live data comes from the [National Weather Service](https://www.weather.gov/documentation/services-web-api), [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/web_services_info.html), and [OpenFreeMap](https://openfreemap.org/) on Android.
 

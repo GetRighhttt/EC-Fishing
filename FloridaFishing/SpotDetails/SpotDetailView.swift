@@ -1,3 +1,4 @@
+import MapKit
 import SwiftUI
 
 /// Shows the visit rules and parking before optional conditions from the network.
@@ -10,6 +11,8 @@ struct SpotDetailView: View {
     @State private var weatherAttempt = 0
     @State private var alertAttempt = 0
     @State private var tideAttempt = 0
+    @State private var lookAroundAttempt = 0
+    @State private var showLookAround = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -22,6 +25,7 @@ struct SpotDetailView: View {
     private var colors: AtlasColors { AtlasColors(scheme: scheme) }
 
     var body: some View {
+        @Bindable var model = model
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -33,7 +37,9 @@ struct SpotDetailView: View {
                 }
                 actions
                 visitFacts
+                lookAround
                 beforeYouGo
+                ConditionsCalendar(selection: $model.visitDay, startingAt: model.calendarStart, timeZone: model.timeZone)
                 weather
                 tide
                 sources
@@ -48,7 +54,13 @@ struct SpotDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: weatherAttempt) { await model.loadWeather() }
         .task(id: alertAttempt) { await model.loadAlerts() }
-        .task(id: tideAttempt) { await model.loadTides() }
+        .task(id: TideRequest(day: model.visitDay, attempt: tideAttempt)) { await model.loadTides() }
+        .task(id: lookAroundAttempt) { await model.loadLookAround() }
+    }
+
+    private struct TideRequest: Equatable {
+        let day: VisitDay
+        let attempt: Int
     }
 
     private var actions: some View {
@@ -101,6 +113,45 @@ struct SpotDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var lookAround: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            switch model.lookAround {
+            case .loading:
+                ProgressView("Checking for street-level imagery")
+                    .font(.subheadline)
+            case .failed:
+                Text("Couldn’t check for street-level imagery.").font(.subheadline)
+                Button("Try again") { lookAroundAttempt += 1 }
+                    .font(.subheadline)
+            case .ready(nil):
+                Text("Street-level imagery is unavailable here.")
+                    .font(.subheadline)
+                    .foregroundStyle(colors.muted)
+            case .ready(let preview?):
+                DisclosureGroup(isExpanded: $showLookAround) {
+                    if showLookAround {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(preview.area == .parking ? "Near the parking destination" : "Near the fishing spot")
+                                .font(.caption)
+                                .foregroundStyle(colors.muted)
+                            LookAroundPreview(initialScene: preview.scene)
+                                .frame(height: 180)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .accessibilityIdentifier("spotLookAroundPreview")
+                        }
+                        .padding(.top, 8)
+                    }
+                } label: {
+                    Label("Look Around", systemImage: "binoculars")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+            }
+        }
+        .tint(colors.accent)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private var beforeYouGo: some View {
         VStack(alignment: .leading, spacing: 8) {
             heading("Before you go")
@@ -127,9 +178,11 @@ struct SpotDetailView: View {
                         if let headline = alert.headline, headline != alert.title {
                             Text(headline).font(.caption)
                         }
-                        Text("Until \(alert.ends.formatted(TideDay.timeStyle)) local")
-                            .font(.caption)
-                            .foregroundStyle(colors.muted)
+                        if let ends = alert.ends {
+                            Text("Until \(ends.formatted(TideDay.localDateTime(in: model.timeZone))) local")
+                                .font(.caption)
+                                .foregroundStyle(colors.muted)
+                        }
                         officialLink("View NWS alert information", url: model.nwsURL)
                             .font(.caption)
                     }
@@ -143,7 +196,7 @@ struct SpotDetailView: View {
 
     private var weather: some View {
         VStack(alignment: .leading, spacing: 8) {
-            heading("Today’s weather")
+            heading("Hourly weather")
             switch model.forecast {
             case .loading:
                 ProgressView("Getting the local forecast")
@@ -153,35 +206,61 @@ struct SpotDetailView: View {
                 Button("Try again") { weatherAttempt += 1 }
                     .font(.subheadline)
             case .ready(let value):
-                if value.hours.isEmpty {
-                    Text("No more forecast hours for today.")
+                let hours = value.hours(for: model.visitDay)
+                if hours.isEmpty {
+                    Text(model.visitDay == .today ? "No more forecast hours for today." : "No forecast hours for this date.")
                         .font(.subheadline)
                 } else {
-                    ForEach(value.hours) { hour in
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack {
-                                Text(hour.start.formatted(TideDay.clock(in: value.timeZone)))
-                                Spacer()
-                                Text("\(hour.temperature)°\(hour.unit)")
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            Text("\(hour.summary) · Wind \(hour.windDirection) \(hour.windSpeed)")
-                                .font(.caption)
-                            if let rain = hour.rainChance {
-                                Text("\(rain)% chance of rain")
-                                    .font(.caption)
+                    let overnight = value.overnightHours(for: model.visitDay)
+                    let preview = hours.dropFirst(overnight.count)
+                    if !overnight.isEmpty {
+                        DisclosureGroup("Overnight forecast") {
+                            ForEach(overnight) { hour in
+                                forecastRow(hour, timeZone: value.timeZone)
                             }
                         }
-                        .accessibilityElement(children: .combine)
-                        Divider()
+                        .font(.subheadline)
+                        .tint(colors.accent)
+                    }
+                    ForEach(preview.prefix(6)) { hour in
+                        forecastRow(hour, timeZone: value.timeZone)
+                    }
+                    if preview.count > 6 {
+                        DisclosureGroup("More forecast hours") {
+                            ForEach(preview.dropFirst(6)) { hour in
+                                forecastRow(hour, timeZone: value.timeZone)
+                            }
+                        }
+                        .font(.subheadline)
+                        .tint(colors.accent)
                     }
                 }
-                Text("NWS forecast · Issued \(value.issued.formatted(TideDay.clock(in: value.timeZone))) local")
+                Text("NWS forecast · Issued \(value.issued.formatted(TideDay.localDateTime(in: value.timeZone))) local")
                     .font(.caption)
                     .foregroundStyle(colors.muted)
             }
             officialLink("View NWS forecast", url: model.nwsURL).font(.subheadline)
         }
+        .id(model.visitDay)
+    }
+
+    @ViewBuilder private func forecastRow(_ hour: ForecastHour, timeZone: TimeZone) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(hour.start.formatted(TideDay.clock(in: timeZone)))
+                Spacer()
+                Text("\(hour.temperature)°\(hour.unit)")
+            }
+            .font(.subheadline.weight(.semibold))
+            Text("\(hour.summary) · Wind \(hour.windDirection) \(hour.windSpeed)")
+                .font(.caption)
+            if let rain = hour.rainChance {
+                Text("\(rain)% chance of rain")
+                    .font(.caption)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        Divider()
     }
 
     private var tide: some View {
@@ -199,7 +278,8 @@ struct SpotDetailView: View {
                         .font(.subheadline)
                     Button("Try again") { tideAttempt += 1 }.font(.subheadline)
                 case .ready(let day):
-                    TideChart(day: day, tint: colors.accent, line: colors.line)
+                    TideChart(day: day, tint: colors.accent)
+                        .id(day.start)
                 }
                 officialLink("View NOAA tides", url: model.tideURL).font(.subheadline)
             } else {
@@ -231,49 +311,5 @@ struct SpotDetailView: View {
         if let url {
             Link(label, destination: url)
         }
-    }
-}
-
-/// Keeps the driving destination distinct from the place to cast a line.
-///
-/// - Author: Stefan Bayne
-/// - Since: 2026-12-06
-private struct SpotDirectionsView: View {
-    let spot: SpotUIModel
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let colors = AtlasColors(scheme: scheme)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("Drive to").font(.headline)
-                    Text(spot.parking).font(.title3.bold())
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(15)
-                .background(colors.soft, in: RoundedRectangle(cornerRadius: 13))
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("Fishing area").font(.headline)
-                    Text(spot.accessNote)
-                }
-                if let url = spot.directionsURL {
-                    Link(destination: url) {
-                        Label("Open in Apple Maps", systemImage: "location.fill")
-                            .frame(minHeight: 35)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(colors.accent)
-                    .foregroundStyle(colors.onAccent)
-                }
-            }
-            .frame(maxWidth: 550, alignment: .leading)
-            .padding(16)
-            .frame(maxWidth: .infinity)
-        }
-        .background(colors.paper)
-        .foregroundStyle(colors.ink)
-        .navigationTitle("Directions")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

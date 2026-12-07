@@ -8,13 +8,14 @@ struct SpotUIModel: Identifiable, Hashable {
     let id: String
     let name: String
     let town: String
+    let region: FishingSpot.Region
     let access: FishingSpot.Access
     let accessTitle: String
     let latitude: Double
     let longitude: Double
     let parking: String
     let directionsQuery: String
-    private let parkingCoordinate: FishingSpot.Coordinate?
+    let parkingCoordinate: FishingSpot.Coordinate?
     let fees: String
     let hours: String
     let license: String
@@ -28,6 +29,7 @@ struct SpotUIModel: Identifiable, Hashable {
         id = spot.id
         name = spot.name
         town = spot.town
+        region = spot.region
         access = spot.access
         accessTitle = spot.access.title
         latitude = spot.coordinate.latitude
