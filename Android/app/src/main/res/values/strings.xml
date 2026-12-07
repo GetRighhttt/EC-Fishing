@@ -13,6 +13,7 @@
     <string name="show_map">Map</string>
     <string name="show_list">List</string>
     <string name="loading_catalog">Loading fishing spots</string>
+    <string name="loading_fishing">Fishing</string>
     <string name="catalog_failed">Couldn’t load the fishing spots.</string>
     <string name="catalog_retry_description">Give it another try.</string>
     <string name="explore_retry">Try again</string>
@@ -25,6 +26,7 @@
     <string name="map_attribution">© OpenFreeMap · OpenMapTiles · OpenStreetMap</string>
     <string name="map_attribution_description">Map credits</string>
     <string name="center_map">Center map on my location</string>
+    <string name="location_finding">Finding your location</string>
     <string name="location_denied">Location access is off.</string>
     <string name="location_unavailable">Couldn’t get a fix on your location.</string>
     <string name="location_search_instead">Search for the town you’re fishing near.</string>

@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +58,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -71,6 +71,7 @@ import androidx.core.content.ContextCompat
 import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
 import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
+import com.stefanbayne.floridafishing.presentation.theme.FishingProgress
 
 /**
  * Renders the matching map and list and gives the view ownership of the camera.
@@ -127,8 +128,7 @@ internal fun ExploreScreen(
         when {
             state.catalog == ExploreUiState.CatalogUiState.Loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    val loading = stringResource(R.string.loading_catalog)
-                    CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
+                    FishingProgress(stringResource(R.string.loading_catalog))
                 }
             }
             state.catalog == ExploreUiState.CatalogUiState.Failed -> {
@@ -308,12 +308,18 @@ private fun BoxScope.LocationControls(status: LocationUiState, onCenter: () -> U
     val colors = AtlasTheme.colors
     val label = stringResource(R.string.center_map)
     val busy = status == LocationUiState.Finding || status == LocationUiState.RequestingPermission
+    val finding = stringResource(R.string.location_finding)
     Box(
-        Modifier.align(Alignment.TopEnd).padding(12.dp).size(44.dp).clip(CircleShape).background(colors.paper)
-            .semantics { contentDescription = label }.clickable(enabled = !busy, role = Role.Button, onClick = onCenter),
+        Modifier.align(Alignment.TopEnd).padding(12.dp).sizeIn(minWidth = 44.dp, minHeight = 44.dp)
+            .clip(CircleShape).background(colors.paper)
+            .semantics {
+                contentDescription = label
+                if (busy) stateDescription = finding
+            }
+            .clickable(enabled = !busy, role = Role.Button, onClick = onCenter),
         contentAlignment = Alignment.Center,
     ) {
-        if (busy) CircularProgressIndicator(Modifier.size(19.dp), strokeWidth = 2.dp)
+        if (busy) FishingProgress(compact = true, modifier = Modifier.padding(horizontal = 10.dp))
         else AtlasIcon(AtlasSymbol.LOCATION, Modifier.size(21.dp))
     }
     val message = when (status) {

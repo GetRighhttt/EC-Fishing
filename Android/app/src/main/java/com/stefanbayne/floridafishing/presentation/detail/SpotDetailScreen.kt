@@ -41,6 +41,7 @@ import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
 import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
 import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
+import com.stefanbayne.floridafishing.presentation.theme.FishingProgress
 
 /**
  * Shows access and parking before the optional weather and tides for a fishing spot.
@@ -177,7 +178,7 @@ private fun BeforeYouGo(note: String, alerts: ConditionsLoad<List<SpotDetailUiSt
         SpotHeading(stringResource(R.string.detail_before_you_go))
         SpotBody(note)
         when (alerts) {
-            ConditionsLoad.Loading -> SpotProgress(stringResource(R.string.detail_alerts_loading), compact = true)
+            ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.detail_alerts_loading), compact = true)
             is ConditionsLoad.Failed -> {
                 Text(
                     stringResource(R.string.detail_alerts_failed),
@@ -213,7 +214,7 @@ private fun WeatherSection(forecast: ConditionsLoad<SpotDetailUiState.ForecastUi
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         SpotHeading(stringResource(R.string.detail_weather))
         when (forecast) {
-            ConditionsLoad.Loading -> SpotProgress(stringResource(R.string.detail_weather_loading))
+            ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.detail_weather_loading))
             is ConditionsLoad.Failed -> {
                 SpotBody(stringResource(R.string.detail_weather_failed))
                 RequestGuidance(forecast.reason)
@@ -259,7 +260,7 @@ private fun TideSection(
         }
         SpotBody(stringResource(R.string.detail_tide_station, station), compact = true, muted = true)
         when (tides) {
-            ConditionsLoad.Loading -> SpotProgress(stringResource(R.string.detail_tide_loading))
+            ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.detail_tide_loading))
             is ConditionsLoad.Failed -> {
                 SpotBody(stringResource(R.string.detail_tide_failed))
                 RequestGuidance(tides.reason)

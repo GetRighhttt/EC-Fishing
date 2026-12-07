@@ -94,7 +94,7 @@ struct SpotDirectionsView: View {
 
             switch model.parkingState {
             case .loading:
-                ProgressView("Finding the parking area")
+                FishingProgress("Finding the parking area")
                     .font(.caption)
             case .failed(let failure):
                 Text("Couldn’t look up the parking pin. Use the destination above for directions.")

@@ -292,16 +292,19 @@ struct ExploreView<AppearanceButton: View>: View {
                 } label: {
                     Group {
                         if location.status == .finding {
-                            ProgressView()
+                            FishingProgress("Finding your location")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 10)
                         } else {
                             Image(systemName: "scope").font(.title3)
                         }
                     }
-                    .frame(width: 44, height: 44)
-                    .background(colors.paper, in: Circle())
-                    .contentShape(Circle())
+                    .frame(minWidth: 44, minHeight: 44)
+                    .background(colors.paper, in: Capsule())
+                    .contentShape(Capsule())
                 }
                 .accessibilityLabel("Center map on my location")
+                .accessibilityValue(location.status == .finding ? Text("Finding your location") : Text(""))
             }
         }
         .buttonStyle(.plain)

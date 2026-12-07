@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -154,20 +153,4 @@ internal fun SpotTextAction(title: String, compact: Boolean = false, onClick: ()
         letterSpacing = 0.sp,
         lineHeight = if (compact) 15.sp else 18.sp,
     )
-}
-
-@Composable
-internal fun SpotProgress(title: String, compact: Boolean = false) {
-    Row(
-        Modifier.semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(if (compact) 13.dp else 17.dp),
-            color = AtlasTheme.colors.accent,
-            strokeWidth = 2.dp,
-        )
-        SpotBody(title, compact = compact, muted = true)
-    }
 }

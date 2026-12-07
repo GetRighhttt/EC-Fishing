@@ -117,7 +117,7 @@ struct SpotDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             switch model.lookAround {
             case .loading:
-                ProgressView("Checking for street-level imagery")
+                FishingProgress("Checking for street-level imagery")
                     .font(.subheadline)
             case .failed(let failure):
                 Text("Couldn’t check for street-level imagery.").font(.subheadline)
@@ -160,7 +160,7 @@ struct SpotDetailView: View {
                 .font(.subheadline)
             switch model.alerts {
             case .loading:
-                ProgressView("Checking weather alerts")
+                FishingProgress("Checking weather alerts")
                     .font(.caption)
             case .failed(let failure):
                 Text("Weather alert status unavailable.")
@@ -201,7 +201,7 @@ struct SpotDetailView: View {
             heading("Hourly weather")
             switch model.forecast {
             case .loading:
-                ProgressView("Getting the local forecast")
+                FishingProgress("Getting the local forecast")
             case .failed(let failure):
                 Text("Couldn’t load the hourly forecast.")
                     .font(.subheadline)
@@ -275,7 +275,7 @@ struct SpotDetailView: View {
                     .foregroundStyle(colors.muted)
                 switch model.tides {
                 case .loading:
-                    ProgressView("Getting tide predictions")
+                    FishingProgress("Getting tide predictions")
                 case .failed(let failure):
                     Text("Couldn’t load tide predictions.")
                         .font(.subheadline)
