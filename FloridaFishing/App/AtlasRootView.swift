@@ -26,6 +26,7 @@ struct AtlasRootView: View {
     @State private var selectedTab = Tab.explore
     @State private var walkthrough = WalkthroughViewModel()
     @State private var showAbout = false
+    @State private var showIntroHelp = false
     @AppStorage("atlasAppearance") private var appearance = Appearance.system
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSplash = true
@@ -33,10 +34,10 @@ struct AtlasRootView: View {
 
     var body: some View {
         Group {
-            if walkthrough.isComplete {
-                tabs
-            } else {
+            if walkthrough.state.presentation == .firstLaunch {
                 WalkthroughView(model: walkthrough, isVisible: !showSplash)
+            } else {
+                tabs
             }
         }
         .allowsHitTesting(!showSplash)
@@ -70,7 +71,7 @@ struct AtlasRootView: View {
     private var tabs: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
-                ExploreView(model: model) {
+                ExploreView(model: model, onHelp: { showIntroHelp = true }) {
                     Menu("Appearance", systemImage: "circle.lefthalf.filled") {
                         Picker("Appearance", selection: $appearance) {
                             ForEach(Appearance.allCases, id: \.self) { choice in
@@ -84,6 +85,12 @@ struct AtlasRootView: View {
                         }
                     }
                     .labelStyle(.iconOnly)
+                }
+                .alert("Replay the intro?", isPresented: $showIntroHelp) {
+                    Button("Replay intro", action: walkthrough.startReplay)
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("See how to find fishing spots, check conditions, and plan a visit.")
                 }
                 .navigationDestination(for: SpotUIModel.self) { spot in
                     SpotDetailView(spot: spot, explore: model)
@@ -110,6 +117,12 @@ struct AtlasRootView: View {
                         }
                     }
             }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { walkthrough.state.presentation == .replay },
+            set: { if !$0 { walkthrough.endReplay() } }
+        )) {
+            WalkthroughView(model: walkthrough, isVisible: true)
         }
     }
 }

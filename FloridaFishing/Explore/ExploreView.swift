@@ -7,6 +7,7 @@ import SwiftUI
 /// - Since: 2026-12-06
 struct ExploreView<AppearanceButton: View>: View {
     @Bindable var model: ExploreViewModel
+    let onHelp: () -> Void
     @ViewBuilder let appearanceButton: () -> AppearanceButton
 
     @Environment(\.colorScheme) private var scheme
@@ -91,8 +92,19 @@ struct ExploreView<AppearanceButton: View>: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 6)
             regionMenu
-            appearanceButton()
-                .frame(minWidth: 44, minHeight: 44)
+            HStack(spacing: 0) {
+                Button(action: onHelp) {
+                    Image(systemName: "questionmark.circle")
+                        .font(.title3)
+                        .foregroundStyle(colors.accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Help")
+                appearanceButton()
+                    .frame(minWidth: 44, minHeight: 44)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 5)

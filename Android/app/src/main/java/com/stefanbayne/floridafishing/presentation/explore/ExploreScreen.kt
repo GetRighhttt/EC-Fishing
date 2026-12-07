@@ -62,7 +62,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,7 +84,7 @@ internal fun ExploreScreen(
     model: ExploreViewModel,
     mapState: ExploreMapState,
     onOpen: (SpotUiModel) -> Unit,
-    appearance: @Composable () -> Unit,
+    headerActions: @Composable () -> Unit,
 ) {
     val colors = AtlasTheme.colors
     val context = LocalContext.current
@@ -123,7 +122,7 @@ internal fun ExploreScreen(
     }
 
     Column(Modifier.fillMaxSize().imePadding().background(colors.paper)) {
-        ExploreHeader(appearance)
+        ExploreHeader(headerActions)
         SearchControls(state, searchFocus, showList, model::updateQuery, model::selectFilter, ::toggleList)
         when {
             state.catalog == ExploreUiState.CatalogUiState.Loading -> {
@@ -194,7 +193,7 @@ internal fun ExploreScreen(
 }
 
 @Composable
-private fun ExploreHeader(appearance: @Composable () -> Unit) {
+private fun ExploreHeader(actions: @Composable () -> Unit) {
     val colors = AtlasTheme.colors
     val largeText = LocalDensity.current.fontScale > 1.15f
     Row(
@@ -205,16 +204,17 @@ private fun ExploreHeader(appearance: @Composable () -> Unit) {
         Box(Modifier.size(35.dp).background(colors.accent, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
             AtlasIcon(AtlasSymbol.WAVE, Modifier.size(21.dp), tint = colors.onAccent)
         }
-        Text(
-            stringResource(R.string.app_name), Modifier.weight(1f).semantics { heading() },
-            fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Black,
-        )
-        Text(
-            stringResource(R.string.explore_area), color = colors.muted, textAlign = TextAlign.End,
-            fontSize = 10.sp, lineHeight = 12.sp, maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis,
-            modifier = if (largeText) Modifier.weight(0.75f) else Modifier,
-        )
-        appearance()
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                stringResource(R.string.app_name), Modifier.semantics { heading() },
+                fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Black,
+            )
+            Text(
+                stringResource(R.string.explore_area), color = colors.muted,
+                fontSize = 10.sp, lineHeight = 12.sp, maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        actions()
     }
 }
 

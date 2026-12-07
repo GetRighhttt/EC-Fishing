@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,6 +35,7 @@ import com.stefanbayne.floridafishing.presentation.app.AtlasSplash
 import com.stefanbayne.floridafishing.presentation.explore.AppearanceUi
 import com.stefanbayne.floridafishing.presentation.explore.ExploreViewModel
 import com.stefanbayne.floridafishing.presentation.onboarding.WalkthroughScreen
+import com.stefanbayne.floridafishing.presentation.onboarding.WalkthroughUiState.Presentation
 import com.stefanbayne.floridafishing.presentation.onboarding.WalkthroughViewModel
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
 
@@ -88,8 +91,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 Box(Modifier.fillMaxSize().background(AtlasTheme.colors.paper)) {
-                    if (walkthroughState.complete) {
-                        AtlasApp(state, model, conditions)
+                    if (walkthroughState.presentation != Presentation.FIRST_LAUNCH) {
+                        AtlasApp(state, model, conditions, onReplayIntro = walkthrough::startReplay)
                     } else {
                         val accessibility = if (showSplash) {
                             Modifier.clearAndSetSemantics { hideFromAccessibility() }
@@ -100,6 +103,17 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     if (showSplash) AtlasSplash { showSplash = false }
+                }
+                if (walkthroughState.presentation == Presentation.REPLAY) {
+                    Dialog(
+                        onDismissRequest = walkthrough::endReplay,
+                        properties = DialogProperties(usePlatformDefaultWidth = false),
+                    ) {
+                        WalkthroughScreen(
+                            walkthroughState, walkthrough, visible = true,
+                            modifier = Modifier.fillMaxSize().background(AtlasTheme.colors.paper),
+                        )
+                    }
                 }
             }
         }

@@ -46,10 +46,12 @@ import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
 import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
 
-private val chart = Color(0xFF093040)
-private val water = Color(0xFF7BE3E0)
-private val coral = Color(0xFFFFB37A)
-
+/**
+ * Illustrates each step. The surrounding page supplies the instructions for screen readers.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 @Composable
 internal fun WalkthroughArtwork(page: WalkthroughPage, active: Boolean, height: Dp) {
     val corner = RoundedCornerShape(20.dp)
@@ -84,6 +86,10 @@ internal fun WalkthroughArtwork(page: WalkthroughPage, active: Boolean, height: 
         }
     }
 }
+
+private val chart = Color(0xFF093040)
+private val water = Color(0xFF7BE3E0)
+private val coral = Color(0xFFFFB37A)
 
 @Composable
 private fun BoxScope.PierArtwork(active: Boolean) {

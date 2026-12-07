@@ -18,6 +18,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
 
+/**
+ * Defines the intro’s page and illustration motion, including the settled state for reduced motion.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 internal suspend fun PagerState.showWalkthroughPage(index: Int, reduceMotion: Boolean) {
     if (reduceMotion) scrollToPage(index)
     else animateScrollToPage(index, animationSpec = tween(260))

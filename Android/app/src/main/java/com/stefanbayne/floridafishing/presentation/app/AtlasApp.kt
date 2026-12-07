@@ -4,12 +4,18 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.stefanbayne.floridafishing.R
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
 import com.stefanbayne.floridafishing.presentation.detail.SpotDetailScreen
 import com.stefanbayne.floridafishing.presentation.detail.SpotDirectionsScreen
@@ -29,10 +37,12 @@ import com.stefanbayne.floridafishing.presentation.explore.ExploreScreen
 import com.stefanbayne.floridafishing.presentation.explore.ExploreUiState
 import com.stefanbayne.floridafishing.presentation.explore.ExploreViewModel
 import com.stefanbayne.floridafishing.presentation.saved.SavedScreen
+import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
+import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
 
 /**
- * Keeps each tab's destination and shows About over Explore.
+ * Keeps each tab's destination and opens Help and About over Explore.
  *
  * @author Stefan Bayne
  * @since 2026-12-06
@@ -42,6 +52,7 @@ internal fun AtlasApp(
     state: ExploreUiState,
     model: ExploreViewModel,
     conditions: ConditionsRepository,
+    onReplayIntro: () -> Unit,
 ) {
     val colors = AtlasTheme.colors
     val stateHolder = rememberSaveableStateHolder()
@@ -51,6 +62,7 @@ internal fun AtlasApp(
     val tabPadding = 68.dp
     var activeTab by rememberSaveable { mutableStateOf(AtlasTab.EXPLORE) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showIntroHelp by rememberSaveable { mutableStateOf(false) }
     var exploreSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var savedSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var exploreDirections by rememberSaveable { mutableStateOf(false) }
@@ -113,7 +125,15 @@ internal fun AtlasApp(
                         ) {
                             stateHolder.SaveableStateProvider(AtlasTab.EXPLORE.name) {
                                 ExploreScreen(state, model, mapState, onOpen = { openSpot(it.id) }) {
-                                    AppearanceMenu(state.appearance, model::setAppearance) { showAbout = true }
+                                    Row {
+                                        IconButton(onClick = { showIntroHelp = true }, modifier = Modifier.size(44.dp)) {
+                                            AtlasIcon(
+                                                AtlasSymbol.HELP, Modifier.size(20.dp), colors.accent,
+                                                contentDescription = stringResource(R.string.walkthrough_help),
+                                            )
+                                        }
+                                        AppearanceMenu(state.appearance, model::setAppearance) { showAbout = true }
+                                    }
                                 }
                             }
                         }
@@ -138,6 +158,25 @@ internal fun AtlasApp(
         }
     }
     if (showAbout) AboutScreen { showAbout = false }
+    if (showIntroHelp) {
+        AlertDialog(
+            onDismissRequest = { showIntroHelp = false },
+            containerColor = colors.paper,
+            titleContentColor = colors.ink,
+            textContentColor = colors.muted,
+            title = { Text(stringResource(R.string.walkthrough_replay_title)) },
+            text = { Text(stringResource(R.string.walkthrough_replay_detail)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showIntroHelp = false
+                    onReplayIntro()
+                }) { Text(stringResource(R.string.walkthrough_replay)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showIntroHelp = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
+    }
 }
 
 private fun detailStateKey(tab: AtlasTab, spotId: String): String = "${tab.name}:$spotId"

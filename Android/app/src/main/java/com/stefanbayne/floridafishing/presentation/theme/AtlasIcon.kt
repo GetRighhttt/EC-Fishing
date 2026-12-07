@@ -108,6 +108,16 @@ fun AtlasIcon(
                     circle(12, 7.2, 0.9f, filled = true)
                     line(12, 10, 12, 16)
                 }
+                AtlasSymbol.HELP -> {
+                    circle(12, 12, 9f)
+                    val question = Path().apply {
+                        moveTo(9.5f, 9f)
+                        cubicTo(9.5f, 6f, 15f, 6f, 15f, 9.1f)
+                        cubicTo(15f, 11.1f, 12f, 11.5f, 12f, 13.5f)
+                    }
+                    drawPath(question, tint, style = stroke)
+                    circle(12, 17, 0.9f, filled = true)
+                }
                 AtlasSymbol.WARNING -> {
                     outline(12 to 3, 22 to 21, 2 to 21, closed = true)
                     line(12, 9, 12, 14)

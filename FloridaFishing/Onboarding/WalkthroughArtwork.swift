@@ -1,5 +1,9 @@
 import SwiftUI
 
+/// Illustrates each step. The surrounding page supplies the instructions for VoiceOver.
+///
+/// - Author: Stefan Bayne
+/// - Since: 2026-12-06
 struct WalkthroughArtwork: View {
     let page: WalkthroughPage
     let active: Bool

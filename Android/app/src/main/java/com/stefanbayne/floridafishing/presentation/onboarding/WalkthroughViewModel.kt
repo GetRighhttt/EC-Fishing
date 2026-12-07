@@ -1,32 +1,40 @@
 package com.stefanbayne.floridafishing.presentation.onboarding
 
-import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
-import com.stefanbayne.floridafishing.R
+import com.stefanbayne.floridafishing.presentation.onboarding.WalkthroughUiState.Presentation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-internal enum class WalkthroughPage(@StringRes val title: Int, @StringRes val detail: Int) {
-    SPOTS(R.string.walkthrough_spots_title, R.string.walkthrough_spots_detail),
-    CONDITIONS(R.string.walkthrough_conditions_title, R.string.walkthrough_conditions_detail),
-    PARKING(R.string.walkthrough_parking_title, R.string.walkthrough_parking_detail),
-}
-
-internal data class WalkthroughUiState(
-    val page: WalkthroughPage = WalkthroughPage.SPOTS,
-    val complete: Boolean,
-)
-
+/**
+ * Saves first-launch completion and starts each replay at the first page.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 internal class WalkthroughViewModel(
     completed: Boolean,
     private val saveCompletion: () -> Unit,
 ) : ViewModel() {
-    private val mutableState = MutableStateFlow(WalkthroughUiState(complete = completed))
+    private val mutableState = MutableStateFlow(
+        WalkthroughUiState(presentation = if (completed) Presentation.FINISHED else Presentation.FIRST_LAUNCH),
+    )
     val state = mutableState.asStateFlow()
 
     fun show(page: WalkthroughPage) {
         mutableState.update { it.copy(page = page) }
+    }
+
+    fun startReplay() {
+        if (state.value.presentation == Presentation.FINISHED) {
+            mutableState.value = WalkthroughUiState(presentation = Presentation.REPLAY)
+        }
+    }
+
+    fun endReplay() {
+        if (state.value.presentation == Presentation.REPLAY) {
+            mutableState.update { it.copy(presentation = Presentation.FINISHED) }
+        }
     }
 
     fun goBack() {
@@ -39,7 +47,13 @@ internal class WalkthroughViewModel(
     }
 
     fun finish() {
-        saveCompletion()
-        mutableState.update { it.copy(complete = true) }
+        when (state.value.presentation) {
+            Presentation.FIRST_LAUNCH -> {
+                saveCompletion()
+                mutableState.update { it.copy(presentation = Presentation.FINISHED) }
+            }
+            Presentation.REPLAY -> endReplay()
+            Presentation.FINISHED -> Unit
+        }
     }
 }

@@ -1,5 +1,9 @@
 import SwiftUI
 
+/// Defines the intro’s page and illustration motion, including the settled state for reduced motion.
+///
+/// - Author: Stefan Bayne
+/// - Since: 2026-12-06
 extension Animation {
     static let walkthroughPage = easeInOut(duration: 0.26)
     fileprivate static let walkthroughItem = spring(response: 0.46, dampingFraction: 0.75)
@@ -52,6 +56,7 @@ private struct WalkthroughBob: ViewModifier {
     }
 }
 
+/// Draws a chart line when its page is active and uses the final shape with Reduce Motion.
 struct WalkthroughTrace<Line: Shape>: View {
     let line: Line
     let tint: Color

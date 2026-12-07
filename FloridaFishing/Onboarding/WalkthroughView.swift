@@ -1,5 +1,9 @@
 import SwiftUI
 
+/// Shares the intro pager between first launch and the replay opened from Explore.
+///
+/// - Author: Stefan Bayne
+/// - Since: 2026-12-06
 struct WalkthroughView: View {
     let model: WalkthroughViewModel
     let isVisible: Bool
@@ -12,9 +16,9 @@ struct WalkthroughView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            TabView(selection: Binding(get: { model.page }, set: model.show)) {
+            TabView(selection: Binding(get: { model.state.page }, set: model.show)) {
                 ForEach(WalkthroughPage.allCases, id: \.self) { page in
-                    ContentPage(page: page, active: isVisible && model.page == page, colors: colors)
+                    ContentPage(page: page, active: isVisible && model.state.page == page, colors: colors)
                         .tag(page)
                 }
             }
@@ -36,7 +40,7 @@ struct WalkthroughView: View {
             Text("EC Fishing")
                 .font(.headline)
             Spacer()
-            Button("Skip", action: model.finish)
+            Button(model.state.dismissTitle, action: model.finish)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(colors.accent)
                 .frame(minWidth: 44, minHeight: 44)
@@ -51,17 +55,17 @@ struct WalkthroughView: View {
             HStack(spacing: 5) {
                 ForEach(WalkthroughPage.allCases, id: \.self) { page in
                     Capsule()
-                        .fill(page.rawValue <= model.page.rawValue ? colors.accent : colors.line)
+                        .fill(page.rawValue <= model.state.page.rawValue ? colors.accent : colors.line)
                         .frame(width: 22, height: 3)
                 }
                 Spacer()
-                Text("Step \(model.page.rawValue + 1) of \(WalkthroughPage.allCases.count)")
+                Text("Step \(model.state.page.rawValue + 1) of \(WalkthroughPage.allCases.count)")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(colors.muted)
                     .accessibilityIdentifier("walkthroughStep")
             }
             HStack(spacing: 10) {
-                if model.page != .spots {
+                if model.state.page != .spots {
                     Button {
                         withAnimation(reduceMotion ? nil : .walkthroughPage) { model.goBack() }
                     } label: {
@@ -78,7 +82,7 @@ struct WalkthroughView: View {
                     withAnimation(reduceMotion ? nil : .walkthroughPage) { model.advance() }
                 } label: {
                     HStack(spacing: 8) {
-                        Text(model.page == .parking ? "Start exploring" : "Continue")
+                        Text(model.state.advanceTitle)
                         Image(systemName: "arrow.right").accessibilityHidden(true)
                     }
                     .font(.body.weight(.semibold))

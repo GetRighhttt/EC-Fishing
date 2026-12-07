@@ -1,6 +1,7 @@
 package com.stefanbayne.floridafishing.presentation.onboarding
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,10 +39,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stefanbayne.floridafishing.R
+import com.stefanbayne.floridafishing.presentation.onboarding.WalkthroughUiState.Presentation
 import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
 import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
 
+/**
+ * Shares the intro pager between first launch and the replay dialog opened from Explore.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-06
+ */
 @Composable
 internal fun WalkthroughScreen(
     state: WalkthroughUiState,
@@ -60,7 +68,7 @@ internal fun WalkthroughScreen(
         snapshotFlow { pager.settledPage }.collect { model.show(pages[it]) }
     }
     val canNavigate = visible && !pager.isScrollInProgress && state.page.ordinal == pager.settledPage
-    BackHandler(enabled = visible && state.page != WalkthroughPage.SPOTS) {
+    BackHandler(enabled = visible && state.presentation == Presentation.FIRST_LAUNCH && state.page != WalkthroughPage.SPOTS) {
         if (canNavigate) model.goBack()
     }
 
@@ -80,7 +88,8 @@ internal fun WalkthroughScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        stringResource(R.string.walkthrough_skip), Modifier.padding(horizontal = 7.dp),
+                        stringResource(state.dismissLabel),
+                        Modifier.padding(horizontal = 7.dp),
                         color = colors.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -94,7 +103,7 @@ internal fun WalkthroughScreen(
                 val page = pages[index]
                 WalkthroughContent(page, active = visible && pager.settledPage == index)
             }
-            WalkthroughFooter(state.page, canNavigate, model::goBack, model::advance)
+            WalkthroughFooter(state.page, state.advanceLabel, canNavigate, model::goBack, model::advance)
         }
     }
 }
@@ -125,6 +134,7 @@ private fun WalkthroughContent(page: WalkthroughPage, active: Boolean) {
 @Composable
 private fun WalkthroughFooter(
     page: WalkthroughPage,
+    @StringRes continueLabel: Int,
     enabled: Boolean,
     onBack: () -> Unit,
     onContinue: () -> Unit,
@@ -169,7 +179,7 @@ private fun WalkthroughFooter(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    stringResource(if (page == WalkthroughPage.PARKING) R.string.walkthrough_start else R.string.walkthrough_continue),
+                    stringResource(continueLabel),
                     color = colors.onAccent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 )
                 AtlasIcon(AtlasSymbol.CHEVRON, Modifier.size(15.dp), colors.onAccent)
