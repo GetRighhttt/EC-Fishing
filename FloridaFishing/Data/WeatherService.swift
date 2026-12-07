@@ -42,7 +42,7 @@ struct WeatherService: Sendable {
         var request = URLRequest(url: url, cachePolicy: cachePolicy, timeoutInterval: 15)
         request.setValue("application/geo+json", forHTTPHeaderField: "Accept")
         let contact = Bundle.main.object(forInfoDictionaryKey: "WeatherSupportContact") as? String
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.2"
         let app = "FloridaFishing/\(version)"
         let userAgent = contact.flatMap { $0.isEmpty ? nil : "\(app) (\($0))" } ?? app
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")

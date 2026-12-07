@@ -1,22 +1,24 @@
 # EC Fishing
 
-A native app for finding public pier and shore fishing in Florida. Pick a spot, check access rules and local conditions, and get directions to its parking entrance. EC Fishing 1.0 is live for iPhone with ten Northwest Florida spots from Navarre to South Walton. [View on the U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
+A native app for finding public pier and shore fishing in Florida. Pick a spot, check access rules and local conditions, and get directions to its parking area.
 
-I built and tested the SwiftUI app first, then used it as the reference for the native Jetpack Compose app. The iPhone 1.1 preview expands the catalog to 34 spots along Florida’s coast. The Android development app covers five Fort Walton Beach-area spots.
+- iPhone 1.0 is live and covers ten Northwest Florida spots from Navarre to South Walton. [View on the U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
+- iPhone 1.2 (5) is the release candidate in TestFlight and App Store Connect. It expands the catalog to 34 spots along the Gulf coast, through the Keys, and up the Atlantic coast to Jacksonville. [Release status](docs/RELEASES.md)
+- The Android development build covers five Fort Walton Beach-area spots. [Android setup](Android/README.md)
 
 ## Screenshots and demos
 
-### iPhone 1.1
+### iPhone 1.2 screenshots
 
-| Explore Florida’s coast | Parking and fishing pins | Five-day conditions |
+| Explore Florida’s coast | Plan a visit | Parking and fishing pins |
 | :---: | :---: | :---: |
-| <img src="media/2026-12-06/ec-fishing-1.1-4/light/02-florida-coast.png" width="220" alt="Explore map showing all 34 fishing spots along Florida’s coast"> | <img src="media/2026-12-06/ec-fishing-1.1-4/light/08-parking-and-fishing-pins.png" width="220" alt="Satellite directions to Thomas Pilcher Park with separate pins for parking and fishing"> | <img src="media/2026-12-06/ec-fishing-1.1-4/dark/11-five-day-conditions.png" width="220" alt="Five-day conditions calendar and hourly weather on iPhone"> |
+| <img src="media/2026-12-06/ec-fishing-1.2-5/app-store/01-florida-coast.png" width="220" alt="Explore map showing all 34 fishing spots along Florida’s coast"> | <img src="media/2026-12-06/ec-fishing-1.2-5/app-store/02-plan-a-visit.png" width="220" alt="Visit plan for M.B. Miller County Pier with an arrival time, weather, tides, and parking details"> | <img src="media/2026-12-06/ec-fishing-1.2-5/app-store/03-parking-and-fishing-pins.png" width="220" alt="Satellite directions to Thomas Pilcher Park with separate pins for parking and fishing"> |
 
-| Look Around | Tide predictions | Saved spots |
+| Five-day conditions | Tide predictions | Saved spots |
 | :---: | :---: | :---: |
-| <img src="media/2026-12-06/ec-fishing-1.1-4/light/10-look-around.png" width="220" alt="Look Around preview near parking for The Island Pier"> | <img src="media/2026-12-06/ec-fishing-1.1-4/dark/13-tide-chart.png" width="220" alt="NOAA tide predictions for Navarre Beach with a chart and high and low tide times"> | <img src="media/2026-12-06/ec-fishing-1.1-4/light/14-saved-spots.png" width="220" alt="Saved spots list with The Island Pier and Navarre Beach Fishing Pier"> |
+| <img src="media/2026-12-06/ec-fishing-1.2-5/app-store/04-five-day-conditions.png" width="220" alt="Five-day conditions calendar and hourly weather on iPhone"> | <img src="media/2026-12-06/ec-fishing-1.2-5/app-store/06-tide-predictions.png" width="220" alt="NOAA tide predictions for Navarre Beach with a chart and high and low tide times"> | <img src="media/2026-12-06/ec-fishing-1.2-5/app-store/10-saved-spots.png" width="220" alt="Saved spots list with The Island Pier and Navarre Beach Fishing Pier"> |
 
-[Full iPhone 1.1 gallery and App Store screenshot picks](media/2026-12-06/ec-fishing-1.1-4/README.md)
+[Full iPhone 1.2 App Store screenshot set](media/2026-12-06/ec-fishing-1.2-5/README.md)
 
 ### Earlier captures and demos
 
@@ -24,17 +26,26 @@ I built and tested the SwiftUI app first, then used it as the reference for the 
 - See the [Android Explore map](media/2026-12-06/android/01-explore-map.png), [spot search](media/2026-12-06/android/02-spot-search.png), [tide predictions](media/2026-12-06/android/03-tide-predictions.png), and [saved details offline](media/2026-12-06/android/04-saved-details-offline.png).
 - Browse the [iPhone 1.0 screenshots](media/2026-12-06/ec-fishing-1.0-3/README.md) for both appearances or the [early device captures](media/2026-12-06/README.md) for the iPad compatibility check.
 
-## Features
+## What you can do
 
 - Explore public fishing spots on a map or in a list. Search by town or spot name and filter for **Pier**, **Shore**, or **License covered**. Location access is optional.
 - Check parking, hours, fees, license coverage, and access restrictions before leaving. Each spot links to the park or pier operator.
 - See today’s hourly weather and active alerts from the National Weather Service. Check NOAA tide predictions where a suitable station is available. Conditions use the spot’s local time.
-- Save spots and reopen their visit details offline. The directions preview separates the parking destination from the fishing area.
+- Save spots and reopen their visit details offline. Open parking directions in Apple Maps on iPhone or Google Maps on Android.
 - Follow the system appearance or choose Light or Dark in the app.
+
+### What’s new in iPhone 1.2
+
+- Browse by region or narrow Explore to a town.
+- Pick a date to check up to five days of hourly weather and tide predictions where data is available.
+- Switch to satellite imagery with road labels. The directions preview shows separate fishing and parking pins where parking can be located. Some spots have a Look Around preview.
+- Choose an arrival time and share a visit plan with available weather, tides, parking, and access details.
+- Check recent NOAA water level, temperature, and salinity readings where stations report them.
+- Take the intro on first launch or replay it from Help in Explore.
 
 ## Architecture and technology
 
-Both apps use MVVM with platform-specific views and ViewModels. The ViewModels own search, bookmarks, and requests for spot conditions. Views own navigation, focus, the map camera, and animation. The bundled catalog supplies visit details while weather, alerts, and tides load independently. Android cancels active conditions requests when Spot Details closes and replaces an existing request when the visitor retries.
+I built and tested the SwiftUI app first, then used it as the reference for the Jetpack Compose app. Both apps use MVVM with platform-specific views and ViewModels. The ViewModels own search, bookmarks, and requests for spot conditions. Views own navigation, focus, the map camera, and animation. The bundled catalogs supply visit details while weather, alerts, and tides load independently. Android cancels active conditions requests when Spot Details closes and replaces an existing request when the visitor retries.
 
 | Area | iPhone | Android |
 | --- | --- | --- |
@@ -70,14 +81,16 @@ cd Android
 ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
 
-I checked both apps on physical devices, an iPhone 17 Pro and a Galaxy S21 FE. Android’s unit tests cover cancelling a forecast on retry and cancelling all three conditions requests on departure from Spot Details. [Engineering and device verification](docs/ENGINEERING.md)
+On an iPhone 17 Pro, I verified that a saved spot and Dark appearance carried over from App Store 1.0 (3) to TestFlight 1.2 (5). The 1.2 device tests also covered planning a visit, reading NOAA measurements, checking tides, and opening the directions preview. [iPhone release checks](docs/APP_STORE.md#iphone-12-update)
+
+I built and launched the Android app on a Galaxy S21 FE. Android’s unit tests cover cancelling a forecast on retry and cancelling all three conditions requests on departure from Spot Details. [Engineering and device verification](docs/ENGINEERING.md)
 
 ## Documentation and releases
 
-- [Changelog](CHANGELOG.md) records what shipped in 1.0 and what’s in the 1.1 preview.
+- [Changelog](CHANGELOG.md) records what shipped in 1.0 and what’s in the 1.2 release candidate.
 - [Release guide](docs/RELEASES.md) covers version numbers, TestFlight, App Store updates, and GitHub releases.
 - [Project docs](docs/README.md) link to product decisions, App Store materials, support, and privacy.
 
 Spot details cite the public park and pier operators. Live data comes from the [National Weather Service](https://www.weather.gov/documentation/services-web-api), [NOAA CO-OPS](https://tidesandcurrents.noaa.gov/web_services_info.html), and [OpenFreeMap](https://openfreemap.org/) on Android.
 
-Questions and feedback: stefanbusiness95@gmail.com
+For questions or feedback, see the [support page](https://ec-fishing-help.neongrant3.chatgpt.site/) or email [stefanbusiness95@gmail.com](mailto:stefanbusiness95@gmail.com).

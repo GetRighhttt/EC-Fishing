@@ -253,8 +253,12 @@
     "access": "pier",
     "latitude": 30.33,
     "longitude": -87.2917,
-    "parking": "Marked street parking by the fishing pier",
-    "directionsQuery": "Fort Pickens Fishing Pier, Fort Pickens Road, Pensacola Beach, FL",
+    "parking": "Fishing pier lot across from the visitor center or marked street parking",
+    "directionsQuery": "Fort Pickens Fishing Pier parking lot, 1400 Fort Pickens Road, Pensacola Beach, FL",
+    "parkingCoordinate": {
+      "latitude": 30.329988,
+      "longitude": -87.292931
+    },
     "fees": "National seashore entrance fee",
     "hours": "Seasonal hours. Check park access before driving.",
     "license": "The fishing pier’s license covers recreational anglers",
@@ -263,7 +267,8 @@
     "sources": [
       "https://www.nps.gov/places/000/fort-pickens-fishing-pier.htm",
       "https://www.nps.gov/guis/planyourvisit/parking.htm",
-      "https://www.nps.gov/guis/planyourvisit/fort-pickens-area.htm"
+      "https://www.nps.gov/guis/planyourvisit/fort-pickens-area.htm",
+      "https://www.nps.gov/planyourvisit/event-details.htm?id=A9559DFC-C0DC-02D2-50C3F82835A58939"
     ],
     "checkedOn": "Dec 6, 2026",
     "tideStation": null
@@ -304,10 +309,14 @@
     "town": "St. George Island",
     "region": "bigBend",
     "access": "shore",
-    "latitude": 29.716,
-    "longitude": -84.758,
+    "latitude": 29.7017,
+    "longitude": -84.76185,
     "parking": "East Slough Beach Use Area lot",
     "directionsQuery": "St. George Island State Park East Slough Beach Use Area, 1900 E Gulf Beach Drive, St. George Island, FL",
+    "parkingCoordinate": {
+      "latitude": 29.70362,
+      "longitude": -84.76146
+    },
     "fees": "State park entrance fee",
     "hours": "8 AM to sundown",
     "license": "Check FWC visitor license rules",
@@ -316,7 +325,8 @@
     "sources": [
       "https://www.floridastateparks.org/parks-and-trails/dr-julian-g-bruce-st-george-island-state-park/experiences-amenities",
       "https://www.floridastateparks.org/parks-and-trails/dr-julian-g-bruce-st-george-island-state-park/hours-fees",
-      "https://www.floridastateparks.org/learn/managers-message-150"
+      "https://www.floridastateparks.org/learn/managers-message-150",
+      "https://www.floridastateparks.org/sites/default/files/media/file/stg-brochure.pdf"
     ],
     "checkedOn": "Dec 6, 2026",
     "tideStation": null
@@ -352,10 +362,14 @@
     "town": "Perry",
     "region": "bigBend",
     "access": "shore",
-    "latitude": 29.88266,
-    "longitude": -83.63187,
+    "latitude": 29.882071,
+    "longitude": -83.634338,
     "parking": "Unpaved public pull-off at the end of Adams Beach Road",
     "directionsQuery": "Adams Beach Coastal Access, Adams Beach Road, Perry, FL",
+    "parkingCoordinate": {
+      "latitude": 29.88209,
+      "longitude": -83.63435
+    },
     "fees": "Free public access",
     "hours": "Check posted hours",
     "license": "Check FWC visitor license rules",
@@ -363,7 +377,7 @@
     "accessNote": "Fish from the shore at the public access. Keep the shallow launch clear.",
     "sources": [
       "https://myfwc.com/viewing/explore/nature-coast/",
-      "https://www.gulfbiz.net/fun/taylor/taylor-adams-beach.php"
+      "https://gis.myfwc.com/mapping/rest/services/Open_Data/FWC_Florida_Boat_Ramp_Inventory/MapServer/4"
     ],
     "checkedOn": "Dec 6, 2026",
     "tideStation": null

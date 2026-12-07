@@ -4,6 +4,18 @@ Stefan Bayne · December 6, 2026
 
 EC Fishing 1.0 went live in the U.S. App Store on December 6, 2026. The preflight record below describes the state before submission. See the release guide when preparing an update. [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [Release guide](RELEASES.md)
 
+## iPhone 1.2 update
+
+December 6, 2026 · EC Fishing 1.2 (5)
+
+- The former 1.1 draft is now the 1.2 draft. The description, What's New, and App Review notes cover visit planning, the intro, and NOAA water readings. Manual release is selected. [1.2 draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/inflight)
+- Xcode 27.2 built and exported the signed iPhone archive for `GetRight.FloridaFishing`. The archive uses the iOS 27.2 SDK, supports iOS 17 and later, includes the privacy manifest, and declares no non-exempt encryption. Apple validated and processed build 5. It is selected in the 1.2 draft, which is in **Prepare for Submission**.
+- Build 5 launched on an iPhone 17 Pro running iOS 27.3. Four tests using a separate QA app built from the same 1.2 source in Release configuration passed on that phone. They covered Navarre tides, saving and reopening a spot, directions, visit planning and measured water at M.B. Miller County Pier, and salinity at Little Jetties Fishing Pier.
+- On December 7, 2026, the physical iPhone 17 Pro upgraded from App Store 1.0 (3) to TestFlight 1.2 (5). The installed versions were verified before and after the upgrade. Stefan confirmed Dark appearance and the spot saved in 1.0 carried over.
+- Ten physical iPhone screenshots are saved in the U.S. draft's iPhone with Dynamic Island (medium display) slot. The sequence opens with the statewide map, Plan a visit, and parking directions. The angler header is attached and the iPhone product-page preview shows both the profile and reel. The saved 1.1 walkthrough remains part of the 1.1 record. [1.2 store media](../media/2026-12-06/ec-fishing-1.2-5/README.md)
+- The public support and privacy pages describe visit sharing and NOAA water readings. Both were verified without sign-in after publication on December 7, 2026. The App Privacy label shows Data Not Collected. [Public support](https://ec-fishing-help.neongrant3.chatgpt.site/) · [Public privacy policy](https://ec-fishing-help.neongrant3.chatgpt.site/privacy/)
+- TestFlight build 1.2 (5) is available to the existing single-tester internal QA group. [TestFlight](https://appstoreconnect.apple.com/teams/75a3062a-3a6d-41d4-b807-afe6b8d10573/apps/6843752918/testflight)
+
 ## App and developer information
 
 | Field | 1.0 submission |

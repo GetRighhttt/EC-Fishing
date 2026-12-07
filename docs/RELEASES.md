@@ -11,7 +11,8 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 | Platform | Version | Status |
 | --- | --- | --- |
 | iPhone | `1.0` | Live on the U.S. App Store as of December 6, 2026. Build 3 is recorded in the 1.0 submission preflight. |
-| iPhone | `1.1 (4)` | Local device preview with the expanded catalog, five-day conditions, and map updates. |
+| iPhone | `1.2 (5)` | Apple validated and processed the build. It is selected in the draft, which is in Prepare for Submission with manual release. |
+| iPhone | `1.1 (4)` | Earlier candidate with a signed local export and physical iPhone walkthrough. The App Store Connect draft moved to 1.2. |
 | Android | `1.0` (version code `1`) | Development build. Android tracks its own version and release schedule. |
 
 [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [App Store record](APP_STORE.md) · [Changelog](../CHANGELOG.md)
@@ -20,7 +21,7 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 
 1. Review the changes since the previous App Store release and write the customer-facing notes in the changelog. Check the existing iPhone app record, then set the version and the next unused build number in Xcode. Record the Git commit used to make the archive.
 2. Archive the Release configuration, validate it in Xcode Organizer, upload it, and wait for processing. Confirm the processed version and build before adding it to the internal QA group. [TestFlight guide](TESTFLIGHT.md)
-3. On a physical iPhone, verify launch, search, live conditions, directions, and saved details offline. For 1.1, also run an upgrade from 1.0 and confirm saved spots and appearance carry over. Check the newly added parking routes against their actual entrances. Record the build, OS, device, and results. [Device verification](ENGINEERING.md#physical-device-verification)
+3. On a physical iPhone, verify launch, search, live conditions, directions, and saved details offline. Upgrade from the live App Store version and confirm saved spots and appearance carry over. Check any new parking routes against their actual entrances. Record the build, OS, device, and results. [Device verification](APP_STORE.md#iphone-12-update)
 4. In the existing App Store Connect record, create the iOS version and select the tested build. Add What’s New, check that the description and screenshots reflect the shipping features, and confirm the release setting before submission. [EC Fishing in App Store Connect](https://appstoreconnect.apple.com/apps/6843752918/distribution/info) · [Apple’s update steps](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version/)
 5. After release, confirm the version on the U.S. App Store and add the date to the changelog. Update the README when the public scope or install links change.
 

@@ -1,8 +1,15 @@
 # EC Fishing changelog
 
+## iPhone 1.2 release candidate
+
+- Choose an arrival time and share a visit plan with available weather, tides, parking, hours, fees, and access details.
+- Check recent NOAA water level and temperature at supported spots, and salinity where the station reports it.
+- Take the intro on first launch or replay it from Help in Explore.
+- Retry individual conditions sections when a request fails.
+
 ## iPhone 1.1 preview
 
-The current device build is 1.1 (4). The preview is in development.
+Build 1.1 (4) was an earlier preview.
 
 - Browse 34 public fishing spots from Northwest Florida through the Keys and up the Atlantic coast to Jacksonville. Filter the map by region or town.
 - Check up to five days of hourly weather and tide predictions where data is available.
