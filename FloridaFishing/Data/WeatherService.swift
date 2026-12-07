@@ -107,10 +107,7 @@ struct WeatherService: Sendable {
         let userAgent = contact.flatMap { $0.isEmpty ? nil : "\(app) (\($0))" } ?? app
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let (data, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        guard (200..<300).contains(response.statusCode) else {
-            throw ConditionsHTTPError(statusCode: response.statusCode)
-        }
+        try ConditionsHTTPError.validateResponse(response)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try decoder.decode(type, from: data)

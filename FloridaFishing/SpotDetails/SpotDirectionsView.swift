@@ -92,10 +92,11 @@ struct SpotDirectionsView: View {
             }
             .font(.subheadline.weight(.semibold))
 
-            if model.isLookingUpParking {
+            switch model.parkingState {
+            case .loading:
                 ProgressView("Finding the parking area")
                     .font(.caption)
-            } else if let failure = model.parkingFailure {
+            case .failed(let failure):
                 Text("Couldn’t look up the parking pin. Use the destination above for directions.")
                     .font(.caption)
                     .foregroundStyle(colors.muted)
@@ -106,14 +107,16 @@ struct SpotDirectionsView: View {
                 }
                 Button("Try again") { parkingAttempt += 1 }
                     .font(.subheadline)
-            } else if model.parkingPin?.isApproximate == true {
+            case .ready(let pin) where pin.isApproximate:
                 Text("Approximate parking pin. Follow the parking instructions above.")
                     .font(.caption)
                     .foregroundStyle(colors.muted)
-            } else if model.parkingPin == nil {
+            case .unavailable:
                 Text("Parking pin unavailable. Use the destination above for directions.")
                     .font(.caption)
                     .foregroundStyle(colors.muted)
+            case .ready:
+                EmptyView()
             }
         }
     }

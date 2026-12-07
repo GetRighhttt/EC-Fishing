@@ -28,8 +28,10 @@ struct TideService: Sendable {
         let start = interval.start
         let end = interval.end
 
-        async let hourly = station.hourly ? attempt(station: station.id, interval: "h", start: start, end: end) : .success([])
-        async let highLow = attempt(station: station.id, interval: "hilo", start: start, end: end)
+        async let hourly = station.hourly
+            ? predictionResult(station: station.id, interval: "h", start: start, end: end)
+            : .success([])
+        async let highLow = predictionResult(station: station.id, interval: "hilo", start: start, end: end)
         let (hourlyResult, eventResult) = try await (hourly, highLow)
         let samples = (try? hourlyResult.get()) ?? []
         let events = (try? eventResult.get()) ?? []
@@ -42,7 +44,7 @@ struct TideService: Sendable {
         return TideDay(start: start, end: end, timeZone: timeZone, samples: samples, events: events, isPartial: isPartial)
     }
 
-    private func attempt(
+    private func predictionResult(
         station: String, interval: String, start: Date, end: Date
     ) async throws -> Result<[TidePoint], any Error> {
         do {
@@ -79,10 +81,7 @@ struct TideService: Sendable {
         guard let url = endpoint.url else { throw URLError(.badURL) }
         let request = URLRequest(url: url, timeoutInterval: 15)
         let (data, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        guard (200..<300).contains(response.statusCode) else {
-            throw ConditionsHTTPError(statusCode: response.statusCode)
-        }
+        try ConditionsHTTPError.validateResponse(response)
 
         formatter.dateFormat = "yyyy-MM-dd HH:mm"
         let records = try JSONDecoder().decode(Response.self, from: data).predictions

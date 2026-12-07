@@ -1,6 +1,5 @@
 package com.stefanbayne.floridafishing.data.conditions
 
-import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -22,6 +21,8 @@ import org.json.JSONObject
  * @since 2026-12-06
  */
 internal class ConditionsHttpClient(cacheDirectory: File) {
+    class HttpFailure(val statusCode: Int) : IOException("Conditions request returned HTTP $statusCode")
+
     private val client = OkHttpClient.Builder()
         .cache(Cache(cacheDirectory, 8L * 1024 * 1024))
         .callTimeout(15, TimeUnit.SECONDS)
@@ -40,8 +41,7 @@ internal class ConditionsHttpClient(cacheDirectory: File) {
                 response.use { loaded ->
                     if (!continuation.isActive) return
                     val result = runCatching {
-                        if (loaded.code == 429) throw ConditionsRateLimitException()
-                        if (!loaded.isSuccessful) throw IOException("Conditions request returned HTTP ${loaded.code}")
+                        if (!loaded.isSuccessful) throw HttpFailure(loaded.code)
                         val body = loaded.body ?: throw IOException("Conditions response has no body")
                         JSONObject(body.string())
                     }

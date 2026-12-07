@@ -1,5 +1,6 @@
 package com.stefanbayne.floridafishing.data.conditions
 
+import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
 import com.stefanbayne.floridafishing.domain.conditions.ForecastHour
 import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
@@ -22,6 +23,7 @@ import okhttp3.CacheControl
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
+import org.json.JSONObject
 
 /**
  * Maps NWS and NOAA records into conditions for the spot's local day.
@@ -39,12 +41,12 @@ class LiveConditionsRepository(
     override suspend fun forecast(latitude: Double, longitude: Double): SpotForecast {
         val now = Instant.now()
         val pointAddress = "https://api.weather.gov/points/${point(latitude, longitude)}".toHttpUrl()
-        val point = WeatherRecords.point(client.read(weatherRequest(pointAddress)))
+        val point = WeatherRecords.point(read(weatherRequest(pointAddress)))
         val hourly = point.forecastHourly.toHttpUrl()
         if (!hourly.isHttps || hourly.host != "api.weather.gov" || hourly.port != 443) {
             throw IOException("Unexpected NWS forecast address")
         }
-        val record = WeatherRecords.forecast(client.read(weatherRequest(hourly)))
+        val record = WeatherRecords.forecast(read(weatherRequest(hourly)))
         if (record.periods.isEmpty()) throw IOException("NWS returned no forecast periods")
         val zone = runCatching { ZoneId.of(point.timeZone) }.getOrDefault(TideDay.FloridaZone)
         val today = now.atZone(zone).toLocalDate()
@@ -65,7 +67,7 @@ class LiveConditionsRepository(
             .build()
         val now = Instant.now()
         val request = weatherRequest(address, CacheControl.FORCE_NETWORK)
-        return WeatherRecords.alerts(client.read(request)).mapNotNull {
+        return WeatherRecords.alerts(read(request)).mapNotNull {
             val ends = minOf(it.ends ?: it.expires, it.expires)
             if (ends > now) SpotWeatherAlert(it.id, it.event, it.headline, ends) else null
         }
@@ -76,9 +78,9 @@ class LiveConditionsRepository(
         val start = day.atStartOfDay(TideDay.FloridaZone).toInstant()
         val end = day.plusDays(1).atStartOfDay(TideDay.FloridaZone).toInstant()
         val hourlyRequest = if (hourly) async {
-            tideResult { tidePoints(stationId, "h", start, end) }
+            predictionResult(stationId, "h", start, end)
         } else null
-        val eventResult = tideResult { tidePoints(stationId, "hilo", start, end) }
+        val eventResult = predictionResult(stationId, "hilo", start, end)
         val hourlyResult = hourlyRequest?.await()
         val samples = hourlyResult?.getOrNull().orEmpty()
         val events = eventResult.getOrNull().orEmpty()
@@ -91,12 +93,24 @@ class LiveConditionsRepository(
         TideDay(start, end, samples, events, isPartial)
     }
 
-    private suspend fun tideResult(load: suspend () -> List<TidePoint>): Result<List<TidePoint>> = try {
-        Result.success(load())
+    private suspend fun predictionResult(
+        stationId: String,
+        interval: String,
+        start: Instant,
+        end: Instant,
+    ): Result<List<TidePoint>> = try {
+        Result.success(tidePoints(stationId, interval, start, end))
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
         Result.failure(exception)
+    }
+
+    private suspend fun read(request: Request): JSONObject = try {
+        client.read(request)
+    } catch (failure: ConditionsHttpClient.HttpFailure) {
+        if (failure.statusCode == 429) throw ConditionsRateLimitException()
+        throw failure
     }
 
     private fun weatherRequest(address: HttpUrl, cacheControl: CacheControl? = null): Request {
@@ -121,7 +135,7 @@ class LiveConditionsRepository(
             .addQueryParameter("application", "FloridaFishing")
             .addQueryParameter("format", "json")
             .build()
-        val json = client.read(Request.Builder().url(address).build())
+        val json = read(Request.Builder().url(address).build())
         return TideRecords.predictions(json).mapNotNull {
             val time = try {
                 LocalDateTime.parse(it.time, TideTimestamp).toInstant(ZoneOffset.UTC)

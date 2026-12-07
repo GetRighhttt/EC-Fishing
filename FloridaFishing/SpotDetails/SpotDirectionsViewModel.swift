@@ -13,36 +13,49 @@ final class SpotDirectionsViewModel {
         let isApproximate: Bool
     }
 
+    enum ParkingState {
+        case loading
+        case ready(ParkingPin)
+        case unavailable
+        case failed(RequestFailure)
+    }
+
     let spot: SpotUIModel
-    private(set) var parkingPin: ParkingPin?
-    private(set) var isLookingUpParking: Bool
-    private(set) var parkingFailure: RequestFailure?
+    private(set) var parkingState: ParkingState = .loading
+
+    var parkingPin: ParkingPin? {
+        guard case .ready(let pin) = parkingState else { return nil }
+        return pin
+    }
 
     init(spot: SpotUIModel) {
         self.spot = spot
-        isLookingUpParking = spot.parkingCoordinate == nil
         if let parking = spot.parkingCoordinate {
-            parkingPin = ParkingPin(
+            parkingState = .ready(ParkingPin(
                 coordinate: CLLocationCoordinate2D(latitude: parking.latitude, longitude: parking.longitude),
                 isApproximate: false
-            )
+            ))
         }
     }
 
     func loadParkingPin() async {
-        guard !Task.isCancelled, isLookingUpParking || parkingFailure != nil else { return }
-        isLookingUpParking = true
-        parkingFailure = nil
+        guard !Task.isCancelled else { return }
+        switch parkingState {
+        case .ready, .unavailable: return
+        case .loading, .failed: parkingState = .loading
+        }
+
         do {
             let matches = try await ParkingPlaceSearch().nearbyMatches(for: spot.directionsQuery, near: spot.coordinate)
             try Task.checkCancellation()
             if let match = matches.first(where: { $0.distance >= 25 && $0.matches(destination: spot.directionsQuery) }) {
-                parkingPin = ParkingPin(coordinate: match.coordinate, isApproximate: true)
+                parkingState = .ready(ParkingPin(coordinate: match.coordinate, isApproximate: true))
+            } else {
+                parkingState = .unavailable
             }
         } catch {
             guard !Task.isCancelled else { return }
-            parkingFailure = RequestFailure(error)
+            parkingState = .failed(RequestFailure(error))
         }
-        isLookingUpParking = false
     }
 }
