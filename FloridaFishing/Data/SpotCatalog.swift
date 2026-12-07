@@ -24,6 +24,7 @@ struct SpotCatalog {
         let sources: [URL]
         let checkedOn: String
         let tideStation: StationRecord?
+        let waterStation: WaterStationRecord?
 
         struct CoordinateRecord: Decodable {
             let latitude: Double
@@ -41,6 +42,11 @@ struct SpotCatalog {
             let hourly: Bool
         }
 
+        struct WaterStationRecord: Decodable {
+            let id: String
+            let name: String
+        }
+
         var spot: FishingSpot? {
             guard let access = FishingSpot.Access(rawValue: access),
                   (-90...90).contains(latitude), (-180...180).contains(longitude)
@@ -52,7 +58,8 @@ struct SpotCatalog {
                 fees: fees, hours: hours,
                 license: license, licenseCovered: licenseCovered, accessNote: accessNote,
                 sources: sources, checkedOn: checkedOn,
-                tideStation: tideStation.map { .init(id: $0.id, name: $0.name, hourly: $0.hourly) }
+                tideStation: tideStation.map { .init(id: $0.id, name: $0.name, hourly: $0.hourly) },
+                waterStation: waterStation.map { .init(id: $0.id, name: $0.name) }
             )
         }
     }

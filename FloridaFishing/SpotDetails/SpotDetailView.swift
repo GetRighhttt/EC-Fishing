@@ -12,7 +12,9 @@ struct SpotDetailView: View {
     @State private var alertAttempt = 0
     @State private var tideAttempt = 0
     @State private var lookAroundAttempt = 0
+    @State private var waterAttempt = 0
     @State private var showLookAround = false
+    @State private var showVisitPlan = false
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -40,7 +42,21 @@ struct SpotDetailView: View {
                 lookAround
                 beforeYouGo
                 ConditionsCalendar(selection: $model.visitDay, startingAt: model.calendarStart, timeZone: model.timeZone)
+                Button {
+                    model.startVisitPlan()
+                    showVisitPlan = true
+                } label: {
+                    Label("Plan a visit", systemImage: "calendar")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 36)
+                }
+                .buttonStyle(.bordered)
+                .tint(colors.accent)
                 weather
+                if let station = spot.waterStation {
+                    WaterNowView(state: model.water, station: station) { waterAttempt += 1 }
+                        .task(id: waterAttempt) { await model.loadWater() }
+                }
                 tide
                 sources
             }
@@ -52,6 +68,7 @@ struct SpotDetailView: View {
         .foregroundStyle(colors.ink)
         .navigationTitle("Spot details")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showVisitPlan) { VisitPlanView(model: model) }
         .task(id: weatherAttempt) { await model.loadWeather() }
         .task(id: alertAttempt) { await model.loadAlerts() }
         .task(id: TideRequest(day: model.visitDay, attempt: tideAttempt)) { await model.loadTides() }

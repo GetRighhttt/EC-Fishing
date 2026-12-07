@@ -24,6 +24,7 @@ struct SpotUIModel: Identifiable, Hashable {
     let sources: [URL]
     let checkedOn: String
     let tideStation: FishingSpot.TideStation?
+    let waterStation: WaterObservationStation?
 
     init(spot: FishingSpot) {
         id = spot.id
@@ -45,6 +46,7 @@ struct SpotUIModel: Identifiable, Hashable {
         sources = spot.sources
         checkedOn = spot.checkedOn
         tideStation = spot.tideStation
+        waterStation = spot.waterStation
     }
 
     var coordinate: CLLocationCoordinate2D {

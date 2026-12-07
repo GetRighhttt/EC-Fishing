@@ -69,4 +69,5 @@ struct FishingSpot: Identifiable, Sendable {
     let sources: [URL]
     let checkedOn: String
     let tideStation: TideStation?
+    let waterStation: WaterObservationStation?
 }

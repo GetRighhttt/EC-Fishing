@@ -292,6 +292,10 @@
       "id": "8729210",
       "name": "Panama City Beach",
       "hourly": true
+    },
+    "waterStation": {
+      "id": "8729210",
+      "name": "Panama City Beach · Russell-Fields Pier"
     }
   },
   {
@@ -742,6 +746,10 @@
       "id": "8720211",
       "name": "Mayport Naval Station, St. Johns River",
       "hourly": true
+    },
+    "waterStation": {
+      "id": "8720218",
+      "name": "Mayport · Bar Pilots Dock"
     }
   },
   {
