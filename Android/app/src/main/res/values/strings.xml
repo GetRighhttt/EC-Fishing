@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Florida Fishing</string>
+    <string name="app_name">EC Fishing</string>
     <string name="walkthrough_brand">EC Fishing</string>
     <string name="walkthrough_skip">Skip</string>
     <string name="walkthrough_close">Close</string>
@@ -22,7 +22,6 @@
     <string name="walkthrough_tides">Tide predictions</string>
     <string name="tab_explore">Explore</string>
     <string name="tab_saved">Saved</string>
-    <string name="explore_area">Fort Walton Beach</string>
     <string name="search_hint">Search town or spot</string>
     <string name="clear_search">Clear search</string>
     <string name="filter_all">All</string>
@@ -42,8 +41,6 @@
     <string name="map_failed">The map didn’t load.</string>
     <string name="map_failed_description">You can still pick a fishing spot from the list.</string>
     <string name="map_failed_action">Show list</string>
-    <string name="map_attribution">© OpenFreeMap · OpenMapTiles · OpenStreetMap</string>
-    <string name="map_attribution_description">Map credits</string>
     <string name="center_map">Center map on my location</string>
     <string name="location_finding">Finding your location</string>
     <string name="location_denied">Location access is off.</string>
@@ -65,7 +62,11 @@
     <string name="saved_empty_action">Explore spots</string>
     <string name="saved_missing">A saved spot is unavailable.</string>
     <string name="about_and_privacy">About and privacy</string>
-    <string name="about_title">About Florida Fishing</string>
+    <string name="about_title">About EC Fishing</string>
+    <string name="about_support">Support</string>
+    <string name="about_support_link">EC Fishing support</string>
+    <string name="about_privacy_link">EC Fishing privacy policy</string>
+    <string name="about_usgs">USGS imagery</string>
     <string name="about_done">Done</string>
     <string name="about_privacy">Privacy</string>
     <string name="about_privacy_device">Saved spots and appearance preferences stay on this device. Location access is optional and lets you center the map on your location.</string>

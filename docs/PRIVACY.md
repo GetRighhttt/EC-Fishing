@@ -4,17 +4,21 @@ EC Fishing helps you find public shore fishing spots. You can browse and save sp
 
 ## Information stored on your device
 
-EC Fishing saves your bookmarks, appearance preference, map style, and whether you finished the intro on your device. To remove a bookmark, open **Saved** and remove it. To remove the app and its local data, choose **Delete App** in iOS.
+EC Fishing saves your bookmarks, appearance preference, map style, and whether you finished the intro on your device. To remove a bookmark, open **Saved** and remove it. To remove the app and its local data, delete the app on iPhone or uninstall it on Android.
 
 ## Location and maps
 
-When you ask EC Fishing to center the map on your location, iOS asks for permission. The app uses your location to center the map and does not keep a location history. Browsing and search work without this permission. You can withdraw permission at any time in iOS Settings. The app uses Apple’s MapKit for map imagery, parking lookups, and Look Around. Parking and Look Around requests use public spot or parking information. When you hand off to Apple Maps, Apple handles routing under its own privacy practices. [Apple Maps and privacy](https://www.apple.com/legal/privacy/data/en/apple-maps/)
+When you ask EC Fishing to center the map on your location, your phone asks for permission. Android requests approximate location. The app uses your location to center the map and does not keep a location history. Browsing and search work without this permission. You can withdraw permission in your phone’s settings.
+
+On iPhone, the app uses Apple’s MapKit for map imagery, parking lookups, and Look Around. Parking and Look Around requests use public spot or parking information. When you open directions in Apple Maps, Apple handles routing under its own privacy practices. [Apple Maps and privacy](https://www.apple.com/legal/privacy/data/en/apple-maps/)
+
+On Android, MapLibre loads street maps from OpenFreeMap and imagery from the USGS National Map. The providers receive requests for the area shown on your screen and may receive your IP address. If you center the map on yourself, that area can include your approximate location. When a spot has no catalog parking pin, the app gives Android’s geocoder the public parking name or address and the area around the fishing spot. When you open directions or Street View, Google Maps receives the public destination or viewpoint you selected. [OpenFreeMap](https://openfreemap.org/) · [USGS National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map) · [Google privacy policy](https://policies.google.com/privacy)
 
 ## Weather, tides, and external links
 
 EC Fishing uses the selected public fishing spot's coordinates to request forecasts and alerts from the National Weather Service. It sends public station IDs and requested dates or date ranges to NOAA Tides & Currents for tide predictions and recent water readings. These requests do not include your device location or bookmarks. The providers may receive routine connection information such as your IP address. If you open a park, pier, or agency website, that site handles your visit under its own privacy practices. [National Weather Service privacy policy](https://www.weather.gov/privacy) · [NOAA Tides & Currents privacy policy](https://tidesandcurrents.noaa.gov/privacy.html)
 
-When you choose **Share visit plan**, the app passes the plan to the iOS share sheet. The plan includes the public spot, arrival time, and available conditions and access details. You choose where to send it.
+When you choose **Share visit plan**, the app opens your phone’s sharing menu. The plan includes the public spot, arrival time, and available conditions and access details. You choose where to send it.
 
 ## Support and privacy requests
 

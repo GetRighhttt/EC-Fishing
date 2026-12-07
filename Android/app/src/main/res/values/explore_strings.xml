@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_region">Fishing region</string>
+    <string name="explore_town">Town filter</string>
+    <string name="explore_all_regions">All regions</string>
+    <string name="explore_all_towns">All towns</string>
+    <string name="explore_standard">Standard</string>
+    <string name="explore_satellite">Satellite</string>
+    <string name="explore_map_style">Map style</string>
+    <string name="explore_directions_to">Directions to %1$s</string>
+    <string name="explore_parking_summary">Parking: %1$s</string>
+    <string name="map_imagery_credit">Imagery: USDA, USGS The National Map</string>
+    <string name="map_parking_fallback">Use the parking destination above for directions.</string>
+</resources>

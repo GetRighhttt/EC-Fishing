@@ -1,6 +1,8 @@
-# Florida Fishing for Android
+# EC Fishing for Android
 
-The Android companion to EC Fishing uses Kotlin, Jetpack Compose, and the Gulf Atlas design. The development build covers five Fort Walton Beach-area spots. Explore starts on the map. Search and filters also work in the list, and saved visit details are available offline.
+EC Fishing 1.2 (version code 2) covers 34 public pier and shore fishing spots across eight regions of Florida. Explore starts on the map. Browse by region, choose a town, or search for a spot. Saved access and parking details are available offline.
+
+Choose from five dates to see the hourly forecast. Spots with a listed tide station also show predictions for the selected date. **Plan a visit** shows conditions for an arrival time and lets you share the plan. **Water now** shows recent NOAA measurements at supported spots.
 
 ## Run locally
 
@@ -10,12 +12,12 @@ Open the `Android` directory in Android Studio. Use JDK 21 and install Android S
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
-The app uses MapLibre Native with [OpenFreeMap tiles](https://openfreemap.org/quick_start/). Directions send the catalog’s parking destination to Google Maps. The National Weather Service and NOAA requests use the selected public fishing spot and its listed tide station. Location permission is requested when the visitor taps the location control.
+MapLibre displays OpenFreeMap street maps and imagery from the USGS National Map. The directions screen uses the catalog parking pin when available and asks Android’s geocoder to look up other parking destinations. Google Maps handles driving directions and Street View. EC Fishing asks for approximate location when you tap the location control. [OpenFreeMap](https://openfreemap.org/) · [USGS National Map](https://www.usgs.gov/programs/national-geospatial-program/national-map)
 
 ## Source layout
 
 `data/spot` reads the bundled catalog and device preferences. `data/conditions` handles NWS and NOAA requests. Each feature maps domain models to screen state in its ViewModel. Compose owns the map camera, navigation, focus, and motion.
 
-Android reads `app/src/main/assets/FishingSpots.json`. When updating a spot shared with iOS, check both catalogs and keep the spot ID consistent. Review Android’s coverage and verify its spot details before porting new destinations. [Release history](../CHANGELOG.md)
+Android reads `app/src/main/assets/FishingSpots.json`. The iOS copy is `FloridaFishing/Resources/FishingSpots.json` at the repository root. Update both copies together and keep existing spot IDs stable so saved spots reopen after an upgrade. [Release history](../CHANGELOG.md)
 
 For app support, email [stefanbusiness95@gmail.com](mailto:stefanbusiness95@gmail.com).

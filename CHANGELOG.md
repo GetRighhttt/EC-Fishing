@@ -24,6 +24,10 @@ Build 1.1 (4) was an earlier preview.
 
 [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [Release media](media/2026-12-06/ec-fishing-1.0-3/README.md) · [App Store record](docs/APP_STORE.md)
 
-## Android development build
+## Android 1.2 · Local build
 
-Android is on version 1.0 (version code 1) with a five-spot Fort Walton Beach-area catalog. The launch ripple is available in the current development build. [Android setup](Android/README.md)
+Version code 2 expands the original five-spot build to all 34 spots in the iPhone 1.2 catalog.
+
+- Browse by region or town and switch between the street map and aerial imagery. See the fishing and parking locations in Directions and open Street View in Google Maps where available.
+- Choose from five local dates for hourly weather and tide predictions. At supported gauges, see recent NOAA water level, temperature, and salinity.
+- Choose an arrival time and share a visit plan with the available conditions, parking, and access details.

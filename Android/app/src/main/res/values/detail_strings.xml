@@ -24,7 +24,6 @@
     <string name="detail_alerts_link">View NWS alerts</string>
     <string name="detail_alert_end">Until %1$s local</string>
     <string name="detail_alert_link">View NWS alert information</string>
-    <string name="detail_weather">Today’s weather</string>
     <string name="detail_weather_loading">Getting the local forecast</string>
     <string name="detail_weather_failed">Couldn’t load the hourly forecast.</string>
     <string name="detail_weather_empty">No more forecast hours for today.</string>

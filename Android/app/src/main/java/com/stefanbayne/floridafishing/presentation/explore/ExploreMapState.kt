@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
  * @since 2026-12-06
  */
 internal class ExploreMapState {
+    var framedSpots by mutableStateOf<List<String>?>(null)
     var viewport by mutableStateOf(MapViewport.launch)
     var requestedViewport by mutableStateOf<MapViewport?>(null)
 }

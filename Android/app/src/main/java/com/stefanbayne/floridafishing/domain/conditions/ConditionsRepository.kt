@@ -1,5 +1,8 @@
 package com.stefanbayne.floridafishing.domain.conditions
 
+import java.time.LocalDate
+import java.time.ZoneId
+
 /**
  * Loads each set of conditions using the public spot coordinate or its named NOAA station.
  *
@@ -7,7 +10,8 @@ package com.stefanbayne.floridafishing.domain.conditions
  * @since 2026-12-06
  */
 interface ConditionsRepository {
-    suspend fun forecast(latitude: Double, longitude: Double): SpotForecast
+    suspend fun forecast(latitude: Double, longitude: Double, firstDate: LocalDate, zone: ZoneId): SpotForecast
     suspend fun activeAlerts(latitude: Double, longitude: Double): List<SpotWeatherAlert>
-    suspend fun predictions(stationId: String, hourly: Boolean): TideDay
+    suspend fun predictions(stationId: String, hourly: Boolean, date: LocalDate, zone: ZoneId): TideDay
+    suspend fun water(stationId: String, reportsSalinity: Boolean): WaterObservation
 }

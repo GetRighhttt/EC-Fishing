@@ -9,6 +9,7 @@ package com.stefanbayne.floridafishing.domain.spot
 interface SpotPreferences {
     var savedIds: List<String>
     var appearance: Appearance
+    var satellite: Boolean
 
     enum class Appearance {
         SYSTEM,

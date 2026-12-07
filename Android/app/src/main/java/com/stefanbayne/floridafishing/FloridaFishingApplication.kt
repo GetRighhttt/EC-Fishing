@@ -16,6 +16,7 @@ class FloridaFishingApplication : Application() {
         LiveConditionsRepository(
             cacheDirectory = File(cacheDir, "conditions"),
             supportContact = "stefanbusiness95@gmail.com",
+            versionName = BuildConfig.VERSION_NAME,
         )
     }
 }

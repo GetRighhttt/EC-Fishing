@@ -17,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,8 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.ViewModelStoreProvider
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
 import com.stefanbayne.floridafishing.R
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
+import com.stefanbayne.floridafishing.domain.spot.ParkingSearch
 import com.stefanbayne.floridafishing.presentation.detail.SpotDetailScreen
 import com.stefanbayne.floridafishing.presentation.detail.SpotDirectionsScreen
 import com.stefanbayne.floridafishing.presentation.explore.ExploreMapState
@@ -52,6 +57,7 @@ internal fun AtlasApp(
     state: ExploreUiState,
     model: ExploreViewModel,
     conditions: ConditionsRepository,
+    parkingSearch: ParkingSearch,
     onReplayIntro: () -> Unit,
 ) {
     val colors = AtlasTheme.colors
@@ -65,35 +71,39 @@ internal fun AtlasApp(
     var showIntroHelp by rememberSaveable { mutableStateOf(false) }
     var exploreSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var savedSpotId by rememberSaveable { mutableStateOf<String?>(null) }
-    var exploreDirections by rememberSaveable { mutableStateOf(false) }
-    var savedDirections by rememberSaveable { mutableStateOf(false) }
+    var exploreDirectionsId by rememberSaveable { mutableStateOf<String?>(null) }
+    var savedDirectionsId by rememberSaveable { mutableStateOf<String?>(null) }
+    val detailStores = rememberViewModelStoreProvider()
+    RetainDetail(detailStores, AtlasTab.EXPLORE, exploreSpotId)
+    RetainDetail(detailStores, AtlasTab.SAVED, savedSpotId)
 
     val spotId = if (activeTab == AtlasTab.EXPLORE) exploreSpotId else savedSpotId
-    val directions = if (activeTab == AtlasTab.EXPLORE) exploreDirections else savedDirections
+    val directionsId = if (activeTab == AtlasTab.EXPLORE) exploreDirectionsId else savedDirectionsId
+    val directionsSpot = directionsId?.let(model::spot)
     val spot = spotId?.let(model::spot)
-    fun setDirections(show: Boolean) {
+    fun setDirections(id: String?) {
         when (activeTab) {
-            AtlasTab.EXPLORE -> exploreDirections = show
-            AtlasTab.SAVED -> savedDirections = show
+            AtlasTab.EXPLORE -> exploreDirectionsId = id
+            AtlasTab.SAVED -> savedDirectionsId = id
         }
     }
     fun openSpot(id: String?) {
         if (spotId != null && spotId != id) stateHolder.removeState(detailStateKey(activeTab, spotId))
-        setDirections(false)
+        setDirections(null)
         when (activeTab) {
             AtlasTab.EXPLORE -> exploreSpotId = id
             AtlasTab.SAVED -> savedSpotId = id
         }
     }
     fun goBack() {
-        if (directions) setDirections(false) else openSpot(null)
+        if (directionsId != null) setDirections(null) else openSpot(null)
     }
-    BackHandler(enabled = spotId != null && !showAbout, onBack = ::goBack)
+    BackHandler(enabled = (spotId != null || directionsId != null) && !showAbout, onBack = ::goBack)
 
     Box(Modifier.fillMaxSize().background(colors.paper)) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             val destination = when {
-                spot != null && directions -> AtlasDestination.Directions(activeTab, spot)
+                directionsSpot != null -> AtlasDestination.Directions(activeTab, directionsSpot)
                 spot != null -> AtlasDestination.Detail(activeTab, spot)
                 else -> AtlasDestination.Root(activeTab)
             }
@@ -104,16 +114,20 @@ internal fun AtlasApp(
                 label = "Visit navigation",
             ) { screen ->
                 when (screen) {
-                    is AtlasDestination.Directions -> SpotDirectionsScreen(screen.spot, ::goBack, bottomPadding = tabPadding)
+                    is AtlasDestination.Directions -> SpotDirectionsScreen(
+                        screen.spot, parkingSearch, state.satellite, ::goBack, bottomPadding = tabPadding,
+                    )
                     is AtlasDestination.Detail -> {
                         val detailSpot = screen.spot
-                        stateHolder.SaveableStateProvider(detailStateKey(screen.tab, detailSpot.id)) {
+                        val detailKey = detailStateKey(screen.tab, detailSpot.id)
+                        stateHolder.SaveableStateProvider(detailKey) {
                             SpotDetailScreen(
                                 spot = detailSpot,
+                                owner = rememberViewModelStoreOwner(key = detailKey, provider = detailStores),
                                 isSaved = detailSpot.id in state.savedIds,
                                 onToggleSaved = { model.toggleSaved(detailSpot.id) },
                                 onBack = ::goBack,
-                                onOpenDirections = { setDirections(true) },
+                                onOpenDirections = { setDirections(detailSpot.id) },
                                 conditions = conditions,
                                 bottomPadding = tabPadding,
                             )
@@ -124,7 +138,10 @@ internal fun AtlasApp(
                             Modifier.fillMaxSize().padding(bottom = if (keyboardVisible) 0.dp else tabPadding),
                         ) {
                             stateHolder.SaveableStateProvider(AtlasTab.EXPLORE.name) {
-                                ExploreScreen(state, model, mapState, onOpen = { openSpot(it.id) }) {
+                                ExploreScreen(
+                                    state, model, mapState, onOpen = { openSpot(it.id) },
+                                    onDirections = { setDirections(it.id) },
+                                ) {
                                     Row {
                                         IconButton(onClick = { showIntroHelp = true }, modifier = Modifier.size(44.dp)) {
                                             AtlasIcon(
@@ -150,7 +167,7 @@ internal fun AtlasApp(
                 AtlasTabs(
                     activeTab,
                     onSelect = { tab ->
-                        if (activeTab == tab && spotId != null) openSpot(null) else activeTab = tab
+                        if (activeTab == tab) openSpot(null) else activeTab = tab
                     },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp),
                 )
@@ -180,3 +197,13 @@ internal fun AtlasApp(
 }
 
 private fun detailStateKey(tab: AtlasTab, spotId: String): String = "${tab.name}:$spotId"
+
+@Composable
+private fun RetainDetail(stores: ViewModelStoreProvider, tab: AtlasTab, spotId: String?) {
+    if (spotId == null) return
+    // A detail stays on its tab's stack while Directions or the other tab is visible.
+    DisposableEffect(stores, tab, spotId) {
+        val token = stores.acquireToken(detailStateKey(tab, spotId))
+        onDispose { token.close() }
+    }
+}

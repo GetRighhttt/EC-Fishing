@@ -4,7 +4,7 @@ A native app for finding public pier and shore fishing in Florida. Pick a spot, 
 
 - iPhone 1.0 is live and covers ten Northwest Florida spots from Navarre to South Walton. [View on the U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
 - iPhone 1.2 (5) is the release candidate in TestFlight and App Store Connect. It expands the catalog to 34 spots along the Gulf coast, through the Keys, and up the Atlantic coast to Jacksonville. [Release status](docs/RELEASES.md)
-- The Android development build covers five Fort Walton Beach-area spots. [Android setup](Android/README.md)
+- Android 1.2 (version code 2) uses the same 34-spot catalog as iPhone 1.2. The local build includes the five-day conditions calendar, visit planning, and NOAA water readings. [Android setup](Android/README.md)
 
 ## Screenshots and demos
 
@@ -34,11 +34,11 @@ A native app for finding public pier and shore fishing in Florida. Pick a spot, 
 - Save spots and reopen their visit details offline. Open parking directions in Apple Maps on iPhone or Google Maps on Android.
 - Follow the system appearance or choose Light or Dark in the app.
 
-### What’s new in iPhone 1.2
+### What’s new in 1.2
 
 - Browse by region or narrow Explore to a town.
 - Pick a date to check up to five days of hourly weather and tide predictions where data is available.
-- Switch to satellite imagery with road labels. The directions preview shows separate fishing and parking pins where parking can be located. Some spots have a Look Around preview.
+- Switch between the standard map and imagery. The directions preview shows separate fishing and parking pins where parking can be located. iPhone supports Look Around at some spots. Android can open Street View in Google Maps where Google has imagery.
 - Choose an arrival time and share a visit plan with available weather, tides, parking, and access details.
 - Check recent NOAA water level, temperature, and salinity readings where stations report them.
 - Take the intro on first launch or replay it from Help in Explore.
@@ -50,7 +50,7 @@ I built and tested the SwiftUI app first, then used it as the reference for the 
 | Area | iPhone | Android |
 | --- | --- | --- |
 | UI | SwiftUI and Observation | Jetpack Compose, Material 3, ViewModel, and StateFlow |
-| Maps and location | MapKit and Core Location. Directions open Apple Maps. | MapLibre Native with OpenFreeMap, Android location services, and a Google Maps directions link. |
+| Maps and location | MapKit and Core Location. Directions open Apple Maps. | MapLibre Native with OpenFreeMap and USGS imagery. Android looks up parking addresses. Directions and Street View open in Google Maps. |
 | Networking | URLSession | OkHttp and Kotlin coroutines |
 | On-device data | Bundled catalog and UserDefaults | Bundled catalog and SharedPreferences |
 
@@ -83,7 +83,7 @@ cd Android
 
 On an iPhone 17 Pro, I verified that a saved spot and Dark appearance carried over from App Store 1.0 (3) to TestFlight 1.2 (5). The 1.2 device tests also covered planning a visit, reading NOAA measurements, checking tides, and opening the directions preview. [iPhone release checks](docs/APP_STORE.md#iphone-12-update)
 
-I built and launched the Android app on a Galaxy S21 FE. Android’s unit tests cover cancelling a forecast on retry and cancelling all three conditions requests on departure from Spot Details. [Engineering and device verification](docs/ENGINEERING.md)
+The original Android build ran on a Galaxy S21 FE. Android’s conditions tests cover request cancellation, local dates during a clock change, and the freshness of NOAA measurements. [Engineering and device verification](docs/ENGINEERING.md)
 
 ## Documentation and releases
 

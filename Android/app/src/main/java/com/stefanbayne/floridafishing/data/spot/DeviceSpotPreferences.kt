@@ -34,4 +34,10 @@ class DeviceSpotPreferences(private val storage: SharedPreferences) : SpotPrefer
         set(value) {
             storage.edit { putString("atlasAppearance", value.name) }
         }
+
+    override var satellite: Boolean
+        get() = storage.getBoolean("atlasSatellite", false)
+        set(value) {
+            storage.edit { putBoolean("atlasSatellite", value) }
+        }
 }

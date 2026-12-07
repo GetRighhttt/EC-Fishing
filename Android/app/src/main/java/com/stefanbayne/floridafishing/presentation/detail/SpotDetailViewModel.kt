@@ -4,19 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
+import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
 import com.stefanbayne.floridafishing.domain.conditions.TideDay
-import com.stefanbayne.floridafishing.domain.conditions.TidePoint
+import com.stefanbayne.floridafishing.domain.conditions.VisitPlanTiming
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
 import java.io.InterruptedIOException
 import java.net.NoRouteToHostException
 import java.net.UnknownHostException
-import java.text.NumberFormat
-import java.time.Duration
+import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -27,54 +25,81 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Runs three requests independently and maps the results into the units and times shown on the spot.
+ * Keeps the five-day forecast, daily tides and visit plan in the fishing spot's local time.
  *
  * @author Stefan Bayne
  * @since 2026-12-06
  */
 internal class SpotDetailViewModel(
-    spot: SpotUiModel,
+    private val spot: SpotUiModel,
     private val repository: ConditionsRepository,
+    private val clock: Clock = Clock.systemUTC(),
 ) : ViewModel() {
-    private val latitude = spot.latitude
-    private val longitude = spot.longitude
-    private val station = spot.tideStation
-    private val screen = MutableStateFlow(SpotDetailUiState())
+    private val zone = spot.timeZone
+    private val formatter = SpotConditionsFormatter(zone)
+    private val firstDate = LocalDate.now(clock.withZone(zone))
+    private val timing = VisitPlanTiming(firstDate, zone)
+    private val days = timing.dates.map(formatter::day)
+    private val screen = MutableStateFlow(SpotDetailUiState(days, days.first()))
     val uiState = screen.asStateFlow()
-    val nwsUrl = "https://forecast.weather.gov/MapClick.php?lat=$latitude&lon=$longitude"
-    val tideUrl = station?.let { "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${it.id}" }
+    val nwsUrl = "https://forecast.weather.gov/MapClick.php?lat=${spot.latitude}&lon=${spot.longitude}"
+    val tideUrl = spot.tideStation?.let { "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${it.id}" }
+    val waterUrl = spot.waterStation?.let { "https://tidesandcurrents.noaa.gov/stationhome.html?id=${it.id}" }
+    val streetViewUrl: String
+        get() {
+            val parking = spot.parkingCoordinate
+            val viewpoint = "${parking?.latitude ?: spot.latitude}%2C${parking?.longitude ?: spot.longitude}"
+            return "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=$viewpoint"
+        }
+
+    private var forecast: ConditionsLoad<SpotForecast> = ConditionsLoad.Loading
+    private var tides: ConditionsLoad<TideDay> = ConditionsLoad.Loading
+    private val tideDays = mutableMapOf<LocalDate, TideDay>()
+    private var planStart = clock.instant()
+    private var arrival: Instant? = null
 
     private var weatherJob: Job? = null
     private var alertsJob: Job? = null
     private var tideJob: Job? = null
+    private var waterJob: Job? = null
 
     init {
         loadWeather()
         loadAlerts()
         loadTides()
+        loadWater()
+    }
+
+    fun selectDay(day: SpotDetailUiState.Day) {
+        if (day == screen.value.selectedDay || day !in days) return
+        screen.update { it.copy(selectedDay = day) }
+        loadTides()
+    }
+
+    fun startPlan() {
+        planStart = clock.instant()
+        setArrival(screen.value.selectedDay.date, LocalTime.of(8, 0))
+    }
+
+    fun closePlan() {
+        arrival = null
+        screen.update { it.copy(plan = null) }
+    }
+
+    fun setArrival(date: LocalDate, time: LocalTime) {
+        val selected = timing.arrival(date, time, planStart)
+        arrival = selected
+        val day = days.first { it.date == selected.atZone(zone).toLocalDate() }
+        if (day == screen.value.selectedDay) publishConditions() else selectDay(day)
     }
 
     fun loadWeather() {
         weatherJob?.cancel()
+        forecast = ConditionsLoad.Loading
+        publishConditions()
         weatherJob = viewModelScope.launch {
-            screen.update { it.copy(forecast = ConditionsLoad.Loading) }
-            val result = load {
-                val forecast = repository.forecast(latitude, longitude)
-                SpotDetailUiState.ForecastUi(
-                    issued = localTime(forecast.issued, forecast.zone),
-                    hours = forecast.hours.map {
-                        SpotDetailUiState.Hour(
-                            localTime(it.start, forecast.zone),
-                            "${it.temperature}°${it.unit}",
-                            it.summary,
-                            it.windDirection,
-                            it.windSpeed,
-                            it.rainChance,
-                        )
-                    },
-                )
-            }
-            screen.update { it.copy(forecast = result) }
+            forecast = load { repository.forecast(spot.latitude, spot.longitude, firstDate, zone) }
+            publishConditions()
         }
     }
 
@@ -83,11 +108,11 @@ internal class SpotDetailViewModel(
         alertsJob = viewModelScope.launch {
             screen.update { it.copy(alerts = ConditionsLoad.Loading) }
             val result = load {
-                repository.activeAlerts(latitude, longitude).map {
+                repository.activeAlerts(spot.latitude, spot.longitude).map {
                     SpotDetailUiState.AlertUi(
                         it.title,
                         it.headline?.takeUnless { headline -> headline == it.title },
-                        localTime(it.ends, TideDay.FloridaZone),
+                        it.ends?.let(formatter::localDateTime),
                     )
                 }
             }
@@ -96,43 +121,60 @@ internal class SpotDetailViewModel(
     }
 
     fun loadTides() {
-        val requestedStation = station ?: return
         tideJob?.cancel()
+        val date = screen.value.selectedDay.date
+        val cached = tideDays[date]
+        tides = cached?.let { ConditionsLoad.Ready(it) } ?: ConditionsLoad.Loading
+        publishConditions()
+        val station = spot.tideStation ?: return
+        if (cached != null) return
         tideJob = viewModelScope.launch {
-            screen.update { it.copy(tides = ConditionsLoad.Loading) }
-            val result = load { tideUi(repository.predictions(requestedStation.id, requestedStation.hourly)) }
-            screen.update { it.copy(tides = result) }
+            val result = load { repository.predictions(station.id, station.hourly, date, zone) }
+            if (result is ConditionsLoad.Ready && !result.value.isPartial) tideDays[date] = result.value
+            tides = result
+            publishConditions()
         }
     }
 
-    private fun tideUi(day: TideDay): SpotDetailUiState.TideDayUi {
-        val duration = Duration.between(day.start, day.end).seconds
-        val heights = NumberFormat.getNumberInstance().apply {
-            minimumFractionDigits = 1
-            maximumFractionDigits = 1
+    fun loadWater() {
+        val station = spot.waterStation ?: return
+        waterJob?.cancel()
+        waterJob = viewModelScope.launch {
+            screen.update { it.copy(water = ConditionsLoad.Loading) }
+            val result = load { formatter.water(repository.water(station.id, station.reportsSalinity)) }
+            screen.update { it.copy(water = result) }
         }
-        return SpotDetailUiState.TideDayUi(
-            curve = day.samples.map {
-                val fraction = Duration.between(day.start, it.time).seconds.toFloat() / duration
-                SpotDetailUiState.TideSample(fraction, it.feet)
-            },
-            events = day.events.map {
-                val kind = when (it.kind) {
-                    TidePoint.Kind.HIGH -> SpotDetailUiState.TideKind.HIGH
-                    TidePoint.Kind.LOW -> SpotDetailUiState.TideKind.LOW
-                    null -> null
-                }
-                SpotDetailUiState.TideEvent(kind, localTime(it.time, TideDay.FloridaZone), heights.format(it.feet))
-            },
-            isPartial = day.isPartial,
+    }
+
+    private fun publishConditions() {
+        screen.update { state ->
+            val date = state.selectedDay.date
+            state.copy(
+                forecast = forecast.map { formatter.forecast(it, date, firstDate) },
+                tides = tides.map(formatter::tideDay),
+                plan = arrival?.let { visitPlan(date, it) },
+            )
+        }
+    }
+
+    private fun visitPlan(date: LocalDate, arrival: Instant): SpotDetailUiState.VisitPlan {
+        val plannedForecast = forecast.map { report ->
+            report.hoursFor(date).lastOrNull { hour ->
+                arrival >= hour.start && arrival < hour.start.plusSeconds(3600)
+            }?.let(formatter::hour)
+        }
+        val nextTide = tides.map { day ->
+            day.events.firstOrNull { it.time >= arrival }?.let(formatter::event)
+        }
+        return SpotDetailUiState.VisitPlan(
+            arrival = formatter.arrival(arrival),
+            time = arrival.atZone(zone).toLocalTime(),
+            timeLabel = formatter.localTime(arrival),
+            availableDays = days.filter { it.date >= planStart.atZone(zone).toLocalDate() }.ifEmpty { listOf(days.last()) },
+            forecast = plannedForecast,
+            nextTide = nextTide,
         )
     }
-
-    private fun localTime(time: Instant, zone: ZoneId): String =
-        DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            .withLocale(Locale.getDefault())
-            .withZone(zone)
-            .format(time)
 
     private suspend fun <T> load(request: suspend () -> T): ConditionsLoad<T> = try {
         val value = request()

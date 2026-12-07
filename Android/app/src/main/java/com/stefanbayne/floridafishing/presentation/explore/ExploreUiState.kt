@@ -1,5 +1,7 @@
 package com.stefanbayne.floridafishing.presentation.explore
 
+import com.stefanbayne.floridafishing.domain.spot.FishingSpot
+
 /**
  * Keeps catalog results, the selected spot, and bookmarks in sync.
  *
@@ -8,6 +10,10 @@ package com.stefanbayne.floridafishing.presentation.explore
  */
 data class ExploreUiState(
     val catalog: CatalogUiState = CatalogUiState.Loading,
+    val region: FishingSpot.Region? = FishingSpot.Region.NORTHWEST_FLORIDA,
+    val town: String? = null,
+    val towns: List<String> = emptyList(),
+    val satellite: Boolean = false,
     val query: String = "",
     val filter: ExploreFilter = ExploreFilter.ALL,
     val visibleSpots: List<SpotUiModel> = emptyList(),

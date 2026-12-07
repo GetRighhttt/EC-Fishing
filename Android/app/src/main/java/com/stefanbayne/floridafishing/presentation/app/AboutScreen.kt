@@ -70,10 +70,15 @@ internal fun AboutScreen(onDone: () -> Unit) {
                         AboutText(R.string.about_privacy_device)
                         AboutText(R.string.about_privacy_conditions)
                         AboutText(R.string.about_map_tile_privacy)
+                        AboutLink(R.string.about_privacy_link, "https://ec-fishing-help.neongrant3.chatgpt.site/privacy/")
                         AboutLink(R.string.about_openfreemap, "https://openfreemap.org/")
+                        AboutLink(R.string.about_usgs, "https://www.usgs.gov/programs/national-geospatial-program/national-map")
                         AboutLink(R.string.about_google_maps_privacy, "https://policies.google.com/privacy")
                         AboutLink(R.string.about_nws_privacy, "https://www.weather.gov/privacy")
                         AboutLink(R.string.about_noaa_privacy, "https://tidesandcurrents.noaa.gov/privacy.html")
+                    }
+                    AboutGroup(R.string.about_support) {
+                        AboutLink(R.string.about_support_link, "https://ec-fishing-help.neongrant3.chatgpt.site/")
                     }
                     AboutGroup(R.string.about_sources) {
                         AboutText(R.string.about_spot_sources)

@@ -1,7 +1,12 @@
 package com.stefanbayne.floridafishing.data.conditions
 
+import com.stefanbayne.floridafishing.domain.conditions.ForecastHour
+import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
+import java.io.IOException
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.ZoneId
 import org.json.JSONObject
 
 /**
@@ -11,8 +16,19 @@ import org.json.JSONObject
  * @since 2026-12-06
  */
 internal object WeatherRecords {
-    data class Point(val forecastHourly: String, val timeZone: String)
-    data class Forecast(val generatedAt: Instant, val periods: List<Period>)
+    data class Forecast(val generatedAt: Instant, val periods: List<Period>) {
+        fun toForecast(firstDate: LocalDate, zone: ZoneId, now: Instant): SpotForecast {
+            if (periods.isEmpty()) throw IOException("NWS returned no forecast periods")
+            val start = firstDate.atStartOfDay(zone).toInstant()
+            val end = firstDate.plusDays(5).atStartOfDay(zone).toInstant()
+            val hours = periods.filter { it.end > now && it.start >= start && it.start < end }.map {
+                ForecastHour(it.start, it.temperature, it.temperatureUnit, it.shortForecast,
+                    it.windSpeed, it.windDirection, it.precipitation)
+            }
+            return SpotForecast(generatedAt, zone, hours)
+        }
+    }
+
     data class Period(
         val start: Instant,
         val end: Instant,
@@ -32,10 +48,7 @@ internal object WeatherRecords {
         val ends: Instant?,
     )
 
-    fun point(json: JSONObject): Point {
-        val properties = json.getJSONObject("properties")
-        return Point(properties.getString("forecastHourly"), properties.getString("timeZone"))
-    }
+    fun hourlyAddress(json: JSONObject): String = json.getJSONObject("properties").getString("forecastHourly")
 
     fun forecast(json: JSONObject): Forecast {
         val properties = json.getJSONObject("properties")

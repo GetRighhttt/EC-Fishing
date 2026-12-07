@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="directions_from">From</string>
+    <string name="directions_current_location">Current location</string>
+    <string name="directions_parking_area">Parking area</string>
+    <string name="directions_fishing_pin">Fishing spot</string>
+    <string name="directions_parking_key">Ⓟ  %1$s</string>
+    <string name="directions_finding_parking">Finding the parking area</string>
+    <string name="directions_parking_failed">Couldn’t look up the parking pin. Use the destination above for directions.</string>
+    <string name="directions_no_parking_pin">Parking pin unavailable. Use the destination above for directions.</string>
+    <string name="directions_approximate_pin">Approximate parking pin. Follow the parking instructions above.</string>
+</resources>

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,9 +13,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -29,12 +30,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.ViewModelStoreOwner
 import com.stefanbayne.floridafishing.R
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
@@ -58,21 +56,13 @@ fun SpotDetailScreen(
     onBack: () -> Unit,
     onOpenDirections: () -> Unit,
     conditions: ConditionsRepository,
+    owner: ViewModelStoreOwner,
     bottomPadding: Dp = 84.dp,
 ) {
     val colors = AtlasTheme.colors
-    val owner = remember(spot.id) {
-        object : ViewModelStoreOwner {
-            override val viewModelStore = ViewModelStore()
-        }
+    val model = viewModel<SpotDetailViewModel>(viewModelStoreOwner = owner, key = spot.id) {
+        SpotDetailViewModel(spot, conditions)
     }
-    DisposableEffect(owner) {
-        onDispose { owner.viewModelStore.clear() }
-    }
-    val factory = remember(spot.id, conditions) {
-        viewModelFactory { initializer { SpotDetailViewModel(spot, conditions) } }
-    }
-    val model = viewModel<SpotDetailViewModel>(viewModelStoreOwner = owner, factory = factory)
     val state by model.uiState.collectAsStateWithLifecycle()
     val view = LocalView.current
     val saveAnnouncement = stringResource(if (isSaved) R.string.detail_removed_announcement else R.string.detail_saved_announcement)
@@ -116,10 +106,21 @@ fun SpotDetailScreen(
             )
         }
         VisitFacts(spot)
+        OfficialLink(stringResource(R.string.conditions_street_view), model.streetViewUrl)
         BeforeYouGo(spot.accessNote, state.alerts, model.nwsUrl, model::loadAlerts)
-        WeatherSection(state.forecast, model.nwsUrl, model::loadWeather)
+        ConditionsCalendar(state.days, state.selectedDay, model::selectDay)
+        PlannerButton(stringResource(R.string.plan_title), icon = R.drawable.plan_calendar, onClick = model::startPlan)
+        key(state.selectedDay.date) {
+            WeatherSection(state.forecast, state.selectedDay == state.days.first(), model.nwsUrl, model::loadWeather)
+        }
+        spot.waterStation?.let { station ->
+            WaterNowSection(station.name, state.water, model.waterUrl, model::loadWater)
+        }
         TideSection(spot.tideStation?.name, state.tides, model.tideUrl, model::loadTides)
         OfficialInformation(spot)
+    }
+    state.plan?.let { plan ->
+        VisitPlanSheet(spot, state.selectedDay, plan, model::setArrival, model::closePlan)
     }
 }
 
@@ -200,7 +201,7 @@ private fun BeforeYouGo(note: String, alerts: ConditionsLoad<List<SpotDetailUiSt
                         Text(alert.title, color = colors.signal, fontSize = 13.sp, letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold)
                     }
                     alert.headline?.let { SpotBody(it, compact = true) }
-                    SpotBody(stringResource(R.string.detail_alert_end, alert.ends), compact = true, muted = true)
+                    alert.ends?.let { SpotBody(stringResource(R.string.detail_alert_end, it), compact = true, muted = true) }
                     OfficialLink(stringResource(R.string.detail_alert_link), nwsUrl, compact = true)
                 }
             }
@@ -209,10 +210,9 @@ private fun BeforeYouGo(note: String, alerts: ConditionsLoad<List<SpotDetailUiSt
 }
 
 @Composable
-private fun WeatherSection(forecast: ConditionsLoad<SpotDetailUiState.ForecastUi>, nwsUrl: String, onRetry: () -> Unit) {
-    val colors = AtlasTheme.colors
+private fun WeatherSection(forecast: ConditionsLoad<SpotDetailUiState.ForecastUi>, today: Boolean, nwsUrl: String, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        SpotHeading(stringResource(R.string.detail_weather))
+        SpotHeading(stringResource(R.string.conditions_hourly))
         when (forecast) {
             ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.detail_weather_loading))
             is ConditionsLoad.Failed -> {
@@ -222,27 +222,38 @@ private fun WeatherSection(forecast: ConditionsLoad<SpotDetailUiState.ForecastUi
             }
             is ConditionsLoad.Ready -> {
                 val report = forecast.value
-                if (report.hours.isEmpty()) SpotBody(stringResource(R.string.detail_weather_empty))
-                report.hours.forEach { hour ->
-                    Column(
-                        Modifier.semantics(mergeDescendants = true) {},
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            SpotBody(hour.time, emphasized = true)
-                            Spacer(Modifier.weight(1f))
-                            SpotBody(hour.temperature, emphasized = true)
-                        }
-                        SpotBody(stringResource(R.string.detail_weather_wind, hour.summary, hour.windDirection, hour.windSpeed), compact = true)
-                        hour.rainChance?.let { SpotBody(stringResource(R.string.detail_weather_rain, it), compact = true) }
-                    }
-                    HorizontalDivider(color = colors.line)
+                if (report.overnight.isEmpty() && report.preview.isEmpty()) {
+                    SpotBody(stringResource(if (today) R.string.detail_weather_empty else R.string.conditions_empty_date))
                 }
+                ForecastDisclosure(stringResource(R.string.conditions_overnight), report.overnight)
+                report.preview.forEach { ForecastRow(it) }
+                ForecastDisclosure(stringResource(R.string.conditions_later), report.later)
                 SpotBody(stringResource(R.string.detail_weather_issued, report.issued), compact = true, muted = true)
             }
         }
         OfficialLink(stringResource(R.string.detail_weather_link), nwsUrl)
     }
+}
+
+@Composable
+private fun ForecastDisclosure(title: String, hours: List<SpotDetailUiState.Hour>) {
+    if (hours.isEmpty()) return
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    ExpandableForecastButton(title, expanded, onClick = { expanded = !expanded })
+    if (expanded) hours.forEach { ForecastRow(it) }
+}
+
+@Composable
+private fun ForecastRow(hour: SpotDetailUiState.Hour) {
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            SpotBody(hour.time, emphasized = true)
+            SpotBody(hour.temperature, emphasized = true)
+        }
+        SpotBody(stringResource(R.string.detail_weather_wind, hour.summary, hour.windDirection, hour.windSpeed), compact = true)
+        hour.rainChance?.let { SpotBody(stringResource(R.string.detail_weather_rain, it), compact = true) }
+    }
+    HorizontalDivider(color = AtlasTheme.colors.line)
 }
 
 @Composable
@@ -281,7 +292,7 @@ private fun TideSection(
 }
 
 @Composable
-private fun RequestGuidance(reason: ConditionsLoad.FailureReason) {
+internal fun RequestGuidance(reason: ConditionsLoad.FailureReason) {
     val message = when (reason) {
         ConditionsLoad.FailureReason.CONNECTION -> R.string.detail_connection_failed
         ConditionsLoad.FailureReason.TIMEOUT -> R.string.detail_request_timeout
@@ -310,7 +321,7 @@ private fun OfficialInformation(spot: SpotUiModel) {
 }
 
 @Composable
-private fun OfficialLink(title: String, url: String, compact: Boolean = false) {
+internal fun OfficialLink(title: String, url: String, compact: Boolean = false) {
     val handler = LocalUriHandler.current
     SpotTextAction(title, compact = compact, onClick = { handler.openUri(url) })
 }

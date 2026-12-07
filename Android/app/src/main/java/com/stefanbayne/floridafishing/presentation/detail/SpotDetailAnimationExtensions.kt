@@ -30,3 +30,10 @@ internal fun Color.spotActionTint(): State<Color> = animateColorAsState(
     animationSpec = tween(durationMillis = if (AtlasTheme.reduceMotion) 0 else 180),
     label = "Spot action tint",
 )
+
+@Composable
+internal fun Color.daySelectionTint(): State<Color> = animateColorAsState(
+    this,
+    animationSpec = tween(durationMillis = if (AtlasTheme.reduceMotion) 0 else 180),
+    label = "Conditions day selection",
+)

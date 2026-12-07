@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conditions_title">Conditions</string>
+    <string name="conditions_today">Today</string>
+    <string name="conditions_today_date">Today, %1$s</string>
+    <string name="conditions_hourly">Hourly weather</string>
+    <string name="conditions_overnight">Overnight forecast</string>
+    <string name="conditions_later">More forecast hours</string>
+    <string name="conditions_empty_date">No forecast hours for this date.</string>
+    <string name="conditions_street_view">Open Street View in Google Maps</string>
+    <string name="conditions_water_title">Water now</string>
+    <string name="conditions_water_station">%1$s · NOAA station</string>
+    <string name="conditions_water_loading">Getting the latest water observations</string>
+    <string name="conditions_water_empty">No recent water readings at this station.</string>
+    <string name="conditions_water_failed">Couldn’t load water readings.</string>
+    <string name="conditions_water_link">View NOAA station</string>
+    <string name="conditions_refresh">Refresh</string>
+    <string name="conditions_water_temperature">Water temperature</string>
+    <string name="conditions_water_level">Water level</string>
+    <string name="conditions_water_salinity">Salinity</string>
+    <string name="conditions_water_degrees">%1$s°F</string>
+    <string name="conditions_water_feet">%1$s ft MLLW</string>
+    <string name="conditions_water_psu">%1$s PSU</string>
+    <string name="conditions_measured">Measured %1$s local</string>
+    <string name="plan_title">Plan a visit</string>
+    <string name="plan_done">Done</string>
+    <string name="plan_arrival">Arrival</string>
+    <string name="plan_local_time">Times are local to the fishing spot.</string>
+    <string name="plan_weather">Weather forecast</string>
+    <string name="plan_tide">Next tide that day</string>
+    <string name="plan_weather_loading">Getting the visit forecast</string>
+    <string name="plan_tide_loading">Getting the visit tide prediction</string>
+    <string name="plan_weather_unavailable">Forecast unavailable.</string>
+    <string name="plan_weather_empty">No hourly forecast for this time.</string>
+    <string name="plan_weather_summary">%1$s · %2$s · Wind %3$s %4$s</string>
+    <string name="plan_tide_unavailable">Tide predictions unavailable.</string>
+    <string name="plan_tide_empty">No later high or low tide available for this date.</string>
+    <string name="plan_tide_summary">%1$s · %2$s · %3$s ft MLLW · %4$s</string>
+    <string name="plan_parking_and_access">Parking and access</string>
+    <string name="plan_parking_map">Open parking in Google Maps</string>
+    <string name="plan_share">Share visit plan</string>
+    <string name="plan_loading">Still loading</string>
+    <string name="plan_access">Access</string>
+    <string name="plan_labeled_value">%1$s: %2$s</string>
+    <string name="conditions_expanded">Expanded</string>
+    <string name="conditions_collapsed">Collapsed</string>
+</resources>

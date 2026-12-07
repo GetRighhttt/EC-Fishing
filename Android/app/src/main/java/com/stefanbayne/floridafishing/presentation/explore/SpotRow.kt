@@ -32,7 +32,7 @@ import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
  * @since 2026-12-06
  */
 @Composable
-internal fun SpotRow(spot: SpotUiModel, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SpotRow(spot: SpotUiModel, onOpen: () -> Unit, modifier: Modifier = Modifier, showsVisitInfo: Boolean = false) {
     val colors = AtlasTheme.colors
     Row(
         modifier = modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)
@@ -46,6 +46,17 @@ internal fun SpotRow(spot: SpotUiModel, onOpen: () -> Unit, modifier: Modifier =
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(spot.name, color = colors.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.spot_context, spot.town, spot.accessTitle), color = colors.muted, fontSize = 11.sp, lineHeight = 14.sp)
+            if (showsVisitInfo) {
+                Text(stringResource(R.string.explore_parking_summary, spot.parking), color = colors.muted, fontSize = 11.sp, lineHeight = 14.sp)
+                if (spot.licenseCovered) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        AtlasIcon(AtlasSymbol.CHECK, Modifier.size(13.dp))
+                        Text(stringResource(R.string.filter_license_covered), color = colors.accent, fontSize = 11.sp, lineHeight = 14.sp)
+                    }
+                } else {
+                    Text(spot.license, color = colors.muted, fontSize = 11.sp, lineHeight = 14.sp)
+                }
+            }
         }
         AtlasIcon(AtlasSymbol.CHEVRON, Modifier.size(12.dp), tint = colors.muted)
     }

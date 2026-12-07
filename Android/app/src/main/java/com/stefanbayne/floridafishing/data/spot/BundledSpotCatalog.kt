@@ -32,10 +32,14 @@ class BundledSpotCatalog(private val assets: AssetManager) : SpotCatalog {
             id = id,
             name = name,
             town = town,
+            region = region?.let { key -> FishingSpot.Region.entries.first { it.catalogKey == key } }
+                ?: FishingSpot.Region.NORTHWEST_FLORIDA,
             access = accessType,
             coordinate = FishingSpot.Coordinate(latitude, longitude),
             parking = parking,
             directionsQuery = directionsQuery,
+            parkingCoordinate = parkingCoordinate?.takeIf { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
+                ?.let { FishingSpot.Coordinate(it.latitude, it.longitude) },
             fees = fees,
             hours = hours,
             license = license,
@@ -43,6 +47,7 @@ class BundledSpotCatalog(private val assets: AssetManager) : SpotCatalog {
             accessNote = accessNote,
             sources = sources,
             checkedOn = checkedOn,
+            waterStation = waterStation?.let { FishingSpot.WaterStation(it.id, it.name, it.reportsSalinity) },
             tideStation = tideStation?.let { FishingSpot.TideStation(it.id, it.name, it.hourly) },
         )
     }

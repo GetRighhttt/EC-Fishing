@@ -1,5 +1,8 @@
 package com.stefanbayne.floridafishing.presentation.explore
 
+import com.stefanbayne.floridafishing.domain.spot.FishingSpot
+import java.time.ZoneId
+
 /**
  * Keeps the map pin coordinates and the driving destination separate.
  *
@@ -24,6 +27,10 @@ data class SpotUiModel(
     val sources: List<String>,
     val checkedOn: String,
     val tideStation: TideStationUi?,
+    val region: FishingSpot.Region = FishingSpot.Region.NORTHWEST_FLORIDA,
+    val parkingCoordinate: FishingSpot.Coordinate? = null,
+    val waterStation: FishingSpot.WaterStation? = null,
 ) {
+    val timeZone: ZoneId get() = region.timeZone
     val accessTitle: String get() = access.title
 }

@@ -1,12 +1,15 @@
 package com.stefanbayne.floridafishing.domain.conditions
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Keeps the issue time and local zone with the remaining forecast hours for today.
+ * Groups forecast hours by the calendar date at the fishing spot.
  *
  * @author Stefan Bayne
  * @since 2026-12-06
  */
-data class SpotForecast(val issued: Instant, val zone: ZoneId, val hours: List<ForecastHour>)
+data class SpotForecast(val issued: Instant, val zone: ZoneId, val hours: List<ForecastHour>) {
+    fun hoursFor(date: LocalDate): List<ForecastHour> = hours.filter { it.start.atZone(zone).toLocalDate() == date }
+}

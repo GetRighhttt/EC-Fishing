@@ -13,7 +13,7 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 | iPhone | `1.0` | Live on the U.S. App Store as of December 6, 2026. Build 3 is recorded in the 1.0 submission preflight. |
 | iPhone | `1.2 (5)` | Apple validated and processed the build. It is selected in the draft, which is in Prepare for Submission with manual release. |
 | iPhone | `1.1 (4)` | Earlier candidate with a signed local export and physical iPhone walkthrough. The App Store Connect draft moved to 1.2. |
-| Android | `1.0` (version code `1`) | Development build. Android tracks its own version and release schedule. |
+| Android | `1.2` (version code `2`) | Local build for `com.stefanbayne.floridafishing` with the 34-spot iPhone 1.2 catalog. Play Console upload is pending. |
 
 [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [App Store record](APP_STORE.md) · [Changelog](../CHANGELOG.md)
 

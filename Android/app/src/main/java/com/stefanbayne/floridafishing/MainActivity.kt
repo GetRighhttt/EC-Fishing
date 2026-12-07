@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.stefanbayne.floridafishing.data.location.DeviceSpotLocation
+import com.stefanbayne.floridafishing.data.location.DeviceParkingSearch
 import com.stefanbayne.floridafishing.data.spot.BundledSpotCatalog
 import com.stefanbayne.floridafishing.data.spot.DeviceSpotPreferences
 import com.stefanbayne.floridafishing.presentation.app.AtlasApp
@@ -52,6 +53,7 @@ class MainActivity : ComponentActivity() {
 
         val context = applicationContext
         val conditions = (application as FloridaFishingApplication).conditions
+        val parkingSearch = DeviceParkingSearch(context)
         val preferences = context.getSharedPreferences("gulfAtlas", MODE_PRIVATE)
         val factory = viewModelFactory {
             initializer {
@@ -92,7 +94,7 @@ class MainActivity : ComponentActivity() {
                 }
                 Box(Modifier.fillMaxSize().background(AtlasTheme.colors.paper)) {
                     if (walkthroughState.presentation != Presentation.FIRST_LAUNCH) {
-                        AtlasApp(state, model, conditions, onReplayIntro = walkthrough::startReplay)
+                        AtlasApp(state, model, conditions, parkingSearch, onReplayIntro = walkthrough::startReplay)
                     } else {
                         val accessibility = if (showSplash) {
                             Modifier.clearAndSetSemantics { hideFromAccessibility() }

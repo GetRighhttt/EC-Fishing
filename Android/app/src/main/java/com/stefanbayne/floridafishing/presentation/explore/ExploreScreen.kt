@@ -31,6 +31,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
@@ -58,14 +61,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.stefanbayne.floridafishing.R
+import com.stefanbayne.floridafishing.domain.spot.FishingSpot
 import androidx.core.content.ContextCompat
 import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
 import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
@@ -84,6 +89,7 @@ internal fun ExploreScreen(
     model: ExploreViewModel,
     mapState: ExploreMapState,
     onOpen: (SpotUiModel) -> Unit,
+    onDirections: (SpotUiModel) -> Unit,
     headerActions: @Composable () -> Unit,
 ) {
     val colors = AtlasTheme.colors
@@ -91,22 +97,11 @@ internal fun ExploreScreen(
     val focus = LocalFocusManager.current
     val searchFocus = remember { FocusRequester() }
     var showList by rememberSaveable { mutableStateOf(false) }
-    var previousSearch by rememberSaveable { mutableStateOf(state.query) }
-    var previousFilter by rememberSaveable { mutableStateOf(state.filter) }
+    val visibleIds = remember(state.visibleSpots) { state.visibleSpots.map { it.id } }
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         model.locationPermissionResult(it)
     }
     DisposableEffect(model) { onDispose(model::cancelLocationRequest) }
-    LaunchedEffect(state.query, state.filter) {
-        if (state.query == previousSearch && state.filter == previousFilter) return@LaunchedEffect
-        previousSearch = state.query
-        previousFilter = state.filter
-        if (!showList) {
-            mapState.requestedViewport = state.selectedSpot
-                ?.takeIf { state.visibleSpots.size == 1 }
-                ?.let(MapViewport::withinSpot) ?: MapViewport.launch
-        }
-    }
     LaunchedEffect(state.locationStatus) {
         val location = state.locationStatus as? LocationUiState.Found ?: return@LaunchedEffect
         mapState.requestedViewport = MapViewport.withinLocation(location)
@@ -117,13 +112,14 @@ internal fun ExploreScreen(
         onOpen(spot)
     }
     fun toggleList() {
+        mapState.framedSpots = null
         showList = !showList
         focus.clearFocus()
     }
 
     Column(Modifier.fillMaxSize().imePadding().background(colors.paper)) {
-        ExploreHeader(headerActions)
-        SearchControls(state, searchFocus, showList, model::updateQuery, model::selectFilter, ::toggleList)
+        ExploreHeader(state, { focus.clearFocus(); model.selectRegion(it) }, headerActions)
+        SearchControls(state, searchFocus, showList, model::updateQuery, model::selectFilter, model::selectTown, ::toggleList)
         when {
             state.catalog == ExploreUiState.CatalogUiState.Loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -140,22 +136,27 @@ internal fun ExploreScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     ExploreStatus(
                         AtlasSymbol.SEARCH, R.string.search_empty, R.string.search_empty_description,
-                        R.string.clear_filters.takeIf { state.filter != ExploreFilter.ALL },
-                    ) { model.selectFilter(ExploreFilter.ALL) }
+                        R.string.clear_filters.takeIf { state.town != null || state.filter != ExploreFilter.ALL },
+                    ) { model.clearFilters() }
                 }
             }
             showList -> {
                 LazyColumn(Modifier.fillMaxHeight().padding(horizontal = 16.dp)) {
                     items(state.visibleSpots, key = SpotUiModel::id) { spot ->
-                        SpotRow(spot, onOpen = { showSpot(spot) })
+                        SpotRow(spot, onOpen = { showSpot(spot) }, showsVisitInfo = true)
                         HorizontalDivider(color = colors.line)
                     }
                 }
             }
             else -> {
                 GulfMapView(
-                    spots = state.visibleSpots,
+                    pins = remember(state.visibleSpots) { state.visibleSpots.map(SpotUiModel::mapPin) },
                     selectedId = state.selectedSpot?.id,
+                    satellite = state.satellite,
+                    frameCoordinates = if (mapState.framedSpots == visibleIds) null else state.visibleSpots.map {
+                        FishingSpot.Coordinate(it.latitude, it.longitude)
+                    },
+                    onFrameApplied = { mapState.framedSpots = visibleIds },
                     viewport = mapState.viewport,
                     requestedViewport = mapState.requestedViewport,
                     onCameraIdle = { mapState.viewport = it },
@@ -170,9 +171,17 @@ internal fun ExploreScreen(
                     onShowList = { showList = true },
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 ) { failed ->
-                    if (!failed) {
+                    if (failed) {
+                        Box(Modifier.align(Alignment.TopEnd).padding(12.dp)) {
+                            MapStyleMenu(state.satellite, model::setSatellite)
+                        }
+                    } else {
                         LocationControls(
-                            state.locationStatus,
+                            status = state.locationStatus,
+                            spot = state.selectedSpot,
+                            satellite = state.satellite,
+                            onSatellite = model::setSatellite,
+                            onDirections = onDirections,
                             onCenter = {
                                 val permission = Manifest.permission.ACCESS_COARSE_LOCATION
                                 if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
@@ -193,28 +202,76 @@ internal fun ExploreScreen(
 }
 
 @Composable
-private fun ExploreHeader(actions: @Composable () -> Unit) {
+private fun ExploreHeader(state: ExploreUiState, onRegion: (FishingSpot.Region?) -> Unit, actions: @Composable () -> Unit) {
     val colors = AtlasTheme.colors
+    val selectedRegion = state.region.takeIf { state.query.isBlank() }
     val largeText = LocalDensity.current.fontScale > 1.15f
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp).heightIn(min = 44.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp).heightIn(min = 44.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(35.dp).background(colors.accent, RoundedCornerShape(11.dp)), contentAlignment = Alignment.Center) {
             AtlasIcon(AtlasSymbol.WAVE, Modifier.size(21.dp), tint = colors.onAccent)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(
-                stringResource(R.string.app_name), Modifier.semantics { heading() },
-                fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Black,
-            )
-            Text(
-                stringResource(R.string.explore_area), color = colors.muted,
-                fontSize = 10.sp, lineHeight = 12.sp, maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
+        Text(
+            stringResource(R.string.app_name),
+            (if (largeText) Modifier.weight(0.9f) else Modifier).semantics { heading() },
+            fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Black,
+        )
+        ExplorePicker(
+            label = stringResource(R.string.explore_region),
+            value = selectedRegion,
+            choices = FishingSpot.Region.entries,
+            allTitle = stringResource(R.string.explore_all_regions),
+            title = { it.title },
+            onSelect = onRegion,
+            modifier = Modifier.weight(1.15f),
+            compact = true,
+        )
         actions()
+    }
+}
+
+@Composable
+private fun <T> ExplorePicker(
+    label: String,
+    value: T?,
+    choices: List<T>,
+    allTitle: String,
+    title: (T) -> String,
+    onSelect: (T?) -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
+    val colors = AtlasTheme.colors
+    val selection = value?.let(title) ?: allTitle
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier, contentAlignment = if (compact) Alignment.CenterEnd else Alignment.CenterStart) {
+        Row(
+            Modifier.heightIn(min = 44.dp).clickable(role = Role.Button) { expanded = true }
+                .semantics { contentDescription = label; stateDescription = selection },
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                selection, Modifier.weight(1f, fill = false), color = colors.accent,
+                fontSize = if (compact) 11.sp else 13.sp, lineHeight = if (compact) 14.sp else 17.sp,
+                fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp,
+                textAlign = if (compact) TextAlign.End else TextAlign.Start,
+            )
+            AtlasIcon(AtlasSymbol.CHEVRON, Modifier.size(10.dp).rotate(90f))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = colors.paper) {
+            (listOf(null) + choices).forEach { choice ->
+                DropdownMenuItem(
+                    text = { Text(choice?.let(title) ?: allTitle, color = colors.ink, fontSize = 15.sp) },
+                    onClick = { expanded = false; onSelect(choice) },
+                    modifier = Modifier.semantics { selected = choice == value },
+                    trailingIcon = { if (choice == value) AtlasIcon(AtlasSymbol.CHECK) },
+                )
+            }
+        }
     }
 }
 
@@ -225,6 +282,7 @@ private fun SearchControls(
     showList: Boolean,
     onQuery: (String) -> Unit,
     onFilter: (ExploreFilter) -> Unit,
+    onTown: (String?) -> Unit,
     onToggleList: () -> Unit,
 ) {
     val colors = AtlasTheme.colors
@@ -266,6 +324,21 @@ private fun SearchControls(
                 }
             }
         }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            ExplorePicker(
+                stringResource(R.string.explore_town), state.town, state.towns, stringResource(R.string.explore_all_towns),
+                title = { it }, onSelect = { focus.clearFocus(); onTown(it) }, modifier = Modifier.weight(1f),
+            )
+            Box(
+                Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).clickable(role = Role.Button, onClick = onToggleList),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(if (showList) R.string.show_map else R.string.show_list),
+                    color = colors.accent, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
@@ -288,39 +361,59 @@ private fun SearchControls(
                         )
                     }
                 }
-                Box(
-                    Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp)
-                        .clickable(role = Role.Button, onClick = onToggleList).padding(horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        stringResource(if (showList) R.string.show_map else R.string.show_list),
-                        color = colors.accent, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold,
-                    )
-                }
+
             }
         }
     }
 }
 
 @Composable
-private fun BoxScope.LocationControls(status: LocationUiState, onCenter: () -> Unit, onSearchInstead: () -> Unit) {
+private fun BoxScope.LocationControls(
+    status: LocationUiState,
+    spot: SpotUiModel?,
+    satellite: Boolean,
+    onSatellite: (Boolean) -> Unit,
+    onDirections: (SpotUiModel) -> Unit,
+    onCenter: () -> Unit,
+    onSearchInstead: () -> Unit,
+) {
     val colors = AtlasTheme.colors
     val label = stringResource(R.string.center_map)
     val busy = status == LocationUiState.Finding || status == LocationUiState.RequestingPermission
     val finding = stringResource(R.string.location_finding)
-    Box(
-        Modifier.align(Alignment.TopEnd).padding(12.dp).sizeIn(minWidth = 44.dp, minHeight = 44.dp)
-            .clip(CircleShape).background(colors.paper)
-            .semantics {
-                contentDescription = label
-                if (busy) stateDescription = finding
-            }
-            .clickable(enabled = !busy, role = Role.Button, onClick = onCenter),
-        contentAlignment = Alignment.Center,
+    Column(
+        Modifier.align(Alignment.TopEnd).padding(12.dp),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (busy) FishingProgress(compact = true, modifier = Modifier.padding(horizontal = 10.dp))
-        else AtlasIcon(AtlasSymbol.LOCATION, Modifier.size(21.dp))
+        if (spot != null) {
+            val directionsLabel = stringResource(R.string.explore_directions_to, spot.name)
+            Row(
+                Modifier.heightIn(min = 44.dp).clip(CircleShape).background(colors.paper)
+                    .clickable(role = Role.Button) { onDirections(spot) }
+                    .semantics { contentDescription = directionsLabel }.padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AtlasIcon(AtlasSymbol.DIRECTIONS, Modifier.size(16.dp))
+                Text(stringResource(R.string.detail_directions), color = colors.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MapStyleMenu(satellite, onSatellite)
+            Box(
+                Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).clip(CircleShape).background(colors.paper)
+                    .semantics {
+                        contentDescription = label
+                        if (busy) stateDescription = finding
+                    }
+                    .clickable(enabled = !busy, role = Role.Button, onClick = onCenter),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (busy) FishingProgress(compact = true, modifier = Modifier.padding(horizontal = 10.dp))
+                else AtlasIcon(AtlasSymbol.LOCATION, Modifier.size(21.dp))
+            }
+        }
     }
     val message = when (status) {
         LocationUiState.Denied -> R.string.location_denied
@@ -339,6 +432,34 @@ private fun BoxScope.LocationControls(status: LocationUiState, onCenter: () -> U
 }
 
 @Composable
+internal fun MapStyleMenu(satellite: Boolean, onSatellite: (Boolean) -> Unit) {
+    val colors = AtlasTheme.colors
+    var expanded by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.explore_map_style)
+    val style = stringResource(if (satellite) R.string.explore_satellite else R.string.explore_standard)
+    Box {
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).background(colors.paper)
+                .clickable(role = Role.Button) { expanded = true }
+                .semantics { contentDescription = label; stateDescription = style },
+            contentAlignment = Alignment.Center,
+        ) {
+            AtlasIcon(AtlasSymbol.MAP, Modifier.size(21.dp))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = colors.paper) {
+            listOf(false, true).forEach { imagery ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (imagery) R.string.explore_satellite else R.string.explore_standard), color = colors.ink) },
+                    onClick = { expanded = false; onSatellite(imagery) },
+                    modifier = Modifier.semantics { selected = satellite == imagery },
+                    trailingIcon = { if (satellite == imagery) AtlasIcon(AtlasSymbol.CHECK) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun SelectionShelf(spot: SpotUiModel?, count: Int, onOpen: (SpotUiModel) -> Unit) {
     val colors = AtlasTheme.colors
     Column(Modifier.fillMaxWidth().background(colors.paper).padding(horizontal = 16.dp).padding(top = 10.dp)) {
@@ -349,7 +470,7 @@ private fun SelectionShelf(spot: SpotUiModel?, count: Int, onOpen: (SpotUiModel)
         if (spot != null) {
             val opacity = rememberSelectedSpotOpacity(spot.id)
             SpotRow(
-                spot, onOpen = { onOpen(spot) },
+                spot, onOpen = { onOpen(spot) }, showsVisitInfo = true,
                 modifier = Modifier.graphicsLayer { alpha = opacity.value },
             )
         }

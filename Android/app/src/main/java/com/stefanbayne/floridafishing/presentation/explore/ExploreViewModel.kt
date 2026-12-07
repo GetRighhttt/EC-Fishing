@@ -3,6 +3,7 @@ package com.stefanbayne.floridafishing.presentation.explore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stefanbayne.floridafishing.domain.location.SpotLocationSource
+import com.stefanbayne.floridafishing.domain.spot.FishingSpot
 import com.stefanbayne.floridafishing.domain.spot.SpotCatalog
 import com.stefanbayne.floridafishing.domain.spot.SpotPreferences
 import com.stefanbayne.floridafishing.presentation.explore.ExploreUiState.CatalogUiState
@@ -27,7 +28,7 @@ class ExploreViewModel(
     private val location: SpotLocationSource,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(
-        ExploreUiState(savedIds = preferences.savedIds, appearance = preferences.appearance.toUi()),
+        ExploreUiState(savedIds = preferences.savedIds, appearance = preferences.appearance.toUi(), satellite = preferences.satellite),
     )
     val state = mutableState.asStateFlow()
 
@@ -60,6 +61,23 @@ class ExploreViewModel(
 
     fun selectFilter(filter: ExploreFilter) {
         mutableState.update { it.copy(filter = filter).withVisibleSpots() }
+    }
+
+    fun selectRegion(region: FishingSpot.Region?) {
+        mutableState.update { it.copy(region = region, town = null, query = "").withVisibleSpots() }
+    }
+
+    fun selectTown(town: String?) {
+        mutableState.update { it.copy(town = town).withVisibleSpots() }
+    }
+
+    fun clearFilters() {
+        mutableState.update { it.copy(town = null, filter = ExploreFilter.ALL).withVisibleSpots() }
+    }
+
+    fun setSatellite(enabled: Boolean) {
+        preferences.satellite = enabled
+        mutableState.update { it.copy(satellite = enabled) }
     }
 
     fun selectSpot(id: String) {
@@ -129,17 +147,19 @@ class ExploreViewModel(
 
     private fun ExploreUiState.withVisibleSpots(): ExploreUiState {
         val words = query.trim().split(Regex("\\s+")).filter(String::isNotEmpty).map(String::searchText)
-        val filtered = allSpots.filter { spot ->
-            val searchable = "${spot.name} ${spot.town} Fort Walton Beach ${spot.accessTitle}".searchText()
+        val inScope = if (region == null || words.isNotEmpty()) allSpots else allSpots.filter { it.region == region }
+        val filtered = inScope.filter { spot ->
+            val searchable = "${spot.name} ${spot.town} ${spot.region.title} ${spot.directionsQuery} ${spot.accessTitle}".searchText()
             val matchesFilter = when (filter) {
                 ExploreFilter.ALL -> true
                 ExploreFilter.PIER -> spot.access == SpotAccessUi.PIER
                 ExploreFilter.SHORE -> spot.access == SpotAccessUi.SHORE
                 ExploreFilter.LICENSE_COVERED -> spot.licenseCovered
             }
-            matchesFilter && words.all(searchable::contains)
+            (town == null || spot.town == town) && matchesFilter && words.all(searchable::contains)
         }
         return copy(
+            towns = inScope.map { it.town }.distinct().sorted(),
             visibleSpots = filtered,
             selectedSpot = filtered.firstOrNull { it.id == selectedSpot?.id } ?: filtered.firstOrNull(),
         )

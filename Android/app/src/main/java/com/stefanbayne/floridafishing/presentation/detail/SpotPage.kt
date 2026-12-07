@@ -17,15 +17,19 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -153,4 +157,36 @@ internal fun SpotTextAction(title: String, compact: Boolean = false, onClick: ()
         letterSpacing = 0.sp,
         lineHeight = if (compact) 15.sp else 18.sp,
     )
+}
+
+@Composable
+internal fun ExpandableForecastButton(title: String, expanded: Boolean, onClick: () -> Unit) {
+    val colors = AtlasTheme.colors
+    val state = stringResource(if (expanded) R.string.conditions_expanded else R.string.conditions_collapsed)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 44.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { stateDescription = state },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        SpotBody(title)
+        AtlasIcon(AtlasSymbol.CHEVRON, Modifier.size(14.dp).rotate(if (expanded) 90f else 0f), colors.muted)
+    }
+}
+
+@Composable
+internal fun PlannerButton(title: String, modifier: Modifier = Modifier, primary: Boolean = false, icon: Int? = null, onClick: () -> Unit) {
+    val colors = AtlasTheme.colors
+    Box(
+        modifier.clip(CircleShape).background(if (primary) colors.accent else colors.soft)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val tint = if (primary) colors.onAccent else colors.accent
+        Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+            icon?.let { Icon(painterResource(it), contentDescription = null, modifier = Modifier.size(16.dp), tint = tint) }
+            Text(title, color = tint, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
 }

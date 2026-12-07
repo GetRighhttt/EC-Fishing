@@ -13,3 +13,9 @@ internal sealed interface ConditionsLoad<out T> {
 
     enum class FailureReason { CONNECTION, TIMEOUT, RATE_LIMITED, UNAVAILABLE }
 }
+
+internal inline fun <T, R> ConditionsLoad<T>.map(transform: (T) -> R): ConditionsLoad<R> = when (this) {
+    ConditionsLoad.Loading -> ConditionsLoad.Loading
+    is ConditionsLoad.Failed -> this
+    is ConditionsLoad.Ready -> ConditionsLoad.Ready(transform(value))
+}
