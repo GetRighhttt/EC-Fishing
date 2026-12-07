@@ -8,6 +8,8 @@ package com.stefanbayne.floridafishing.presentation.detail
  */
 internal sealed interface ConditionsLoad<out T> {
     data object Loading : ConditionsLoad<Nothing>
-    data object Failed : ConditionsLoad<Nothing>
+    data class Failed(val reason: FailureReason) : ConditionsLoad<Nothing>
     data class Ready<T>(val value: T) : ConditionsLoad<T>
+
+    enum class FailureReason { CONNECTION, TIMEOUT, RATE_LIMITED, UNAVAILABLE }
 }

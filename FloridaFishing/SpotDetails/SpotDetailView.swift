@@ -119,8 +119,9 @@ struct SpotDetailView: View {
             case .loading:
                 ProgressView("Checking for street-level imagery")
                     .font(.subheadline)
-            case .failed:
+            case .failed(let failure):
                 Text("Couldn’t check for street-level imagery.").font(.subheadline)
+                requestGuidance(failure)
                 Button("Try again") { lookAroundAttempt += 1 }
                     .font(.subheadline)
             case .ready(nil):
@@ -161,9 +162,10 @@ struct SpotDetailView: View {
             case .loading:
                 ProgressView("Checking weather alerts")
                     .font(.caption)
-            case .failed:
+            case .failed(let failure):
                 Text("Weather alert status unavailable.")
                     .font(.caption.weight(.semibold))
+                requestGuidance(failure)
                 HStack {
                     Button("Try again") { alertAttempt += 1 }
                     officialLink("View NWS alerts", url: model.nwsURL)
@@ -200,9 +202,10 @@ struct SpotDetailView: View {
             switch model.forecast {
             case .loading:
                 ProgressView("Getting the local forecast")
-            case .failed:
-                Text("The weather report didn’t come through. Spot and parking details are still here.")
+            case .failed(let failure):
+                Text("Couldn’t load the hourly forecast.")
                     .font(.subheadline)
+                requestGuidance(failure)
                 Button("Try again") { weatherAttempt += 1 }
                     .font(.subheadline)
             case .ready(let value):
@@ -273,18 +276,33 @@ struct SpotDetailView: View {
                 switch model.tides {
                 case .loading:
                     ProgressView("Getting tide predictions")
-                case .failed:
-                    Text("Couldn’t get the tide chart. Check the station’s predictions before you head out.")
+                case .failed(let failure):
+                    Text("Couldn’t load tide predictions.")
                         .font(.subheadline)
+                    requestGuidance(failure)
                     Button("Try again") { tideAttempt += 1 }.font(.subheadline)
                 case .ready(let day):
                     TideChart(day: day, tint: colors.accent)
                         .id(day.start)
+                    if day.isPartial {
+                        Text(day.events.isEmpty ? "High and low tide times are unavailable." : "The hourly tide chart is unavailable.")
+                            .font(.caption)
+                            .foregroundStyle(colors.muted)
+                        Button("Try again") { tideAttempt += 1 }.font(.subheadline)
+                    }
                 }
                 officialLink("View NOAA tides", url: model.tideURL).font(.subheadline)
             } else {
                 Text("No tide predictions for this spot.").font(.subheadline)
             }
+        }
+    }
+
+    @ViewBuilder private func requestGuidance(_ failure: RequestFailure) -> some View {
+        if let guidance = failure.guidance {
+            Text(guidance)
+                .font(.caption)
+                .foregroundStyle(colors.muted)
         }
     }
 

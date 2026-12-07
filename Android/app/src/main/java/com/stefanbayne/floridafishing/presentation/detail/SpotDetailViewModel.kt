@@ -2,10 +2,14 @@ package com.stefanbayne.floridafishing.presentation.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
 import com.stefanbayne.floridafishing.domain.conditions.TideDay
 import com.stefanbayne.floridafishing.domain.conditions.TidePoint
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
+import java.io.InterruptedIOException
+import java.net.NoRouteToHostException
+import java.net.UnknownHostException
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
@@ -120,6 +124,7 @@ internal class SpotDetailViewModel(
                 }
                 SpotDetailUiState.TideEvent(kind, localTime(it.time, TideDay.FloridaZone), heights.format(it.feet))
             },
+            isPartial = day.isPartial,
         )
     }
 
@@ -135,8 +140,14 @@ internal class SpotDetailViewModel(
         ConditionsLoad.Ready(value)
     } catch (exception: CancellationException) {
         throw exception
-    } catch (_: Exception) {
+    } catch (exception: Exception) {
         currentCoroutineContext().ensureActive()
-        ConditionsLoad.Failed
+        val reason = when (exception) {
+            is UnknownHostException, is NoRouteToHostException -> ConditionsLoad.FailureReason.CONNECTION
+            is InterruptedIOException -> ConditionsLoad.FailureReason.TIMEOUT
+            is ConditionsRateLimitException -> ConditionsLoad.FailureReason.RATE_LIMITED
+            else -> ConditionsLoad.FailureReason.UNAVAILABLE
+        }
+        ConditionsLoad.Failed(reason)
     }
 }

@@ -28,20 +28,28 @@ struct TideService: Sendable {
         let start = interval.start
         let end = interval.end
 
-        async let hourly = hourlySamples(station: station, start: start, end: end)
-        async let highLow = fetch(station: station.id, interval: "hilo", start: start, end: end)
-        let (samples, events) = try await (hourly, highLow)
-        guard !samples.isEmpty || !events.isEmpty else { throw URLError(.cannotParseResponse) }
-        return TideDay(start: start, end: end, timeZone: timeZone, samples: samples, events: events)
+        async let hourly = station.hourly ? attempt(station: station.id, interval: "h", start: start, end: end) : .success([])
+        async let highLow = attempt(station: station.id, interval: "hilo", start: start, end: end)
+        let (hourlyResult, eventResult) = try await (hourly, highLow)
+        let samples = (try? hourlyResult.get()) ?? []
+        let events = (try? eventResult.get()) ?? []
+        guard samples.count > 1 || !events.isEmpty else {
+            _ = try eventResult.get()
+            _ = try hourlyResult.get()
+            throw URLError(.cannotParseResponse)
+        }
+        let isPartial = events.isEmpty || (station.hourly && samples.count < 2)
+        return TideDay(start: start, end: end, timeZone: timeZone, samples: samples, events: events, isPartial: isPartial)
     }
 
-    private func hourlySamples(station: FishingSpot.TideStation, start: Date, end: Date) async throws -> [TidePoint] {
-        guard station.hourly else { return [] }
+    private func attempt(
+        station: String, interval: String, start: Date, end: Date
+    ) async throws -> Result<[TidePoint], any Error> {
         do {
-            return try await fetch(station: station.id, interval: "h", start: start, end: end)
+            return .success(try await fetch(station: station, interval: interval, start: start, end: end))
         } catch {
             try Task.checkCancellation()
-            return []
+            return .failure(error)
         }
     }
 
@@ -71,8 +79,10 @@ struct TideService: Sendable {
         guard let url = endpoint.url else { throw URLError(.badURL) }
         let request = URLRequest(url: url, timeoutInterval: 15)
         let (data, response) = try await session.data(for: request)
-        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode)
-        else { throw URLError(.badServerResponse) }
+        guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard (200..<300).contains(response.statusCode) else {
+            throw ConditionsHTTPError(statusCode: response.statusCode)
+        }
 
         formatter.dateFormat = "yyyy-MM-dd HH:mm"
         let records = try JSONDecoder().decode(Response.self, from: data).predictions

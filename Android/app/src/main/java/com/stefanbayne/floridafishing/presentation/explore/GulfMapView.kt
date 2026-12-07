@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -115,6 +117,7 @@ internal fun GulfMapView(
     val latestCameraIdle by rememberUpdatedState(onCameraIdle)
     var map by remember(mapView) { mutableStateOf<MapLibreMap?>(null) }
     var nativeFailure by remember(mapView) { mutableStateOf(false) }
+    var styleAttempt by remember(mapView) { mutableIntStateOf(0) }
     var projectionRevision by remember { mutableIntStateOf(0) }
     var mapSize by remember { mutableStateOf(IntSize.Zero) }
     val online = rememberMapIsOnline()
@@ -154,7 +157,7 @@ internal fun GulfMapView(
         }
     }
 
-    LaunchedEffect(map, dark, online) {
+    LaunchedEffect(map, dark, online, styleAttempt) {
         val ready = map ?: return@LaunchedEffect
         if (!online) return@LaunchedEffect
         nativeFailure = false
@@ -185,13 +188,20 @@ internal fun GulfMapView(
         val failed = nativeFailure || !online
         if (failed) {
             Box(Modifier.fillMaxSize().background(colors.paper), contentAlignment = Alignment.Center) {
-                ExploreStatus(
-                    symbol = AtlasSymbol.MAP,
-                    title = R.string.map_failed,
-                    description = R.string.map_failed_description,
-                    actionTitle = R.string.map_failed_action,
-                    onAction = onShowList,
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    ExploreStatus(
+                        symbol = AtlasSymbol.MAP,
+                        title = R.string.map_failed,
+                        description = R.string.map_failed_description,
+                        actionTitle = R.string.map_failed_action,
+                        onAction = onShowList,
+                    )
+                    if (online && nativeFailure) {
+                        TextButton(onClick = { styleAttempt++ }) {
+                            Text(stringResource(R.string.explore_retry))
+                        }
+                    }
+                }
             }
         } else {
             @Suppress("UNUSED_VARIABLE")

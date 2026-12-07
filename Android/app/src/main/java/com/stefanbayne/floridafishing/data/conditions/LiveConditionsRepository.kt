@@ -45,6 +45,7 @@ class LiveConditionsRepository(
             throw IOException("Unexpected NWS forecast address")
         }
         val record = WeatherRecords.forecast(client.read(weatherRequest(hourly)))
+        if (record.periods.isEmpty()) throw IOException("NWS returned no forecast periods")
         val zone = runCatching { ZoneId.of(point.timeZone) }.getOrDefault(TideDay.FloridaZone)
         val today = now.atZone(zone).toLocalDate()
         val hours = record.periods.asSequence()
@@ -74,20 +75,28 @@ class LiveConditionsRepository(
         val day = Instant.now().atZone(TideDay.FloridaZone).toLocalDate()
         val start = day.atStartOfDay(TideDay.FloridaZone).toInstant()
         val end = day.plusDays(1).atStartOfDay(TideDay.FloridaZone).toInstant()
-        val samples = if (hourly) async {
-            try {
-                tidePoints(stationId, "h", start, end)
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (_: Exception) {
-                // Some stations return high and low events even when hourly samples are unavailable.
-                emptyList()
-            }
+        val hourlyRequest = if (hourly) async {
+            tideResult { tidePoints(stationId, "h", start, end) }
         } else null
-        val events = tidePoints(stationId, "hilo", start, end)
-        val points = samples?.await().orEmpty()
-        if (points.isEmpty() && events.isEmpty()) throw IOException("NOAA returned no predictions for today")
-        TideDay(start, end, points, events)
+        val eventResult = tideResult { tidePoints(stationId, "hilo", start, end) }
+        val hourlyResult = hourlyRequest?.await()
+        val samples = hourlyResult?.getOrNull().orEmpty()
+        val events = eventResult.getOrNull().orEmpty()
+        if (samples.size < 2 && events.isEmpty()) {
+            eventResult.getOrThrow()
+            hourlyResult?.getOrThrow()
+            throw IOException("NOAA returned no predictions for today")
+        }
+        val isPartial = events.isEmpty() || (hourly && samples.size < 2)
+        TideDay(start, end, samples, events, isPartial)
+    }
+
+    private suspend fun tideResult(load: suspend () -> List<TidePoint>): Result<List<TidePoint>> = try {
+        Result.success(load())
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        Result.failure(exception)
     }
 
     private fun weatherRequest(address: HttpUrl, cacheControl: CacheControl? = null): Request {

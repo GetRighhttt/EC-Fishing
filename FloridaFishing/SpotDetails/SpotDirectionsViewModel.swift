@@ -16,6 +16,7 @@ final class SpotDirectionsViewModel {
     let spot: SpotUIModel
     private(set) var parkingPin: ParkingPin?
     private(set) var isLookingUpParking: Bool
+    private(set) var parkingFailure: RequestFailure?
 
     init(spot: SpotUIModel) {
         self.spot = spot
@@ -29,7 +30,9 @@ final class SpotDirectionsViewModel {
     }
 
     func loadParkingPin() async {
-        guard isLookingUpParking else { return }
+        guard !Task.isCancelled, isLookingUpParking || parkingFailure != nil else { return }
+        isLookingUpParking = true
+        parkingFailure = nil
         do {
             let matches = try await ParkingPlaceSearch().nearbyMatches(for: spot.directionsQuery, near: spot.coordinate)
             try Task.checkCancellation()
@@ -38,6 +41,7 @@ final class SpotDirectionsViewModel {
             }
         } catch {
             guard !Task.isCancelled else { return }
+            parkingFailure = RequestFailure(error)
         }
         isLookingUpParking = false
     }

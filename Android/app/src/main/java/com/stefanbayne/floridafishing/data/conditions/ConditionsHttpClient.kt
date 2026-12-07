@@ -1,5 +1,6 @@
 package com.stefanbayne.floridafishing.data.conditions
 
+import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -39,6 +40,7 @@ internal class ConditionsHttpClient(cacheDirectory: File) {
                 response.use { loaded ->
                     if (!continuation.isActive) return
                     val result = runCatching {
+                        if (loaded.code == 429) throw ConditionsRateLimitException()
                         if (!loaded.isSuccessful) throw IOException("Conditions request returned HTTP ${loaded.code}")
                         val body = loaded.body ?: throw IOException("Conditions response has no body")
                         JSONObject(body.string())

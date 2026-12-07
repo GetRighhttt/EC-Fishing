@@ -8,6 +8,7 @@ import SwiftUI
 struct SpotDirectionsView: View {
     @State private var model: SpotDirectionsViewModel
     @State private var mapPosition: MapCameraPosition
+    @State private var parkingAttempt = 0
     @AppStorage("atlasMapStyle") private var mapStyle = AtlasMapStyle.standard
     @Environment(\.colorScheme) private var scheme
 
@@ -49,7 +50,7 @@ struct SpotDirectionsView: View {
         .foregroundStyle(colors.ink)
         .navigationTitle("Directions")
         .navigationBarTitleDisplayMode(.inline)
-        .task { await model.loadParkingPin() }
+        .task(id: parkingAttempt) { await model.loadParkingPin() }
         .onChange(of: model.parkingPin?.isApproximate) {
             mapPosition = Self.position(fishing: model.spot.coordinate, parking: model.parkingPin?.coordinate)
         }
@@ -94,6 +95,17 @@ struct SpotDirectionsView: View {
             if model.isLookingUpParking {
                 ProgressView("Finding the parking area")
                     .font(.caption)
+            } else if let failure = model.parkingFailure {
+                Text("Couldn’t look up the parking pin. Use the destination above for directions.")
+                    .font(.caption)
+                    .foregroundStyle(colors.muted)
+                if let guidance = failure.guidance {
+                    Text(guidance)
+                        .font(.caption)
+                        .foregroundStyle(colors.muted)
+                }
+                Button("Try again") { parkingAttempt += 1 }
+                    .font(.subheadline)
             } else if model.parkingPin?.isApproximate == true {
                 Text("Approximate parking pin. Follow the parking instructions above.")
                     .font(.caption)

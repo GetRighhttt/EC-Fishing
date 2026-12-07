@@ -5,13 +5,17 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
+import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import com.stefanbayne.floridafishing.domain.conditions.ForecastHour
 import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
 import com.stefanbayne.floridafishing.domain.conditions.SpotWeatherAlert
 import com.stefanbayne.floridafishing.domain.conditions.TideDay
+import com.stefanbayne.floridafishing.domain.conditions.TidePoint
 import com.stefanbayne.floridafishing.presentation.explore.SpotAccessUi
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
 import com.stefanbayne.floridafishing.presentation.explore.TideStationUi
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +74,49 @@ class SpotDetailViewModelTest {
     }
 
     @Test
+    fun `network failures remain independent and each failed section can recover`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repository = PendingConditions()
+            val model = modelIn(store, repository)
+            runCurrent()
+
+            repository.forecasts.single().completeExceptionally(UnknownHostException())
+            repository.alertResponses.single().completeExceptionally(ConditionsRateLimitException())
+            repository.tideResponses.single().completeExceptionally(SocketTimeoutException())
+            runCurrent()
+
+            val failed = model.uiState.value
+            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.CONNECTION), failed.forecast)
+            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.RATE_LIMITED), failed.alerts)
+            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.TIMEOUT), failed.tides)
+
+            model.loadAlerts()
+            model.loadTides()
+            runCurrent()
+            val start = Instant.parse("2026-12-06T06:00:00Z")
+            val tide = TidePoint(start.plusSeconds(3_600), 1.2, TidePoint.Kind.HIGH)
+            repository.alertResponses.last().complete(emptyList())
+            repository.tideResponses.last().complete(
+                TideDay(start, start.plusSeconds(86_400), emptyList(), listOf(tide), isPartial = true),
+            )
+            runCurrent()
+
+            val state = model.uiState.value
+            val day = state.tides as ConditionsLoad.Ready<SpotDetailUiState.TideDayUi>
+            assertEquals(failed.forecast, state.forecast)
+            assertEquals(ConditionsLoad.Ready(emptyList<SpotDetailUiState.AlertUi>()), state.alerts)
+            assertTrue(day.value.isPartial)
+            assertEquals(SpotDetailUiState.TideKind.HIGH, day.value.events.single().kind)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun `leaving the screen cancels all three requests without publishing failure`() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val store = ViewModelStore()
@@ -116,6 +163,8 @@ class SpotDetailViewModelTest {
 
     private class PendingConditions : ConditionsRepository {
         val forecasts = mutableListOf<CompletableDeferred<SpotForecast>>()
+        val alertResponses = mutableListOf<CompletableDeferred<List<SpotWeatherAlert>>>()
+        val tideResponses = mutableListOf<CompletableDeferred<TideDay>>()
         val finished = mutableSetOf<String>()
 
         override suspend fun forecast(latitude: Double, longitude: Double): SpotForecast {
@@ -125,10 +174,10 @@ class SpotDetailViewModelTest {
         }
 
         override suspend fun activeAlerts(latitude: Double, longitude: Double): List<SpotWeatherAlert> =
-            CompletableDeferred<List<SpotWeatherAlert>>().waitFor("alerts")
+            CompletableDeferred<List<SpotWeatherAlert>>().also(alertResponses::add).waitFor("alerts")
 
         override suspend fun predictions(stationId: String, hourly: Boolean): TideDay =
-            CompletableDeferred<TideDay>().waitFor("tides")
+            CompletableDeferred<TideDay>().also(tideResponses::add).waitFor("tides")
 
         private suspend fun <T> CompletableDeferred<T>.waitFor(request: String): T = try {
             await()

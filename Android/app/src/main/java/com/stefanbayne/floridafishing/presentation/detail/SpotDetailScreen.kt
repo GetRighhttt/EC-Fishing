@@ -178,7 +178,7 @@ private fun BeforeYouGo(note: String, alerts: ConditionsLoad<List<SpotDetailUiSt
         SpotBody(note)
         when (alerts) {
             ConditionsLoad.Loading -> SpotProgress(stringResource(R.string.detail_alerts_loading), compact = true)
-            ConditionsLoad.Failed -> {
+            is ConditionsLoad.Failed -> {
                 Text(
                     stringResource(R.string.detail_alerts_failed),
                     color = colors.ink,
@@ -186,6 +186,7 @@ private fun BeforeYouGo(note: String, alerts: ConditionsLoad<List<SpotDetailUiSt
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
+                RequestGuidance(alerts.reason)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SpotTextAction(stringResource(R.string.detail_try_again), compact = true, onClick = onRetry)
                     OfficialLink(stringResource(R.string.detail_alerts_link), nwsUrl, compact = true)
@@ -213,8 +214,9 @@ private fun WeatherSection(forecast: ConditionsLoad<SpotDetailUiState.ForecastUi
         SpotHeading(stringResource(R.string.detail_weather))
         when (forecast) {
             ConditionsLoad.Loading -> SpotProgress(stringResource(R.string.detail_weather_loading))
-            ConditionsLoad.Failed -> {
+            is ConditionsLoad.Failed -> {
                 SpotBody(stringResource(R.string.detail_weather_failed))
+                RequestGuidance(forecast.reason)
                 SpotTextAction(stringResource(R.string.detail_try_again), onClick = onRetry)
             }
             is ConditionsLoad.Ready -> {
@@ -258,14 +260,34 @@ private fun TideSection(
         SpotBody(stringResource(R.string.detail_tide_station, station), compact = true, muted = true)
         when (tides) {
             ConditionsLoad.Loading -> SpotProgress(stringResource(R.string.detail_tide_loading))
-            ConditionsLoad.Failed -> {
+            is ConditionsLoad.Failed -> {
                 SpotBody(stringResource(R.string.detail_tide_failed))
+                RequestGuidance(tides.reason)
                 SpotTextAction(stringResource(R.string.detail_try_again), onClick = onRetry)
             }
-            is ConditionsLoad.Ready -> TideChart(tides.value)
+            is ConditionsLoad.Ready -> {
+                TideChart(tides.value)
+                if (tides.value.isPartial) {
+                    val message = if (tides.value.events.isEmpty()) R.string.detail_tide_events_unavailable
+                        else R.string.detail_tide_chart_unavailable
+                    SpotBody(stringResource(message), compact = true, muted = true)
+                    SpotTextAction(stringResource(R.string.detail_try_again), onClick = onRetry)
+                }
+            }
         }
         tideUrl?.let { OfficialLink(stringResource(R.string.detail_tide_link), it) }
     }
+}
+
+@Composable
+private fun RequestGuidance(reason: ConditionsLoad.FailureReason) {
+    val message = when (reason) {
+        ConditionsLoad.FailureReason.CONNECTION -> R.string.detail_connection_failed
+        ConditionsLoad.FailureReason.TIMEOUT -> R.string.detail_request_timeout
+        ConditionsLoad.FailureReason.RATE_LIMITED -> R.string.detail_rate_limited
+        ConditionsLoad.FailureReason.UNAVAILABLE -> return
+    }
+    SpotBody(stringResource(message), compact = true, muted = true)
 }
 
 @Composable

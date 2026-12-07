@@ -10,6 +10,7 @@ struct TideDay: Sendable {
     let timeZone: TimeZone
     let samples: [TidePoint]
     let events: [TidePoint]
+    let isPartial: Bool
 }
 
 struct TidePoint: Identifiable, Sendable {

@@ -18,12 +18,15 @@
     <string name="detail_alerts_loading">Checking weather alerts</string>
     <string name="detail_alerts_failed">Weather alert status unavailable.</string>
     <string name="detail_try_again">Try again</string>
+    <string name="detail_connection_failed">Check your internet connection and try again.</string>
+    <string name="detail_request_timeout">The request took too long. Try again.</string>
+    <string name="detail_rate_limited">The service is limiting requests. Wait a moment before trying again.</string>
     <string name="detail_alerts_link">View NWS alerts</string>
     <string name="detail_alert_end">Until %1$s local</string>
     <string name="detail_alert_link">View NWS alert information</string>
     <string name="detail_weather">Today’s weather</string>
     <string name="detail_weather_loading">Getting the local forecast</string>
-    <string name="detail_weather_failed">The weather report didn’t come through. Spot and parking details are still here.</string>
+    <string name="detail_weather_failed">Couldn’t load the hourly forecast.</string>
     <string name="detail_weather_empty">No more forecast hours for today.</string>
     <string name="detail_weather_wind">%1$s · Wind %2$s %3$s</string>
     <string name="detail_weather_rain">%1$d%% chance of rain</string>
@@ -32,7 +35,9 @@
     <string name="detail_tide_predictions">Tide predictions</string>
     <string name="detail_tide_station">%1$s · Local time · MLLW</string>
     <string name="detail_tide_loading">Getting tide predictions</string>
-    <string name="detail_tide_failed">Couldn’t get the tide chart. Check the station’s predictions before you head out.</string>
+    <string name="detail_tide_failed">Couldn’t load tide predictions.</string>
+    <string name="detail_tide_events_unavailable">High and low tide times are unavailable.</string>
+    <string name="detail_tide_chart_unavailable">The hourly tide chart is unavailable.</string>
     <string name="detail_tide_unavailable">No tide predictions for this spot.</string>
     <string name="detail_tide_link">View NOAA tides</string>
     <string name="detail_tide_high">High</string>

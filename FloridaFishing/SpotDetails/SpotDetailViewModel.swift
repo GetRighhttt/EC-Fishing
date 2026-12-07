@@ -12,7 +12,7 @@ final class SpotDetailViewModel {
     enum LoadState<Value> {
         case loading
         case ready(Value)
-        case failed
+        case failed(RequestFailure)
     }
 
     let spot: SpotUIModel
@@ -74,7 +74,7 @@ final class SpotDetailViewModel {
             try Task.checkCancellation()
             forecast = .ready(value)
         } catch {
-            if !Task.isCancelled { forecast = .failed }
+            if !Task.isCancelled { forecast = .failed(RequestFailure(error)) }
         }
     }
 
@@ -86,7 +86,7 @@ final class SpotDetailViewModel {
             try Task.checkCancellation()
             alerts = .ready(value)
         } catch {
-            if !Task.isCancelled { alerts = .failed }
+            if !Task.isCancelled { alerts = .failed(RequestFailure(error)) }
         }
     }
 
@@ -104,10 +104,10 @@ final class SpotDetailViewModel {
             )
             try Task.checkCancellation()
             guard visitDay == requestedDay else { return }
-            tideDays[requestedDay] = day
+            if !day.isPartial { tideDays[requestedDay] = day }
             tides = .ready(day)
         } catch {
-            if !Task.isCancelled, visitDay == requestedDay { tides = .failed }
+            if !Task.isCancelled, visitDay == requestedDay { tides = .failed(RequestFailure(error)) }
         }
     }
 
@@ -125,7 +125,7 @@ final class SpotDetailViewModel {
             try Task.checkCancellation()
             lookAround = .ready(preview)
         } catch {
-            if !Task.isCancelled { lookAround = .failed }
+            if !Task.isCancelled { lookAround = .failed(RequestFailure(error)) }
         }
     }
 }

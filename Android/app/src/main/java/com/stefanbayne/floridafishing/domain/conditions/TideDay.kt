@@ -14,6 +14,7 @@ data class TideDay(
     val end: Instant,
     val samples: List<TidePoint>,
     val events: List<TidePoint>,
+    val isPartial: Boolean = false,
 ) {
     companion object {
         val FloridaZone: ZoneId = ZoneId.of("America/Chicago")
