@@ -6,12 +6,22 @@ I built and tested the SwiftUI app first, then used it as the reference for the 
 
 ## Screenshots and demos
 
-| Android development build | iPhone 1.0 |
-| :---: | :---: |
-| <img src="media/2026-12-06/android/01-explore-map.png" width="260" alt="Android Explore map with The Island Pier selected"> | <img src="media/2026-12-06/ec-fishing-1.0-3/light/01-explore-map.png" width="260" alt="EC Fishing 1.0 Explore map in Light mode"> |
+### iPhone 1.1
+
+| Explore Florida’s coast | Parking and fishing pins | Five-day conditions |
+| :---: | :---: | :---: |
+| <img src="media/2026-12-06/ec-fishing-1.1-4/light/02-florida-coast.png" width="220" alt="Explore map showing all 34 fishing spots along Florida’s coast"> | <img src="media/2026-12-06/ec-fishing-1.1-4/light/08-parking-and-fishing-pins.png" width="220" alt="Satellite directions to Thomas Pilcher Park with separate pins for parking and fishing"> | <img src="media/2026-12-06/ec-fishing-1.1-4/dark/11-five-day-conditions.png" width="220" alt="Five-day conditions calendar and hourly weather on iPhone"> |
+
+| Look Around | Tide predictions | Saved spots |
+| :---: | :---: | :---: |
+| <img src="media/2026-12-06/ec-fishing-1.1-4/light/10-look-around.png" width="220" alt="Look Around preview near parking for The Island Pier"> | <img src="media/2026-12-06/ec-fishing-1.1-4/dark/13-tide-chart.png" width="220" alt="NOAA tide predictions for Navarre Beach with a chart and high and low tide times"> | <img src="media/2026-12-06/ec-fishing-1.1-4/light/14-saved-spots.png" width="220" alt="Saved spots list with The Island Pier and Navarre Beach Fishing Pier"> |
+
+[Full iPhone 1.1 gallery and App Store screenshot picks](media/2026-12-06/ec-fishing-1.1-4/README.md)
+
+### Earlier captures and demos
 
 - Watch the [iPhone 1.0 walkthrough](media/2026-12-06/ec-fishing-1.0-3/ec-fishing-northwest-walkthrough.mov) to see search, weather, tides, Saved, and the parking preview at Navarre Beach Fishing Pier.
-- See the [Android spot search](media/2026-12-06/android/02-spot-search.png), [tide predictions](media/2026-12-06/android/03-tide-predictions.png), and [saved details offline](media/2026-12-06/android/04-saved-details-offline.png).
+- See the [Android Explore map](media/2026-12-06/android/01-explore-map.png), [spot search](media/2026-12-06/android/02-spot-search.png), [tide predictions](media/2026-12-06/android/03-tide-predictions.png), and [saved details offline](media/2026-12-06/android/04-saved-details-offline.png).
 - Browse the [iPhone 1.0 screenshots](media/2026-12-06/ec-fishing-1.0-3/README.md) for both appearances or the [early device captures](media/2026-12-06/README.md) for the iPad compatibility check.
 
 ## Features
