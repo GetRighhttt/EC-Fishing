@@ -42,8 +42,6 @@ internal fun AtlasApp(
     state: ExploreUiState,
     model: ExploreViewModel,
     conditions: ConditionsRepository,
-    showSplash: Boolean,
-    onSplashHandoff: () -> Unit,
 ) {
     val colors = AtlasTheme.colors
     val stateHolder = rememberSaveableStateHolder()
@@ -138,7 +136,6 @@ internal fun AtlasApp(
                 )
             }
         }
-        if (showSplash) AtlasSplash(onSplashHandoff)
     }
     if (showAbout) AboutScreen { showAbout = false }
 }

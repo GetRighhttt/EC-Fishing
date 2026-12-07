@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Florida Fishing</string>
+    <string name="walkthrough_brand">EC Fishing</string>
+    <string name="walkthrough_skip">Skip</string>
+    <string name="walkthrough_step">Step %1$d of %2$d</string>
+    <string name="walkthrough_continue">Continue</string>
+    <string name="walkthrough_start">Start exploring</string>
+    <string name="walkthrough_spots_title">Find a place to fish</string>
+    <string name="walkthrough_spots_detail">Explore public piers and shore spots on the map or list. Search by town or spot name.</string>
+    <string name="walkthrough_conditions_title">Check the conditions</string>
+    <string name="walkthrough_conditions_detail">Open a spot to check weather and alerts. See tide predictions where available.</string>
+    <string name="walkthrough_parking_title">Plan your visit</string>
+    <string name="walkthrough_parking_detail">See where to park, open directions, and save spots for your next trip.</string>
+    <string name="walkthrough_weather">Weather</string>
+    <string name="walkthrough_alerts">Alerts</string>
+    <string name="walkthrough_tides">Tide predictions</string>
     <string name="tab_explore">Explore</string>
     <string name="tab_saved">Saved</string>
     <string name="explore_area">Fort Walton Beach</string>

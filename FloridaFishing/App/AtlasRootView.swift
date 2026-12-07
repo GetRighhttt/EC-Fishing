@@ -24,6 +24,7 @@ struct AtlasRootView: View {
     let model: ExploreViewModel
 
     @State private var selectedTab = Tab.explore
+    @State private var walkthrough = WalkthroughViewModel()
     @State private var showAbout = false
     @AppStorage("atlasAppearance") private var appearance = Appearance.system
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,6 +32,42 @@ struct AtlasRootView: View {
     @State private var markSettled = false
 
     var body: some View {
+        Group {
+            if walkthrough.isComplete {
+                tabs
+            } else {
+                WalkthroughView(model: walkthrough, isVisible: !showSplash)
+            }
+        }
+        .allowsHitTesting(!showSplash)
+        .accessibilityHidden(showSplash)
+        .overlay {
+            if showSplash {
+                AtlasSplashView(settled: markSettled)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+        .modifier(AtlasTint())
+        .preferredColorScheme(appearance.colorScheme)
+        .task {
+            guard showSplash else { return }
+            if reduceMotion {
+                showSplash = false
+                return
+            }
+            withAnimation(.atlasLaunch) { markSettled = true }
+            do {
+                try await Task.sleep(for: .seconds(Animation.atlasLaunchDuration))
+                withAnimation(.atlasHandoff) { showSplash = false }
+            } catch {
+                showSplash = false
+            }
+        }
+    }
+
+    private var tabs: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
                 ExploreView(model: model) {
@@ -72,30 +109,6 @@ struct AtlasRootView: View {
                             Button("Done") { showAbout = false }
                         }
                     }
-            }
-        }
-        .overlay {
-            if showSplash {
-                AtlasSplashView(settled: markSettled)
-                    .transition(.opacity)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
-        .modifier(AtlasTint())
-        .preferredColorScheme(appearance.colorScheme)
-        .task {
-            guard showSplash else { return }
-            if reduceMotion {
-                showSplash = false
-                return
-            }
-            withAnimation(.atlasLaunch) { markSettled = true }
-            do {
-                try await Task.sleep(for: .seconds(Animation.atlasLaunchDuration))
-                withAnimation(.atlasHandoff) { showSplash = false }
-            } catch {
-                showSplash = false
             }
         }
     }

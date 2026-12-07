@@ -4,12 +4,22 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,8 +29,11 @@ import com.stefanbayne.floridafishing.data.location.DeviceSpotLocation
 import com.stefanbayne.floridafishing.data.spot.BundledSpotCatalog
 import com.stefanbayne.floridafishing.data.spot.DeviceSpotPreferences
 import com.stefanbayne.floridafishing.presentation.app.AtlasApp
+import com.stefanbayne.floridafishing.presentation.app.AtlasSplash
 import com.stefanbayne.floridafishing.presentation.explore.AppearanceUi
 import com.stefanbayne.floridafishing.presentation.explore.ExploreViewModel
+import com.stefanbayne.floridafishing.presentation.onboarding.WalkthroughScreen
+import com.stefanbayne.floridafishing.presentation.onboarding.WalkthroughViewModel
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
 
 /**
@@ -36,19 +49,30 @@ class MainActivity : ComponentActivity() {
 
         val context = applicationContext
         val conditions = (application as FloridaFishingApplication).conditions
+        val preferences = context.getSharedPreferences("gulfAtlas", MODE_PRIVATE)
         val factory = viewModelFactory {
             initializer {
                 ExploreViewModel(
                     catalog = BundledSpotCatalog(context.assets),
-                    preferences = DeviceSpotPreferences(context.getSharedPreferences("gulfAtlas", MODE_PRIVATE)),
+                    preferences = DeviceSpotPreferences(preferences),
                     location = DeviceSpotLocation(context),
                 )
+            }
+        }
+        val walkthroughFactory = viewModelFactory {
+            initializer {
+                val completionKey = "atlasWalkthroughComplete"
+                WalkthroughViewModel(preferences.getBoolean(completionKey, false)) {
+                    preferences.edit { putBoolean(completionKey, true) }
+                }
             }
         }
 
         setContent {
             val model: ExploreViewModel = viewModel(factory = factory)
             val state by model.state.collectAsStateWithLifecycle()
+            val walkthrough: WalkthroughViewModel = viewModel(factory = walkthroughFactory)
+            val walkthroughState by walkthrough.state.collectAsStateWithLifecycle()
             var showSplash by rememberSaveable { mutableStateOf(true) }
             val dark = when (state.appearance) {
                 AppearanceUi.SYSTEM -> isSystemInDarkTheme()
@@ -63,7 +87,20 @@ class MainActivity : ComponentActivity() {
                         isAppearanceLightNavigationBars = !showSplash && !dark
                     }
                 }
-                AtlasApp(state, model, conditions, showSplash) { showSplash = false }
+                Box(Modifier.fillMaxSize().background(AtlasTheme.colors.paper)) {
+                    if (walkthroughState.complete) {
+                        AtlasApp(state, model, conditions)
+                    } else {
+                        val accessibility = if (showSplash) {
+                            Modifier.clearAndSetSemantics { hideFromAccessibility() }
+                        } else Modifier
+                        WalkthroughScreen(
+                            walkthroughState, walkthrough, visible = !showSplash,
+                            modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).then(accessibility),
+                        )
+                    }
+                    if (showSplash) AtlasSplash { showSplash = false }
+                }
             }
         }
     }
