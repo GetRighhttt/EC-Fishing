@@ -30,8 +30,25 @@ internal suspend fun PagerState.showWalkthroughPage(index: Int, reduceMotion: Bo
 }
 
 @Composable
-internal fun Modifier.walkthroughEntrance(active: Boolean, delayMillis: Int): Modifier {
-    val visible = walkthroughReveal(active, durationMillis = 460, delayMillis = delayMillis)
+internal fun Modifier.walkthroughEntrance(active: Boolean, delayMillis: Int): Modifier =
+    walkthroughEntrance(active, durationMillis = 460, delayMillis = delayMillis)
+
+/** Staggers the chart badges while the line draws across the page. */
+internal enum class WalkthroughChartBadge(internal val delayMillis: Int) {
+    WEATHER(240),
+    ALERTS(440),
+    TIDES(760),
+    PARKING(280),
+    SAVED(880),
+}
+
+@Composable
+internal fun Modifier.walkthroughChartEntrance(badge: WalkthroughChartBadge, active: Boolean): Modifier =
+    walkthroughEntrance(active, durationMillis = 710, delayMillis = badge.delayMillis)
+
+@Composable
+private fun Modifier.walkthroughEntrance(active: Boolean, durationMillis: Int, delayMillis: Int): Modifier {
+    val visible = walkthroughReveal(active, durationMillis, delayMillis)
     return graphicsLayer {
         val reveal = visible.value
         alpha = reveal
@@ -54,7 +71,7 @@ internal fun Modifier.walkthroughBob(active: Boolean): Modifier {
 
 @Composable
 internal fun walkthroughTrace(active: Boolean): State<Float> =
-    walkthroughReveal(active, durationMillis = 640, delayMillis = 120)
+    walkthroughReveal(active, durationMillis = 1150, delayMillis = 160)
 
 @Composable
 private fun walkthroughReveal(active: Boolean, durationMillis: Int, delayMillis: Int): State<Float> {

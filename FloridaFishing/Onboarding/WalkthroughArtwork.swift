@@ -65,13 +65,13 @@ struct WalkthroughArtwork: View {
             WalkthroughTrace(line: TideLine(), tint: water, active: active)
             HStack(spacing: 6) {
                 badge("Weather", icon: "cloud.sun", tint: water)
-                    .walkthroughEntrance(active: active, delay: 0.16)
+                    .walkthroughChartEntrance(.weather, active: active)
                 badge("Alerts", icon: "exclamationmark.triangle", tint: coral)
-                    .walkthroughEntrance(active: active, delay: 0.28)
+                    .walkthroughChartEntrance(.alerts, active: active)
             }
             .padding(14)
             badge("Tide predictions", icon: "water.waves", tint: water)
-                .walkthroughEntrance(active: active, delay: 0.45)
+                .walkthroughChartEntrance(.tides, active: active)
                 .padding(14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
         }
@@ -83,11 +83,11 @@ struct WalkthroughArtwork: View {
             WalkthroughTrace(line: FishingRoute(), tint: water, active: active, dash: [5, 6])
             VStack {
                 badge("Parking", icon: "parkingsign", tint: coral)
-                    .walkthroughEntrance(active: active, delay: 0.20)
+                    .walkthroughChartEntrance(.parking, active: active)
                     .frame(maxWidth: .infinity, alignment: .topTrailing)
                 Spacer()
                 badge("Save spot", icon: "bookmark", tint: water)
-                    .walkthroughEntrance(active: active, delay: 0.52)
+                    .walkthroughChartEntrance(.saved, active: active)
                     .frame(maxWidth: .infinity, alignment: .bottomLeading)
             }
             .padding(14)
@@ -130,16 +130,21 @@ private struct TideLine: Shape {
         let width = rect.width
         let height = rect.height
         var line = Path()
-        line.move(to: CGPoint(x: width * 0.09, y: height * 0.69))
+        line.move(to: CGPoint(x: width * 0.08, y: height * 0.66))
         line.addCurve(
-            to: CGPoint(x: width * 0.52, y: height * 0.50),
-            control1: CGPoint(x: width * 0.30, y: height * 0.73),
-            control2: CGPoint(x: width * 0.32, y: height * 0.25)
+            to: CGPoint(x: width * 0.36, y: height * 0.44),
+            control1: CGPoint(x: width * 0.18, y: height * 0.66),
+            control2: CGPoint(x: width * 0.26, y: height * 0.44)
         )
         line.addCurve(
-            to: CGPoint(x: width * 0.92, y: height * 0.48),
-            control1: CGPoint(x: width * 0.68, y: height * 0.72),
-            control2: CGPoint(x: width * 0.75, y: height * 0.69)
+            to: CGPoint(x: width * 0.64, y: height * 0.66),
+            control1: CGPoint(x: width * 0.46, y: height * 0.44),
+            control2: CGPoint(x: width * 0.54, y: height * 0.66)
+        )
+        line.addCurve(
+            to: CGPoint(x: width * 0.92, y: height * 0.44),
+            control1: CGPoint(x: width * 0.74, y: height * 0.66),
+            control2: CGPoint(x: width * 0.82, y: height * 0.44)
         )
         return line
     }
@@ -150,15 +155,11 @@ private struct FishingRoute: Shape {
         let width = rect.width
         let height = rect.height
         var line = Path()
-        line.move(to: CGPoint(x: width * 0.74, y: height * 0.18))
+        line.move(to: CGPoint(x: width * 0.83, y: height * 0.18))
         line.addCurve(
-            to: CGPoint(x: width * 0.36, y: height * 0.54),
-            control1: CGPoint(x: width * 0.74, y: height * 0.56),
-            control2: CGPoint(x: width * 0.55, y: height * 0.37)
-        )
-        line.addQuadCurve(
-            to: CGPoint(x: width * 0.23, y: height * 0.83),
-            control: CGPoint(x: width * 0.18, y: height * 0.67)
+            to: CGPoint(x: width * 0.16, y: height * 0.83),
+            control1: CGPoint(x: width * 0.83, y: height * 0.48),
+            control2: CGPoint(x: width * 0.16, y: height * 0.52)
         )
         return line
     }

@@ -7,12 +7,32 @@ import SwiftUI
 extension Animation {
     static let walkthroughPage = easeInOut(duration: 0.26)
     fileprivate static let walkthroughItem = spring(response: 0.46, dampingFraction: 0.75)
-    fileprivate static let walkthroughTrace = easeOut(duration: 0.64).delay(0.12)
+    fileprivate static let walkthroughChartItem = walkthroughItem.speed(0.65)
+    fileprivate static let walkthroughTrace = easeOut(duration: 1.15).delay(0.16)
+}
+
+/// Staggers the chart badges while the line draws across the page.
+enum WalkthroughChartBadge {
+    case weather, alerts, tides, parking, saved
+
+    fileprivate var delay: Double {
+        switch self {
+        case .weather: 0.24
+        case .alerts: 0.44
+        case .tides: 0.76
+        case .parking: 0.28
+        case .saved: 0.88
+        }
+    }
 }
 
 extension View {
     func walkthroughEntrance(active: Bool, delay: Double = 0) -> some View {
-        modifier(WalkthroughEntrance(active: active, delay: delay))
+        modifier(WalkthroughEntrance(active: active, animation: .walkthroughItem.delay(delay)))
+    }
+
+    func walkthroughChartEntrance(_ badge: WalkthroughChartBadge, active: Bool) -> some View {
+        modifier(WalkthroughEntrance(active: active, animation: .walkthroughChartItem.delay(badge.delay)))
     }
 
     func walkthroughBob(active: Bool) -> some View {
@@ -22,7 +42,7 @@ extension View {
 
 private struct WalkthroughEntrance: ViewModifier {
     let active: Bool
-    let delay: Double
+    let animation: Animation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
@@ -36,7 +56,7 @@ private struct WalkthroughEntrance: ViewModifier {
             .task(id: animates) {
                 revealed = false
                 if animates {
-                    withAnimation(.walkthroughItem.delay(delay)) { revealed = true }
+                    withAnimation(animation) { revealed = true }
                 }
             }
     }

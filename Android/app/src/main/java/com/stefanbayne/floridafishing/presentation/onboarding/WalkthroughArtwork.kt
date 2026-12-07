@@ -64,23 +64,29 @@ internal fun WalkthroughArtwork(page: WalkthroughPage, active: Boolean, height: 
             WalkthroughPage.CONDITIONS -> {
                 WalkthroughChart(page, active)
                 Row(Modifier.align(Alignment.TopStart).padding(14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ArtworkBadge(R.string.walkthrough_weather, AtlasSymbol.INFO, water, Modifier.walkthroughEntrance(active, 160))
-                    ArtworkBadge(R.string.walkthrough_alerts, AtlasSymbol.WARNING, coral, Modifier.walkthroughEntrance(active, 280))
+                    ArtworkBadge(
+                        R.string.walkthrough_weather, AtlasSymbol.INFO, water,
+                        Modifier.walkthroughChartEntrance(WalkthroughChartBadge.WEATHER, active),
+                    )
+                    ArtworkBadge(
+                        R.string.walkthrough_alerts, AtlasSymbol.WARNING, coral,
+                        Modifier.walkthroughChartEntrance(WalkthroughChartBadge.ALERTS, active),
+                    )
                 }
                 ArtworkBadge(
                     R.string.walkthrough_tides, AtlasSymbol.WAVE, water,
-                    Modifier.align(Alignment.BottomEnd).padding(14.dp).walkthroughEntrance(active, 450),
+                    Modifier.align(Alignment.BottomEnd).padding(14.dp).walkthroughChartEntrance(WalkthroughChartBadge.TIDES, active),
                 )
             }
             WalkthroughPage.PARKING -> {
                 WalkthroughChart(page, active)
                 ArtworkBadge(
                     R.string.detail_parking, AtlasSymbol.DIRECTIONS, coral,
-                    Modifier.align(Alignment.TopEnd).padding(14.dp).walkthroughEntrance(active, 200),
+                    Modifier.align(Alignment.TopEnd).padding(14.dp).walkthroughChartEntrance(WalkthroughChartBadge.PARKING, active),
                 )
                 ArtworkBadge(
                     R.string.detail_save, AtlasSymbol.BOOKMARK, water,
-                    Modifier.align(Alignment.BottomStart).padding(14.dp).walkthroughEntrance(active, 520),
+                    Modifier.align(Alignment.BottomStart).padding(14.dp).walkthroughChartEntrance(WalkthroughChartBadge.SAVED, active),
                 )
             }
         }
@@ -170,14 +176,14 @@ private fun WalkthroughChart(page: WalkthroughPage, active: Boolean) {
 
 private fun tideLine(size: Size) = Path().apply {
     val (w, h) = size
-    moveTo(w * 0.09f, h * 0.69f)
-    cubicTo(w * 0.30f, h * 0.73f, w * 0.32f, h * 0.25f, w * 0.52f, h * 0.50f)
-    cubicTo(w * 0.68f, h * 0.72f, w * 0.75f, h * 0.69f, w * 0.92f, h * 0.48f)
+    moveTo(w * 0.08f, h * 0.66f)
+    cubicTo(w * 0.18f, h * 0.66f, w * 0.26f, h * 0.44f, w * 0.36f, h * 0.44f)
+    cubicTo(w * 0.46f, h * 0.44f, w * 0.54f, h * 0.66f, w * 0.64f, h * 0.66f)
+    cubicTo(w * 0.74f, h * 0.66f, w * 0.82f, h * 0.44f, w * 0.92f, h * 0.44f)
 }
 
 private fun routeLine(size: Size) = Path().apply {
     val (w, h) = size
-    moveTo(w * 0.74f, h * 0.18f)
-    cubicTo(w * 0.74f, h * 0.56f, w * 0.55f, h * 0.37f, w * 0.36f, h * 0.54f)
-    quadraticTo(w * 0.18f, h * 0.67f, w * 0.23f, h * 0.83f)
+    moveTo(w * 0.83f, h * 0.18f)
+    cubicTo(w * 0.83f, h * 0.48f, w * 0.16f, h * 0.52f, w * 0.16f, h * 0.83f)
 }
