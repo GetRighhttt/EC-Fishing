@@ -749,7 +749,8 @@
     },
     "waterStation": {
       "id": "8720218",
-      "name": "Mayport · Bar Pilots Dock"
+      "name": "Mayport · Bar Pilots Dock",
+      "reportsSalinity": true
     }
   },
   {

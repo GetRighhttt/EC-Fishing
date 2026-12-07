@@ -8,17 +8,8 @@ import Observation
 @MainActor
 @Observable
 final class ExploreViewModel {
-    enum Filter: String, CaseIterable, Identifiable {
-        case all = "All"
-        case pier = "Pier"
-        case shore = "Shore"
-        case covered = "License covered"
-
-        var id: Self { self }
-    }
-
     var query = "" { didSet { updateSelection() } }
-    var filter = Filter.all { didSet { updateSelection() } }
+    var filter = ExploreSearch.Filter.all { didSet { updateSelection() } }
     var town: String? { didSet { updateSelection() } }
     private(set) var region: FishingSpot.Region? = .northwestFlorida
     var selectedID: String?
@@ -34,30 +25,15 @@ final class ExploreViewModel {
         reloadCatalog(catalog: catalog)
     }
 
-    var visibleSpots: [SpotUIModel] {
-        let words = query.split(whereSeparator: \.isWhitespace)
-        return spotsInScope.filter { spot in
-            let searchable = [spot.name, spot.town, spot.region.title, spot.directionsQuery, spot.accessTitle]
-                .joined(separator: " ")
-            return (town == nil || spot.town == town)
-                && matchesFilter(spot)
-                && words.allSatisfy { searchable.localizedStandardContains($0) }
-        }
+    private var search: ExploreSearch {
+        ExploreSearch(query: query, filter: filter, town: town, region: region)
     }
 
-    var towns: [String] {
-        Set(spotsInScope.map(\.town)).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-    }
-
-    var isSearching: Bool { query.contains { !$0.isWhitespace } }
-    var regionTitle: String { isSearching ? "All regions" : region?.title ?? "All regions" }
-
-    private var spotsInScope: [SpotUIModel] {
-        guard !isSearching, let region else { return spots }
-        return spots.filter { $0.region == region }
-    }
-
-    var hasFilters: Bool { town != nil || filter != .all }
+    var visibleSpots: [SpotUIModel] { search.matches(in: spots) }
+    var towns: [String] { search.towns(in: spots) }
+    var isSearching: Bool { search.isSearching }
+    var regionTitle: String { search.regionTitle }
+    var hasFilters: Bool { search.hasFilters }
 
     func clearFilters() {
         town = nil
@@ -71,7 +47,8 @@ final class ExploreViewModel {
     }
 
     var selectedSpot: SpotUIModel? {
-        visibleSpots.first { $0.id == selectedID } ?? visibleSpots.first
+        let visibleSpots = visibleSpots
+        return visibleSpots.first { $0.id == selectedID } ?? visibleSpots.first
     }
 
     var savedSpots: [SpotUIModel] {
@@ -99,15 +76,6 @@ final class ExploreViewModel {
             savedIDs.insert(id, at: 0)
         }
         store.ids = savedIDs
-    }
-
-    private func matchesFilter(_ spot: SpotUIModel) -> Bool {
-        switch filter {
-        case .all: true
-        case .pier: spot.access == .pier
-        case .shore: spot.access == .shore
-        case .covered: spot.licenseCovered
-        }
     }
 
     private func updateSelection() {

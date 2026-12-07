@@ -135,15 +135,9 @@ struct SpotDirectionsView: View {
     private static func position(
         fishing: CLLocationCoordinate2D, parking: CLLocationCoordinate2D?
     ) -> MapCameraPosition {
-        let parking = parking ?? fishing
-        let center = CLLocationCoordinate2D(
-            latitude: (fishing.latitude + parking.latitude) / 2,
-            longitude: (fishing.longitude + parking.longitude) / 2
+        let region = FishingMapRegion.fitting(
+            [fishing, parking ?? fishing], minimumSpan: 0.0014, padding: 2
         )
-        let span = MKCoordinateSpan(
-            latitudeDelta: max(0.0014, abs(fishing.latitude - parking.latitude) * 2),
-            longitudeDelta: max(0.0014, abs(fishing.longitude - parking.longitude) * 2)
-        )
-        return .region(MKCoordinateRegion(center: center, span: span))
+        return region.map(MapCameraPosition.region) ?? .automatic
     }
 }

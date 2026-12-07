@@ -5,48 +5,6 @@ import Foundation
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
 struct WeatherService: Sendable {
-    private struct Envelope<Properties: Decodable>: Decodable {
-        let properties: Properties
-    }
-
-    private struct Point: Decodable {
-        let forecastHourly: URL
-    }
-
-    private struct Forecast: Decodable {
-        let generatedAt: Date
-        let periods: [Period]
-
-        struct Period: Decodable {
-            struct Precipitation: Decodable { let value: Int? }
-
-            let startTime: Date
-            let endTime: Date
-            let temperature: Int
-            let temperatureUnit: String
-            let shortForecast: String
-            let windSpeed: String
-            let windDirection: String
-            let probabilityOfPrecipitation: Precipitation?
-        }
-    }
-
-    private struct Alerts: Decodable {
-        struct Feature: Decodable {
-            let id: String
-            let properties: Properties
-
-            struct Properties: Decodable {
-                let event: String
-                let headline: String?
-                let expires: Date
-                let ends: Date?
-            }
-        }
-
-        let features: [Feature]
-    }
-
     let session: URLSession
 
     init(session: URLSession = .shared) {
@@ -59,26 +17,12 @@ struct WeatherService: Sendable {
     ) async throws -> SpotForecast {
         guard let lookup = URL(string: "https://api.weather.gov/points/\(point(for: coordinate))")
         else { throw URLError(.badURL) }
-        let point = try await read(Envelope<Point>.self, at: lookup).properties
+        let point = try await read(NWSResponse.Envelope<NWSResponse.Point>.self, at: lookup).properties
         guard point.forecastHourly.scheme == "https", point.forecastHourly.host == "api.weather.gov"
         else { throw URLError(.badURL) }
 
-        let payload = try await read(Envelope<Forecast>.self, at: point.forecastHourly).properties
-        guard !payload.periods.isEmpty else { throw URLError(.cannotParseResponse) }
-        func hours(for day: VisitDay) -> [ForecastHour] {
-            let interval = day.interval(from: firstDate, in: timeZone)
-            return payload.periods.filter { period in
-                period.endTime > now && (interval.start..<interval.end).contains(period.startTime)
-            }.map { period in
-                ForecastHour(
-                    start: period.startTime, temperature: period.temperature, unit: period.temperatureUnit,
-                    summary: period.shortForecast, windSpeed: period.windSpeed, windDirection: period.windDirection,
-                    rainChance: period.probabilityOfPrecipitation?.value
-                )
-            }
-        }
-        let hoursByDay = Dictionary(uniqueKeysWithValues: VisitDay.allCases.map { ($0, hours(for: $0)) })
-        return SpotForecast(issued: payload.generatedAt, timeZone: timeZone, hoursByDay: hoursByDay)
+        let payload = try await read(NWSResponse.Envelope<NWSResponse.Forecast>.self, at: point.forecastHourly)
+        return try payload.properties.forecast(in: timeZone, startingAt: firstDate, now: now)
     }
 
     func activeAlerts(at coordinate: FishingSpot.Coordinate, now: Date = .now) async throws -> [SpotWeatherAlert] {
@@ -88,12 +32,8 @@ struct WeatherService: Sendable {
         url.path = "/alerts/active"
         url.queryItems = [.init(name: "point", value: point(for: coordinate))]
         guard let address = url.url else { throw URLError(.badURL) }
-        let payload = try await read(Alerts.self, at: address, cachePolicy: .reloadIgnoringLocalCacheData)
-        return payload.features.compactMap { feature in
-            let alert = feature.properties
-            guard alert.expires > now, (alert.ends ?? .distantFuture) > now else { return nil }
-            return SpotWeatherAlert(id: feature.id, title: alert.event, headline: alert.headline, ends: alert.ends)
-        }
+        let payload = try await read(NWSResponse.Alerts.self, at: address, cachePolicy: .reloadIgnoringLocalCacheData)
+        return payload.activeAlerts(at: now)
     }
 
     private func read<T: Decodable>(

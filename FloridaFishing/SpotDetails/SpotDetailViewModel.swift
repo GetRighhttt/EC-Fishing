@@ -25,7 +25,7 @@ final class SpotDetailViewModel {
             }
         }
     }
-    private(set) var forecast = LoadState<SpotForecast>.loading
+    private var forecast = LoadState<SpotForecast>.loading
     private(set) var alerts = LoadState<[SpotWeatherAlert]>.loading
     private(set) var tides = LoadState<TideDay>.loading
     private(set) var lookAround = LoadState<LookAroundService.Preview?>.loading
@@ -35,6 +35,7 @@ final class SpotDetailViewModel {
     private let weatherService: WeatherService
     private let tideService: TideService
     private let waterService: WaterObservationService
+    private let visitPlanTiming: VisitPlanTiming
     private let lookAroundService = LookAroundService()
     private var tideDays: [VisitDay: TideDay] = [:]
     private var planStart: Date
@@ -49,6 +50,7 @@ final class SpotDetailViewModel {
         self.tideService = tideService
         self.waterService = waterService
         self.calendarStart = calendarStart
+        visitPlanTiming = VisitPlanTiming(calendarStart: calendarStart, timeZone: spot.region.timeZone)
         planArrival = calendarStart
         planStart = calendarStart
     }
@@ -71,12 +73,19 @@ final class SpotDetailViewModel {
     }
 
     var planWindow: ClosedRange<Date> {
-        let end = VisitDay.fourDaysAhead.interval(from: calendarStart, in: timeZone).end.addingTimeInterval(-60)
-        return min(planStart, end)...end
+        visitPlanTiming.arrivalWindow(from: planStart)
+    }
+
+    var hourlyForecast: LoadState<HourlyForecastUIModel> {
+        switch forecast {
+        case .loading: .loading
+        case .failed(let failure): .failed(failure)
+        case .ready(let forecast): .ready(HourlyForecastUIModel(forecast: forecast, day: visitDay))
+        }
     }
 
     var visitPlan: VisitPlanUIModel {
-        let local = planArrival.formatted(TideDay.localDateTime(in: timeZone))
+        let local = planArrival.formatted(ConditionsDateFormat.dateTime(in: timeZone))
         let zone = timeZone.abbreviation(for: planArrival) ?? timeZone.identifier
         return VisitPlanUIModel(
             spotName: spot.name,
@@ -93,21 +102,14 @@ final class SpotDetailViewModel {
     }
 
     func startVisitPlan(now: Date = .now) {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        planStart = calendar.dateInterval(of: .minute, for: now)?.start ?? now
-        let selectedDay = visitDay.interval(from: calendarStart, in: timeZone)
-        let morning = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: selectedDay.start) ?? selectedDay.start
-        setPlanArrival(morning)
+        planStart = visitPlanTiming.startOfMinute(containing: now)
+        setPlanArrival(visitPlanTiming.morning(of: visitDay))
     }
 
     func setPlanArrival(_ arrival: Date) {
         let window = planWindow
         planArrival = min(max(arrival, window.lowerBound), window.upperBound)
-        if let day = VisitDay.allCases.first(where: {
-            let interval = $0.interval(from: calendarStart, in: timeZone)
-            return (interval.start..<interval.end).contains(planArrival)
-        }), day != visitDay {
+        if let day = visitPlanTiming.day(containing: planArrival), day != visitDay {
             visitDay = day
         }
     }
@@ -142,7 +144,7 @@ final class SpotDetailViewModel {
                 return .unavailable(String(localized: "No later high or low tide available for this date."))
             }
             let kind = event.kind?.title ?? String(localized: "Tide")
-            let time = event.time.formatted(TideDay.clock(in: day.timeZone))
+            let time = event.time.formatted(ConditionsDateFormat.clock(in: day.timeZone))
             let level = event.feet.formatted(.number.precision(.fractionLength(1)))
             return .available(String(localized: "\(kind) · \(time) · \(level) ft MLLW · \(station.name)"))
         }

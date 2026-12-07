@@ -46,9 +46,9 @@ final class SpotDirectionsViewModel {
         }
 
         do {
-            let matches = try await ParkingPlaceSearch().nearbyMatches(for: spot.directionsQuery, near: spot.coordinate)
+            let match = try await ParkingPlaceSearch().parkingMatch(for: spot.directionsQuery, near: spot.coordinate)
             try Task.checkCancellation()
-            if let match = matches.first(where: { $0.distance >= 25 && $0.matches(destination: spot.directionsQuery) }) {
+            if let match {
                 parkingState = .ready(ParkingPin(coordinate: match.coordinate, isApproximate: true))
             } else {
                 parkingState = .unavailable

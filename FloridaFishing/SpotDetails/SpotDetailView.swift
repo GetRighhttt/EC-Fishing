@@ -198,7 +198,7 @@ struct SpotDetailView: View {
                             Text(headline).font(.caption)
                         }
                         if let ends = alert.ends {
-                            Text("Until \(ends.formatted(TideDay.localDateTime(in: model.timeZone))) local")
+                            Text("Until \(ends.formatted(ConditionsDateFormat.dateTime(in: model.timeZone))) local")
                                 .font(.caption)
                                 .foregroundStyle(colors.muted)
                         }
@@ -216,7 +216,7 @@ struct SpotDetailView: View {
     private var weather: some View {
         VStack(alignment: .leading, spacing: 8) {
             heading("Hourly weather")
-            switch model.forecast {
+            switch model.hourlyForecast {
             case .loading:
                 FishingProgress("Getting the local forecast")
             case .failed(let failure):
@@ -226,36 +226,33 @@ struct SpotDetailView: View {
                 Button("Try again") { weatherAttempt += 1 }
                     .font(.subheadline)
             case .ready(let value):
-                let hours = value.hours(for: model.visitDay)
-                if hours.isEmpty {
+                if value.isEmpty {
                     Text(model.visitDay == .today ? "No more forecast hours for today." : "No forecast hours for this date.")
                         .font(.subheadline)
                 } else {
-                    let overnight = value.overnightHours(for: model.visitDay)
-                    let preview = hours.dropFirst(overnight.count)
-                    if !overnight.isEmpty {
+                    if !value.overnight.isEmpty {
                         DisclosureGroup("Overnight forecast") {
-                            ForEach(overnight) { hour in
-                                forecastRow(hour, timeZone: value.timeZone)
+                            ForEach(value.overnight) { hour in
+                                forecastRow(hour)
                             }
                         }
                         .font(.subheadline)
                         .tint(colors.accent)
                     }
-                    ForEach(preview.prefix(6)) { hour in
-                        forecastRow(hour, timeZone: value.timeZone)
+                    ForEach(value.preview) { hour in
+                        forecastRow(hour)
                     }
-                    if preview.count > 6 {
+                    if !value.later.isEmpty {
                         DisclosureGroup("More forecast hours") {
-                            ForEach(preview.dropFirst(6)) { hour in
-                                forecastRow(hour, timeZone: value.timeZone)
+                            ForEach(value.later) { hour in
+                                forecastRow(hour)
                             }
                         }
                         .font(.subheadline)
                         .tint(colors.accent)
                     }
                 }
-                Text("NWS forecast · Issued \(value.issued.formatted(TideDay.localDateTime(in: value.timeZone))) local")
+                Text("NWS forecast · Issued \(value.issued) local")
                     .font(.caption)
                     .foregroundStyle(colors.muted)
             }
@@ -264,18 +261,18 @@ struct SpotDetailView: View {
         .id(model.visitDay)
     }
 
-    @ViewBuilder private func forecastRow(_ hour: ForecastHour, timeZone: TimeZone) -> some View {
+    @ViewBuilder private func forecastRow(_ hour: HourlyForecastUIModel.Hour) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(hour.start.formatted(TideDay.clock(in: timeZone)))
+                Text(hour.time)
                 Spacer()
-                Text("\(hour.temperature)°\(hour.unit)")
+                Text(hour.temperature)
             }
             .font(.subheadline.weight(.semibold))
-            Text("\(hour.summary) · Wind \(hour.windDirection) \(hour.windSpeed)")
+            Text(hour.conditions)
                 .font(.caption)
             if let rain = hour.rainChance {
-                Text("\(rain)% chance of rain")
+                Text(rain)
                     .font(.caption)
             }
         }

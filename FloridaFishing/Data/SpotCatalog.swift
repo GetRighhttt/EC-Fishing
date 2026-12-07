@@ -45,6 +45,7 @@ struct SpotCatalog {
         struct WaterStationRecord: Decodable {
             let id: String
             let name: String
+            let reportsSalinity: Bool?
         }
 
         var spot: FishingSpot? {
@@ -59,7 +60,9 @@ struct SpotCatalog {
                 license: license, licenseCovered: licenseCovered, accessNote: accessNote,
                 sources: sources, checkedOn: checkedOn,
                 tideStation: tideStation.map { .init(id: $0.id, name: $0.name, hourly: $0.hourly) },
-                waterStation: waterStation.map { .init(id: $0.id, name: $0.name) }
+                waterStation: waterStation.map {
+                    .init(id: $0.id, name: $0.name, reportsSalinity: $0.reportsSalinity ?? false)
+                }
             )
         }
     }
@@ -72,19 +75,5 @@ struct SpotCatalog {
         guard spots.count == records.count, Set(spots.map(\.id)).count == spots.count
         else { throw CocoaError(.fileReadCorruptFile) }
         return spots
-    }
-}
-
-/// Stores only IDs because the spot details travel with the app.
-///
-/// - Author: Stefan Bayne
-/// - Since: 2026-12-06
-struct SavedSpotStore {
-    var defaults = UserDefaults.standard
-    private let key = "savedSpotIDs"
-
-    var ids: [String] {
-        get { defaults.stringArray(forKey: key) ?? [] }
-        nonmutating set { defaults.set(newValue, forKey: key) }
     }
 }

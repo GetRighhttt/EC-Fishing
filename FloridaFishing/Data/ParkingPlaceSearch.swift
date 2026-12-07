@@ -10,35 +10,14 @@ struct ParkingPlaceSearch {
         let item: MKMapItem
         let coordinate: CLLocationCoordinate2D
         let distance: CLLocationDistance
+    }
 
-        func matches(destination query: String) -> Bool {
-            guard let name = item.name else { return false }
-            let parts = query.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-            let destination = parts.first ?? query
-            let comparison: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
-            if name.compare(destination, options: comparison) == .orderedSame {
-                return true
-            }
-
-            if let nameKey = Self.streetKey(name), parts.compactMap(Self.streetKey).contains(nameKey) {
-                return true
-            }
-
-            return item.pointOfInterestCategory == .parking
-                && destination.range(of: name, options: comparison) != nil
-        }
-
-        private static func streetKey(_ text: String) -> [String]? {
-            let words = text.lowercased().split { !$0.isLetter && !$0.isNumber }
-            guard words.count > 1, let number = words.first, number.allSatisfy(\.isNumber) else { return nil }
-
-            let spellings = [
-                "first": "1st", "second": "2nd", "third": "3rd",
-                "street": "st", "avenue": "ave", "boulevard": "blvd",
-                "road": "rd", "drive": "dr", "parkway": "pkwy", "highway": "hwy",
-                "north": "n", "south": "s", "east": "e", "west": "w"
-            ]
-            return words.map { spellings[String($0)] ?? String($0) }
+    func parkingMatch(for query: String, near fishingPin: CLLocationCoordinate2D) async throws -> Match? {
+        let matches = try await nearbyMatches(for: query, near: fishingPin)
+        let destination = ParkingDestination(query: query)
+        return matches.first { match in
+            guard match.distance >= 25, let name = match.item.name else { return false }
+            return destination.matches(placeName: name, isParking: match.item.pointOfInterestCategory == .parking)
         }
     }
 

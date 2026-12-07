@@ -212,7 +212,7 @@ struct ExploreView<AppearanceButton: View>: View {
 
     private var filterBar: some View {
         HStack(spacing: 5) {
-            ForEach(ExploreViewModel.Filter.allCases) { filter in
+            ForEach(ExploreSearch.Filter.allCases) { filter in
                 let active = model.filter == filter
                 Button(filter.rawValue) { model.filter = filter }
                     .font(.caption.weight(.medium))
@@ -363,75 +363,16 @@ struct ExploreView<AppearanceButton: View>: View {
     }
 
     private func reframeSearch() {
+        guard !showList else { return }
         let spots = model.visibleSpots
-        guard !showList, let first = spots.first else { return }
-
         let region: MKCoordinateRegion
-        if spots.count == 1 {
-            region = MKCoordinateRegion(center: first.coordinate, latitudinalMeters: 1_800, longitudinalMeters: 1_800)
+        if spots.count == 1, let spot = spots.first {
+            region = MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 1_800, longitudinalMeters: 1_800)
+        } else if let bounds = FishingMapRegion.fitting(spots.map(\.coordinate), minimumSpan: 0.02, padding: 1.25) {
+            region = bounds
         } else {
-            let latitudes = spots.map(\.latitude)
-            let longitudes = spots.map(\.longitude)
-            let south = latitudes.min() ?? first.latitude
-            let north = latitudes.max() ?? first.latitude
-            let west = longitudes.min() ?? first.longitude
-            let east = longitudes.max() ?? first.longitude
-            region = MKCoordinateRegion(
-                center: .init(latitude: (south + north) / 2, longitude: (west + east) / 2),
-                span: .init(latitudeDelta: max(0.02, (north - south) * 1.25),
-                            longitudeDelta: max(0.02, (east - west) * 1.25))
-            )
+            return
         }
         withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
-    }
-}
-
-/// Displays the same name and access type in Explore and Saved.
-///
-/// - Author: Stefan Bayne
-/// - Since: 2026-12-06
-struct SpotRow: View {
-    let spot: SpotUIModel
-    var showsVisitInfo = false
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let colors = AtlasColors(scheme: scheme)
-        HStack(spacing: 11) {
-            Image(systemName: spot.access == .pier ? "water.waves" : "figure.walk")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(colors.accent)
-                .frame(width: 35, height: 35)
-                .background(colors.soft, in: RoundedRectangle(cornerRadius: 9))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(spot.name).font(.subheadline.weight(.semibold))
-                Text("\(spot.town) · \(spot.accessTitle)")
-                    .font(.caption)
-                    .foregroundStyle(colors.muted)
-                if showsVisitInfo {
-                    Text("Parking: \(spot.parking)")
-                        .font(.caption)
-                        .foregroundStyle(colors.muted)
-                    if spot.licenseCovered {
-                        Label("License covered", systemImage: "checkmark.circle")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(colors.accent)
-                    } else {
-                        Text(spot.license)
-                            .font(.caption)
-                            .foregroundStyle(colors.muted)
-                    }
-                }
-            }
-            Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(colors.muted)
-                .accessibilityHidden(true)
-        }
-        .padding(.vertical, 9)
-        .frame(minHeight: 51)
-        .contentShape(Rectangle())
     }
 }

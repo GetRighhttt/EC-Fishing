@@ -28,7 +28,7 @@ struct TideChart: View {
                 .chartXAxis {
                     AxisMarks(preset: .aligned, values: timeTicks) { _ in
                         AxisGridLine()
-                        AxisValueLabel(format: TideDay.clock(in: day.timeZone))
+                        AxisValueLabel(format: ConditionsDateFormat.clock(in: day.timeZone))
                     }
                 }
                 .chartPlotStyle { plot in
@@ -44,7 +44,7 @@ struct TideChart: View {
             ForEach(day.events) { event in
                 HStack {
                     Text(event.kind?.title ?? "Tide")
-                    Text(event.time.formatted(TideDay.clock(in: day.timeZone)))
+                    Text(event.time.formatted(ConditionsDateFormat.clock(in: day.timeZone)))
                         .foregroundStyle(.secondary)
                     Spacer()
                     Text("\(event.feet.formatted(.number.precision(.fractionLength(1)))) ft")
@@ -62,23 +62,5 @@ struct TideChart: View {
         return [6, 12, 18].compactMap {
             calendar.date(bySettingHour: $0, minute: 0, second: 0, of: day.start)
         }
-    }
-}
-
-/// Formats the time at the fishing spot even when the visitor is planning from another time zone.
-///
-/// - Author: Stefan Bayne
-/// - Since: 2026-12-06
-extension TideDay {
-    static func clock(in timeZone: TimeZone) -> Date.FormatStyle {
-        var style = Date.FormatStyle(date: .omitted, time: .shortened)
-        style.timeZone = timeZone
-        return style
-    }
-
-    static func localDateTime(in timeZone: TimeZone) -> Date.FormatStyle {
-        var style = Date.FormatStyle(date: .abbreviated, time: .shortened)
-        style.timeZone = timeZone
-        return style
     }
 }

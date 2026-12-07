@@ -16,7 +16,7 @@ struct WaterNowUIModel {
     let readings: [Reading]
 
     init(observation: WaterObservation, timeZone: TimeZone) {
-        let dateStyle = TideDay.localDateTime(in: timeZone)
+        let dateStyle = ConditionsDateFormat.dateTime(in: timeZone)
         var readings: [Reading] = []
         if let temperature = observation.temperatureInFahrenheit {
             let value = temperature.value.formatted(.number.precision(.fractionLength(0...1)))
@@ -32,6 +32,14 @@ struct WaterNowUIModel {
                 title: String(localized: "Water level"),
                 value: String(localized: "\(value) ft MLLW"),
                 measuredAt: level.measuredAt.formatted(dateStyle)
+            ))
+        }
+        if let salinity = observation.salinity {
+            let value = salinity.value.formatted(.number.precision(.fractionLength(0...1)))
+            readings.append(Reading(
+                title: String(localized: "Salinity"),
+                value: String(localized: "\(value) PSU"),
+                measuredAt: salinity.measuredAt.formatted(dateStyle)
             ))
         }
         self.readings = readings

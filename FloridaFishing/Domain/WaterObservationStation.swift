@@ -5,4 +5,5 @@
 struct WaterObservationStation: Sendable {
     let id: String
     let name: String
+    let reportsSalinity: Bool
 }

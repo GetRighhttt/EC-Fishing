@@ -115,9 +115,7 @@ struct ConditionsCalendar: View {
     }
 
     private func localStyle(_ format: Date.FormatStyle) -> Date.FormatStyle {
-        var format = format
-        format.timeZone = timeZone
-        return format
+        ConditionsDateFormat.local(format, in: timeZone)
     }
 
     private func select(_ day: VisitDay) {

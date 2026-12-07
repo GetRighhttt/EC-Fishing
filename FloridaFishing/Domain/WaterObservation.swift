@@ -12,4 +12,5 @@ struct WaterObservation: Sendable {
 
     let levelInFeet: Reading?
     let temperatureInFahrenheit: Reading?
+    let salinity: Reading?
 }
