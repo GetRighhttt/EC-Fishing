@@ -27,6 +27,7 @@ struct SavedView: View {
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                .frame(maxWidth: 550)
             }
         }
         .foregroundStyle(colors.ink)

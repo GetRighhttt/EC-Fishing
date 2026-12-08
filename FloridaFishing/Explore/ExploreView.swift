@@ -20,27 +20,43 @@ struct ExploreView<MoreMenu: View>: View {
     private var colors: AtlasColors { AtlasColors(scheme: scheme) }
 
     var body: some View {
+        GeometryReader { viewport in
+            let showsMapAndResults = viewport.size.width >= 760
+            let showsMap = showsMapAndResults || !showList
+
+            Group {
+                if showsMapAndResults {
+                    wideExplore
+                } else {
+                    compactExplore
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onChange(of: model.query) { _, _ in reframeSearch(showMap: showsMap) }
+            .onChange(of: model.filter) { _, _ in reframeSearch(showMap: showsMap) }
+            .onChange(of: model.freeEntryOnly) { _, _ in reframeSearch(showMap: showsMap) }
+            .onChange(of: model.accessibleFishingOnly) { _, _ in reframeSearch(showMap: showsMap) }
+            .onChange(of: model.town) { _, _ in reframeSearch(showMap: showsMap) }
+            .onChange(of: model.region) { _, _ in reframeSearch(showMap: showsMap) }
+            .onChange(of: showsMap) { _, visible in reframeSearch(showMap: visible) }
+        }
+        .background(colors.paper)
+        .foregroundStyle(colors.ink)
+        .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: location.result) { _, fix in
+            guard let fix else { return }
+            let region = MKCoordinateRegion(center: fix.coordinate, latitudinalMeters: 4_000, longitudinalMeters: 4_000)
+            withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
+            location.clearResult()
+        }
+    }
+
+    private var compactExplore: some View {
         VStack(spacing: 0) {
             header
-            searchControls
-            if model.catalogFailed {
-                ContentUnavailableView {
-                    Label("Couldn’t load the fishing spots.", systemImage: "exclamationmark.circle")
-                } description: {
-                    Text("Give it another try.")
-                } actions: {
-                    Button("Try again") { model.reloadCatalog() }
-                }
-            } else if model.visibleSpots.isEmpty {
-                ContentUnavailableView {
-                    Label("No bites on this search.", systemImage: "magnifyingglass")
-                } description: {
-                    Text("Try another town or clear your filters.")
-                } actions: {
-                    if model.hasFilters {
-                        Button("Clear filters") { model.clearFilters() }
-                    }
-                }
+            searchControls(showsMapListButton: true)
+            if model.catalogFailed || model.visibleSpots.isEmpty {
+                emptyResults
             } else if showList {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -54,29 +70,77 @@ struct ExploreView<MoreMenu: View>: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
             } else {
-                ZStack(alignment: .topTrailing) {
-                    coastMap
-                    mapActions
-                }
+                mapWithActions
                 selectionShelf
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(colors.paper)
-        .foregroundStyle(colors.ink)
-        .toolbar(.hidden, for: .navigationBar)
-        .onChange(of: model.query) { _, _ in reframeSearch() }
-        .onChange(of: model.filter) { _, _ in reframeSearch() }
-        .onChange(of: model.freeEntryOnly) { _, _ in reframeSearch() }
-        .onChange(of: model.accessibleFishingOnly) { _, _ in reframeSearch() }
-        .onChange(of: model.town) { _, _ in reframeSearch() }
-        .onChange(of: model.region) { _, _ in reframeSearch() }
-        .onChange(of: showList) { _, _ in reframeSearch() }
-        .onChange(of: location.result) { _, fix in
-            guard let fix else { return }
-            let region = MKCoordinateRegion(center: fix.coordinate, latitudinalMeters: 4_000, longitudinalMeters: 4_000)
-            withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
-            location.clearResult()
+    }
+
+    private var wideExplore: some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 0) {
+                header
+                ScrollView {
+                    searchControls(showsMapListButton: false)
+                    if model.catalogFailed || model.visibleSpots.isEmpty {
+                        emptyResults
+                    } else {
+                        Divider().overlay(colors.line)
+                        mapResults
+                    }
+                }
+                .scrollDismissesKeyboard(.interactively)
+                if !model.catalogFailed, !model.visibleSpots.isEmpty, !searchFocused {
+                    Divider().overlay(colors.line)
+                    selectionShelf
+                }
+            }
+            .frame(width: 360)
+
+            Rectangle().fill(colors.line).frame(width: 1)
+            mapWithActions
+        }
+    }
+
+    private var mapResults: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(model.visibleSpots) { spot in
+                let selected = model.selectedID == spot.id
+                Button {
+                    selectMapSpot(spot)
+                    let region = MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 6_000, longitudinalMeters: 6_000)
+                    withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
+                } label: {
+                    SpotRow(spot: spot, showsDisclosure: false)
+                        .padding(.horizontal, 16)
+                        .background(selected ? colors.soft : .clear)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                Divider().padding(.leading, 16)
+            }
+        }
+    }
+
+    @ViewBuilder private var emptyResults: some View {
+        if model.catalogFailed {
+            ContentUnavailableView {
+                Label("Couldn’t load the fishing spots.", systemImage: "exclamationmark.circle")
+            } description: {
+                Text("Give it another try.")
+            } actions: {
+                Button("Try again") { model.reloadCatalog() }
+            }
+        } else {
+            ContentUnavailableView {
+                Label("No bites on this search.", systemImage: "magnifyingglass")
+            } description: {
+                Text("Try another town or clear your filters.")
+            } actions: {
+                if model.hasFilters {
+                    Button("Clear filters") { model.clearFilters() }
+                }
+            }
         }
     }
 
@@ -133,7 +197,7 @@ struct ExploreView<MoreMenu: View>: View {
         }
     }
 
-    private var searchControls: some View {
+    private func searchControls(showsMapListButton: Bool) -> some View {
         VStack(spacing: 7) {
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass")
@@ -160,7 +224,7 @@ struct ExploreView<MoreMenu: View>: View {
                     townMenu.fixedSize(horizontal: true, vertical: false)
                     accessMenu.fixedSize(horizontal: true, vertical: false)
                     Spacer(minLength: 0)
-                    mapListButton.fixedSize(horizontal: true, vertical: false)
+                    if showsMapListButton { mapListButton.fixedSize(horizontal: true, vertical: false) }
                 }
 
                 VStack(alignment: .leading, spacing: 0) {
@@ -168,7 +232,7 @@ struct ExploreView<MoreMenu: View>: View {
                     HStack(spacing: 8) {
                         accessMenu
                         Spacer(minLength: 0)
-                        mapListButton
+                        if showsMapListButton { mapListButton }
                     }
                 }
             }
@@ -266,14 +330,20 @@ struct ExploreView<MoreMenu: View>: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 
+    private var mapWithActions: some View {
+        ZStack(alignment: .topTrailing) {
+            coastMap
+            mapActions
+        }
+    }
+
     private var coastMap: some View {
         Map(position: $mapPosition) {
             ForEach(model.visibleSpots) { spot in
                 Annotation(spot.name, coordinate: spot.coordinate, anchor: .bottom) {
                     let selected = model.selectedID == spot.id
                     Button {
-                        searchFocused = false
-                        withAnimation(reduceMotion ? nil : .spotSelection) { model.selectedID = spot.id }
+                        selectMapSpot(spot)
                     } label: {
                         Image(systemName: spot.access == .pier ? "water.waves" : "figure.walk")
                             .font(.caption.weight(.heavy))
@@ -393,14 +463,20 @@ struct ExploreView<MoreMenu: View>: View {
             if let spot = model.selectedSpot {
                 NavigationLink(value: spot) { SpotRow(spot: spot, showsVisitInfo: true) }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("selectedSpotDetails")
             }
         }
         .padding(.horizontal, 16)
         .background(colors.paper)
     }
 
-    private func reframeSearch() {
-        guard !showList else { return }
+    private func selectMapSpot(_ spot: SpotUIModel) {
+        searchFocused = false
+        withAnimation(reduceMotion ? nil : .spotSelection) { model.selectedID = spot.id }
+    }
+
+    private func reframeSearch(showMap: Bool) {
+        guard showMap else { return }
         let spots = model.visibleSpots
         let region: MKCoordinateRegion
         if spots.count == 1, let spot = spots.first {

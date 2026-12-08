@@ -7,6 +7,7 @@ import SwiftUI
 struct SpotRow: View {
     let spot: SpotUIModel
     var showsVisitInfo = false
+    var showsDisclosure = true
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -39,10 +40,12 @@ struct SpotRow: View {
                 }
             }
             Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(colors.muted)
-                .accessibilityHidden(true)
+            if showsDisclosure {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(colors.muted)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.vertical, 9)
         .frame(minHeight: 51)

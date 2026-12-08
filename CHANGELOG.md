@@ -1,7 +1,17 @@
 # EC Fishing changelog
 
-## iPhone 1.2 release candidate
+## 1.3 · Unreleased
 
+- Browse 46 public shore and pier spots across eight Florida coastal regions. This update adds twelve spots from the Nature Coast and Tampa Bay to the Keys and Atlantic coast.
+- Use EC Fishing on iPad in portrait or landscape. Wide windows show the spot list and map side by side.
+- Use **Access** in Explore to filter for free entry, verified accessible fishing, or both.
+- On iPhone, open public spots from Spotlight or use **Saved Spot Directions** in Shortcuts to open a saved spot’s parking preview.
+- The intro shows how to use Access, read high and low tide on an example chart, and go from parking to a fishing spot. It also covers choosing an arrival time and sharing a visit plan.
+
+## iPhone 1.2 · December 7, 2026
+
+- Browse 34 spots across eight coastal regions and filter by region or town.
+- Check up to five days of hourly weather and tides. View satellite imagery, separate fishing and parking pins, and Look Around where available.
 - Choose an arrival time and share a visit plan with available weather, tides, parking, hours, fees, and access details.
 - Check recent NOAA water level and temperature at supported spots, and salinity where the station reports it.
 - Take the intro on first launch or replay it from Help in Explore.

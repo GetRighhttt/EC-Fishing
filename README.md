@@ -2,9 +2,8 @@
 
 A native app for finding public pier and shore fishing in Florida. Pick a spot, check access rules and local conditions, and get directions to its parking area.
 
-- iPhone 1.0 is live and covers ten Northwest Florida spots from Navarre to South Walton. [View on the U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
-- iPhone 1.2 (5) is the release candidate in TestFlight and App Store Connect. It expands the catalog to 34 spots along the Gulf coast, through the Keys, and up the Atlantic coast to Jacksonville. [Release status](docs/RELEASES.md)
-- Android 1.2 (version code 2) uses the same 34-spot catalog as iPhone 1.2. The local build includes the five-day conditions calendar, visit planning, and NOAA water readings. [Android setup](Android/README.md)
+- iPhone 1.2 went live in the U.S. App Store on December 7, 2026. It has 34 spots along the Gulf Coast, through the Keys, and up the Atlantic coast to Jacksonville. [View on the U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
+- The 1.3 update is in development on iPhone, iPad, and Android. It adds twelve fishing spots and brings the catalog to 46. On iPad, Explore shows the map and results side by side in wide windows. [Changelog](CHANGELOG.md) · [Android setup](Android/README.md)
 
 ## Screenshots and demos
 
@@ -69,7 +68,7 @@ git clone https://github.com/GetRighhttt/EC-Fishing.git
 cd EC-Fishing
 ```
 
-- **iPhone:** Open `FloridaFishing.xcodeproj`, select the `FloridaFishing` scheme, and run on iOS 17 or later. Select a development team when running on a physical iPhone.
+- **iPhone and iPad:** Open `FloridaFishing.xcodeproj`, select the `FloridaFishing` scheme, and run on iOS or iPadOS 17 or later. Select a development team when running on a physical device.
 - **Android:** Open `Android/` in Android Studio with JDK 21 and Android SDK 37. Run the `app` configuration on Android 8.0 or later. See the [Android setup](Android/README.md).
 
 The bundled spot catalog works offline. Live maps, conditions, and directions need an internet connection.
@@ -87,7 +86,7 @@ The original Android build ran on a Galaxy S21 FE. Android’s conditions tests 
 
 ## Documentation and releases
 
-- [Changelog](CHANGELOG.md) records what shipped in 1.0 and what’s in the 1.2 release candidate.
+- [Changelog](CHANGELOG.md) records changes through 1.3.
 - [Release guide](docs/RELEASES.md) covers version numbers, TestFlight, App Store updates, and GitHub releases.
 - [Project docs](docs/README.md) link to product decisions, App Store materials, support, and privacy.
 
