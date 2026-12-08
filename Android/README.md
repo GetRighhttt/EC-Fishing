@@ -1,6 +1,6 @@
 # EC Fishing for Android
 
-EC Fishing 1.2 (version code 2) covers 34 public pier and shore fishing spots across eight regions of Florida. Explore starts on the map. Browse by region, choose a town, or search for a spot. Saved access and parking details are available offline.
+EC Fishing 1.3 (version code 3) covers 46 public pier and shore fishing spots across eight regions of Florida. Explore starts on the map. Browse by region, choose a town, or search for a spot. Use Access to filter for free entry and verified accessible fishing. Saved access and parking details are available offline.
 
 Choose from five dates to see the hourly forecast. Spots with a listed tide station also show predictions for the selected date. **Plan a visit** shows conditions for an arrival time and lets you share the plan. **Water now** shows recent NOAA measurements at supported spots.
 
