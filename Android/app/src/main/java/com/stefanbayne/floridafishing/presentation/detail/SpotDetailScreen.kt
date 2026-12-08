@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import com.stefanbayne.floridafishing.R
@@ -61,7 +62,7 @@ fun SpotDetailScreen(
 ) {
     val colors = AtlasTheme.colors
     val model = viewModel<SpotDetailViewModel>(viewModelStoreOwner = owner, key = spot.id) {
-        SpotDetailViewModel(spot, conditions)
+        SpotDetailViewModel(spot, conditions, savedState = createSavedStateHandle())
     }
     val state by model.uiState.collectAsStateWithLifecycle()
     val view = LocalView.current

@@ -17,6 +17,8 @@ struct SpotCatalog {
         let directionsQuery: String
         let parkingCoordinate: CoordinateRecord?
         let fees: String
+        let hasFreeEntry: Bool?
+        let hasAccessibleFishingArea: Bool?
         let hours: String
         let license: String
         let licenseCovered: Bool
@@ -56,7 +58,8 @@ struct SpotCatalog {
                 id: id, name: name, town: town, region: region ?? .northwestFlorida, access: access,
                 coordinate: .init(latitude: latitude, longitude: longitude),
                 parking: parking, directionsQuery: directionsQuery, parkingCoordinate: parkingCoordinate?.coordinate,
-                fees: fees, hours: hours,
+                fees: fees, hasFreeEntry: hasFreeEntry ?? false,
+                hasAccessibleFishingArea: hasAccessibleFishingArea ?? false, hours: hours,
                 license: license, licenseCovered: licenseCovered, accessNote: accessNote,
                 sources: sources, checkedOn: checkedOn,
                 tideStation: tideStation.map { .init(id: $0.id, name: $0.name, hourly: $0.hourly) },

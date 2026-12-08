@@ -4,6 +4,12 @@
     <string name="explore_town">Town filter</string>
     <string name="explore_all_regions">All regions</string>
     <string name="explore_all_towns">All towns</string>
+    <string name="explore_access">Access</string>
+    <string name="explore_access_filters">Fishing access filters</string>
+    <string name="explore_access_free_entry">Free entry</string>
+    <string name="explore_access_accessible_fishing">Accessible fishing</string>
+    <string name="explore_access_both">Free entry and accessible fishing</string>
+    <string name="explore_access_any">Any</string>
     <string name="explore_standard">Standard</string>
     <string name="explore_satellite">Satellite</string>
     <string name="explore_map_style">Map style</string>

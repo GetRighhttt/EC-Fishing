@@ -17,9 +17,9 @@ enum WalkthroughPage: Int, CaseIterable {
 
     var detail: LocalizedStringKey {
         switch self {
-        case .spots: "Explore public piers and shore spots on the map or list. Search by town or spot name."
-        case .conditions: "Open a spot to check weather and alerts. See tide predictions where available."
-        case .parking: "See where to park, open directions, and save spots for your next trip."
+        case .spots: "Find public piers and shore spots. Use Access to filter for free entry or accessible fishing."
+        case .conditions: "Check weather and alerts before you go. At supported spots, see predicted tides and recent water readings."
+        case .parking: "See where to park, pick an arrival time, and share your visit plan. Save spots for your next trip."
         }
     }
 }

@@ -45,6 +45,7 @@ import com.stefanbayne.floridafishing.presentation.saved.SavedScreen
 import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
 import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
+import com.stefanbayne.floridafishing.presentation.theme.FishingProgress
 
 /**
  * Keeps each tab's destination and opens Help and About over Explore.
@@ -102,6 +103,13 @@ internal fun AtlasApp(
 
     Box(Modifier.fillMaxSize().background(colors.paper)) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (state.catalog == ExploreUiState.CatalogUiState.Loading && (spotId != null || directionsId != null)) {
+                FishingProgress(
+                    stringResource(R.string.loading_catalog),
+                    modifier = Modifier.align(Alignment.Center),
+                )
+                return@Box
+            }
             val destination = when {
                 directionsSpot != null -> AtlasDestination.Directions(activeTab, directionsSpot)
                 spot != null -> AtlasDestination.Detail(activeTab, spot)

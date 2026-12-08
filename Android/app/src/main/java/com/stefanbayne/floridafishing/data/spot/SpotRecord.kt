@@ -20,6 +20,8 @@ internal data class SpotRecord(
     val directionsQuery: String,
     val parkingCoordinate: Coordinate?,
     val fees: String,
+    val hasFreeEntry: Boolean,
+    val hasAccessibleFishingArea: Boolean,
     val hours: String,
     val license: String,
     val licenseCovered: Boolean,
@@ -50,6 +52,8 @@ internal data class SpotRecord(
                     Coordinate(it.getDouble("latitude"), it.getDouble("longitude"))
                 },
                 fees = getString("fees"),
+                hasFreeEntry = opt("hasFreeEntry") == true,
+                hasAccessibleFishingArea = opt("hasAccessibleFishingArea") == true,
                 hours = getString("hours"),
                 license = getString("license"),
                 licenseCovered = getBoolean("licenseCovered"),

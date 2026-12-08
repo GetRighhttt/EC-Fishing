@@ -30,6 +30,8 @@ data class SpotUiModel(
     val region: FishingSpot.Region = FishingSpot.Region.NORTHWEST_FLORIDA,
     val parkingCoordinate: FishingSpot.Coordinate? = null,
     val waterStation: FishingSpot.WaterStation? = null,
+    val hasFreeEntry: Boolean = false,
+    val hasAccessibleFishingArea: Boolean = false,
 ) {
     val timeZone: ZoneId get() = region.timeZone
     val accessTitle: String get() = access.title

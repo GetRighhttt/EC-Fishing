@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 
 /// Shares the on-device catalog and saved spots between app tabs.
@@ -7,6 +8,10 @@ import SwiftUI
 @main
 struct FloridaFishingApp: App {
     @State private var model = ExploreViewModel()
+
+    init() {
+        FishingAppShortcuts.updateAppShortcutParameters()
+    }
 
     var body: some Scene {
         WindowGroup {

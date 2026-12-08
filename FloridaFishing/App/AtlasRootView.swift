@@ -1,3 +1,4 @@
+import CoreSpotlight
 import SwiftUI
 
 /// Applies the saved appearance and hands off from the system launch screen.
@@ -21,9 +22,15 @@ struct AtlasRootView: View {
 
     private enum Tab: Hashable { case explore, saved }
 
+    private struct SavedSpotDirections: Hashable {
+        let spot: SpotUIModel
+    }
+
     let model: ExploreViewModel
 
     @State private var selectedTab = Tab.explore
+    @State private var explorePath: [SpotUIModel] = []
+    @State private var savedPath = NavigationPath()
     @State private var walkthrough = WalkthroughViewModel()
     @State private var showAbout = false
     @State private var showIntroHelp = false
@@ -31,6 +38,11 @@ struct AtlasRootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showSplash = true
     @State private var markSettled = false
+
+    private var readySpotDestination: SpotLaunchRequest.Destination? {
+        guard !showSplash, walkthrough.state.presentation != .firstLaunch, !model.catalogFailed else { return nil }
+        return SpotLaunchRequest.shared.destination
+    }
 
     var body: some View {
         Group {
@@ -52,6 +64,18 @@ struct AtlasRootView: View {
         }
         .modifier(AtlasTint())
         .preferredColorScheme(appearance.colorScheme)
+        .task(id: model.catalogFailed) {
+            guard !model.catalogFailed else { return }
+            await SpotSearchIndex.update(spots: model.spots)
+        }
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            if let id = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String {
+                SpotLaunchRequest.shared.destination = .details(id)
+            }
+        }
+        .onChange(of: readySpotDestination, initial: true) { _, destination in
+            if let destination { openSpotDestination(destination) }
+        }
         .task {
             guard showSplash else { return }
             if reduceMotion {
@@ -68,9 +92,31 @@ struct AtlasRootView: View {
         }
     }
 
+    private func openSpotDestination(_ destination: SpotLaunchRequest.Destination) {
+        SpotLaunchRequest.shared.destination = nil
+
+        switch destination {
+        case .details(let id):
+            guard let spot = model.spots.first(where: { $0.id == id }) else { return }
+            selectedTab = .explore
+            explorePath = [spot]
+        case .savedDirections(let id):
+            guard let spot = model.savedSpots.first(where: { $0.id == id }) else { return }
+            selectedTab = .saved
+            var path = NavigationPath()
+            path.append(spot)
+            path.append(SavedSpotDirections(spot: spot))
+            savedPath = path
+        }
+
+        showAbout = false
+        showIntroHelp = false
+        walkthrough.endReplay()
+    }
+
     private var tabs: some View {
         TabView(selection: $selectedTab) {
-            NavigationStack {
+            NavigationStack(path: $explorePath) {
                 ExploreView(model: model, onHelp: { showIntroHelp = true }) {
                     Menu("Appearance", systemImage: "circle.lefthalf.filled") {
                         Picker("Appearance", selection: $appearance) {
@@ -99,10 +145,13 @@ struct AtlasRootView: View {
             .tabItem { Label("Explore", systemImage: "map") }
             .tag(Tab.explore)
 
-            NavigationStack {
+            NavigationStack(path: $savedPath) {
                 SavedView(model: model) { selectedTab = .explore }
                     .navigationDestination(for: SpotUIModel.self) { spot in
                         SpotDetailView(spot: spot, explore: model)
+                    }
+                    .navigationDestination(for: SavedSpotDirections.self) { destination in
+                        SpotDirectionsView(spot: destination.spot)
                     }
             }
             .tabItem { Label("Saved", systemImage: "bookmark") }

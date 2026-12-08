@@ -9,19 +9,22 @@ extension Animation {
     fileprivate static let walkthroughItem = spring(response: 0.46, dampingFraction: 0.75)
     fileprivate static let walkthroughChartItem = walkthroughItem.speed(0.65)
     fileprivate static let walkthroughTrace = easeOut(duration: 1.15).delay(0.16)
+    fileprivate static let walkthroughFill = easeOut(duration: 0.65).delay(0.53)
 }
 
 /// Staggers the chart badges while the line draws across the page.
 enum WalkthroughChartBadge {
-    case weather, alerts, tides, parking, saved
+    case weather, alerts, highTide, lowTide, parking, fishingSpot, share
 
     fileprivate var delay: Double {
         switch self {
         case .weather: 0.24
         case .alerts: 0.44
-        case .tides: 0.76
-        case .parking: 0.28
-        case .saved: 0.88
+        case .highTide: 0.50
+        case .lowTide: 0.79
+        case .parking: 0.12
+        case .fishingSpot: 1.18
+        case .share: 1.30
         }
     }
 }
@@ -38,11 +41,16 @@ extension View {
     func walkthroughBob(active: Bool) -> some View {
         modifier(WalkthroughBob(active: active))
     }
+
+    func walkthroughArtworkFade(active: Bool) -> some View {
+        modifier(WalkthroughEntrance(active: active, animation: .walkthroughFill, moves: false))
+    }
 }
 
 private struct WalkthroughEntrance: ViewModifier {
     let active: Bool
     let animation: Animation
+    var moves = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
 
@@ -51,8 +59,8 @@ private struct WalkthroughEntrance: ViewModifier {
         let visible = !animates || revealed
         content
             .opacity(visible ? 1 : 0)
-            .offset(y: visible ? 0 : 15)
-            .rotationEffect(.degrees(visible ? 0 : -4))
+            .offset(y: visible || !moves ? 0 : 15)
+            .rotationEffect(.degrees(visible || !moves ? 0 : -4))
             .task(id: animates) {
                 revealed = false
                 if animates {

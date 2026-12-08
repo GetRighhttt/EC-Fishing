@@ -17,6 +17,8 @@ struct SpotUIModel: Identifiable, Hashable {
     let directionsQuery: String
     let parkingCoordinate: FishingSpot.Coordinate?
     let fees: String
+    let hasFreeEntry: Bool
+    let hasAccessibleFishingArea: Bool
     let hours: String
     let license: String
     let licenseCovered: Bool
@@ -39,6 +41,8 @@ struct SpotUIModel: Identifiable, Hashable {
         directionsQuery = spot.directionsQuery
         parkingCoordinate = spot.parkingCoordinate
         fees = spot.fees
+        hasFreeEntry = spot.hasFreeEntry
+        hasAccessibleFishingArea = spot.hasAccessibleFishingArea
         hours = spot.hours
         license = spot.license
         licenseCovered = spot.licenseCovered

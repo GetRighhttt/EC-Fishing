@@ -1,5 +1,6 @@
 package com.stefanbayne.floridafishing.presentation.detail
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
@@ -34,13 +35,22 @@ internal class SpotDetailViewModel(
     private val spot: SpotUiModel,
     private val repository: ConditionsRepository,
     private val clock: Clock = Clock.systemUTC(),
+    private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
     private val zone = spot.timeZone
     private val formatter = SpotConditionsFormatter(zone)
     private val firstDate = LocalDate.now(clock.withZone(zone))
     private val timing = VisitPlanTiming(firstDate, zone)
     private val days = timing.dates.map(formatter::day)
-    private val screen = MutableStateFlow(SpotDetailUiState(days, days.first()))
+    private var planStart = clock.instant()
+    private var arrival = savedState.get<Long>("arrival")?.let(Instant::ofEpochMilli)?.let { restored ->
+        timing.clamp(restored, planStart)
+    }
+    private val restoredDay = arrival?.atZone(zone)?.toLocalDate()?.toEpochDay()
+        ?: savedState.get<Long>("selectedDay")
+    private val screen = MutableStateFlow(
+        SpotDetailUiState(days, days.firstOrNull { it.date.toEpochDay() == restoredDay } ?: days.first()),
+    )
     val uiState = screen.asStateFlow()
     val nwsUrl = "https://forecast.weather.gov/MapClick.php?lat=${spot.latitude}&lon=${spot.longitude}"
     val tideUrl = spot.tideStation?.let { "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=${it.id}" }
@@ -55,8 +65,6 @@ internal class SpotDetailViewModel(
     private var forecast: ConditionsLoad<SpotForecast> = ConditionsLoad.Loading
     private var tides: ConditionsLoad<TideDay> = ConditionsLoad.Loading
     private val tideDays = mutableMapOf<LocalDate, TideDay>()
-    private var planStart = clock.instant()
-    private var arrival: Instant? = null
 
     private var weatherJob: Job? = null
     private var alertsJob: Job? = null
@@ -72,6 +80,7 @@ internal class SpotDetailViewModel(
 
     fun selectDay(day: SpotDetailUiState.Day) {
         if (day == screen.value.selectedDay || day !in days) return
+        savedState["selectedDay"] = day.date.toEpochDay()
         screen.update { it.copy(selectedDay = day) }
         loadTides()
     }
@@ -83,12 +92,14 @@ internal class SpotDetailViewModel(
 
     fun closePlan() {
         arrival = null
+        savedState.remove<Long>("arrival")
         screen.update { it.copy(plan = null) }
     }
 
     fun setArrival(date: LocalDate, time: LocalTime) {
         val selected = timing.arrival(date, time, planStart)
         arrival = selected
+        savedState["arrival"] = selected.toEpochMilli()
         val day = days.first { it.date == selected.atZone(zone).toLocalDate() }
         if (day == screen.value.selectedDay) publishConditions() else selectDay(day)
     }

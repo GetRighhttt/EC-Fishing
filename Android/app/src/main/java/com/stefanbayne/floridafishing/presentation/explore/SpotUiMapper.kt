@@ -31,6 +31,8 @@ internal fun FishingSpot.toUi(): SpotUiModel = SpotUiModel(
         .build()
         .toString(),
     fees = fees,
+    hasFreeEntry = hasFreeEntry,
+    hasAccessibleFishingArea = hasAccessibleFishingArea,
     hours = hours,
     license = license,
     licenseCovered = licenseCovered,

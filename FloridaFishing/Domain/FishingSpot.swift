@@ -62,6 +62,8 @@ struct FishingSpot: Identifiable, Sendable {
     let directionsQuery: String
     let parkingCoordinate: Coordinate?
     let fees: String
+    let hasFreeEntry: Bool
+    let hasAccessibleFishingArea: Bool
     let hours: String
     let license: String
     let licenseCovered: Bool

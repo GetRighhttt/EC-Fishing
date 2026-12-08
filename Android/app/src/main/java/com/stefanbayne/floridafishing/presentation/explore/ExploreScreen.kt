@@ -60,9 +60,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -119,7 +122,10 @@ internal fun ExploreScreen(
 
     Column(Modifier.fillMaxSize().imePadding().background(colors.paper)) {
         ExploreHeader(state, { focus.clearFocus(); model.selectRegion(it) }, headerActions)
-        SearchControls(state, searchFocus, showList, model::updateQuery, model::selectFilter, model::selectTown, ::toggleList)
+        SearchControls(
+            state, searchFocus, showList, model::updateQuery, model::selectFilter, model::selectTown,
+            model::setFreeEntryOnly, model::setAccessibleFishingOnly, ::toggleList,
+        )
         when {
             state.catalog == ExploreUiState.CatalogUiState.Loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -136,7 +142,7 @@ internal fun ExploreScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     ExploreStatus(
                         AtlasSymbol.SEARCH, R.string.search_empty, R.string.search_empty_description,
-                        R.string.clear_filters.takeIf { state.town != null || state.filter != ExploreFilter.ALL },
+                        R.string.clear_filters.takeIf { state.hasFilters },
                     ) { model.clearFilters() }
                 }
             }
@@ -283,6 +289,8 @@ private fun SearchControls(
     onQuery: (String) -> Unit,
     onFilter: (ExploreFilter) -> Unit,
     onTown: (String?) -> Unit,
+    onFreeEntry: (Boolean) -> Unit,
+    onAccessibleFishing: (Boolean) -> Unit,
     onToggleList: () -> Unit,
 ) {
     val colors = AtlasTheme.colors
@@ -324,11 +332,16 @@ private fun SearchControls(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             ExplorePicker(
                 stringResource(R.string.explore_town), state.town, state.towns, stringResource(R.string.explore_all_towns),
                 title = { it }, onSelect = { focus.clearFocus(); onTown(it) }, modifier = Modifier.weight(1f),
             )
+            AccessFilterMenu(state, onFreeEntry, onAccessibleFishing)
             Box(
                 Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).clickable(role = Role.Button, onClick = onToggleList),
                 contentAlignment = Alignment.Center,
@@ -365,6 +378,55 @@ private fun SearchControls(
             }
         }
     }
+}
+
+@Composable
+private fun AccessFilterMenu(
+    state: ExploreUiState,
+    onFreeEntry: (Boolean) -> Unit,
+    onAccessibleFishing: (Boolean) -> Unit,
+) {
+    val colors = AtlasTheme.colors
+    val focus = LocalFocusManager.current
+    val active = state.freeEntryOnly || state.accessibleFishingOnly
+    val label = stringResource(R.string.explore_access_filters)
+    val summary = stringResource(when {
+        state.freeEntryOnly && state.accessibleFishingOnly -> R.string.explore_access_both
+        state.freeEntryOnly -> R.string.explore_access_free_entry
+        state.accessibleFishingOnly -> R.string.explore_access_accessible_fishing
+        else -> R.string.explore_access_any
+    })
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .clickable(role = Role.Button) { focus.clearFocus(); expanded = true }
+                .semantics { contentDescription = label; stateDescription = summary },
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (active) AtlasIcon(AtlasSymbol.CHECK, Modifier.size(12.dp), tint = colors.accent)
+            Text(
+                stringResource(R.string.explore_access),
+                color = colors.accent, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+            )
+            AtlasIcon(AtlasSymbol.CHEVRON, Modifier.size(10.dp).rotate(90f))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, containerColor = colors.paper) {
+            AccessFilterOption(R.string.explore_access_free_entry, state.freeEntryOnly, onFreeEntry)
+            AccessFilterOption(R.string.explore_access_accessible_fishing, state.accessibleFishingOnly, onAccessibleFishing)
+        }
+    }
+}
+
+@Composable
+private fun AccessFilterOption(title: Int, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(title), color = AtlasTheme.colors.ink, fontSize = 15.sp) },
+        onClick = { onCheckedChange(!checked) },
+        modifier = Modifier.semantics { role = Role.Checkbox; toggleableState = ToggleableState(checked) },
+        trailingIcon = { if (checked) AtlasIcon(AtlasSymbol.CHECK) },
+    )
 }
 
 @Composable

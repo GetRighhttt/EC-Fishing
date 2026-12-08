@@ -24,6 +24,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
                     catalog = BundledSpotCatalog(context.assets),
                     preferences = DeviceSpotPreferences(preferences),
                     location = DeviceSpotLocation(context),
+                    savedState = createSavedStateHandle(),
                 )
             }
         }

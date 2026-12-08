@@ -10,6 +10,8 @@ import Observation
 final class ExploreViewModel {
     var query = "" { didSet { updateSelection() } }
     var filter = ExploreSearch.Filter.all { didSet { updateSelection() } }
+    var freeEntryOnly = false { didSet { updateSelection() } }
+    var accessibleFishingOnly = false { didSet { updateSelection() } }
     var town: String? { didSet { updateSelection() } }
     private(set) var region: FishingSpot.Region? = .northwestFlorida
     var selectedID: String?
@@ -26,7 +28,8 @@ final class ExploreViewModel {
     }
 
     private var search: ExploreSearch {
-        ExploreSearch(query: query, filter: filter, town: town, region: region)
+        ExploreSearch(query: query, filter: filter, freeEntryOnly: freeEntryOnly,
+                      accessibleFishingOnly: accessibleFishingOnly, town: town, region: region)
     }
 
     var visibleSpots: [SpotUIModel] { search.matches(in: spots) }
@@ -38,6 +41,8 @@ final class ExploreViewModel {
     func clearFilters() {
         town = nil
         filter = .all
+        freeEntryOnly = false
+        accessibleFishingOnly = false
     }
 
     func selectRegion(_ region: FishingSpot.Region?) {

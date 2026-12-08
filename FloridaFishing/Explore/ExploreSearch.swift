@@ -16,11 +16,13 @@ struct ExploreSearch {
 
     let query: String
     let filter: Filter
+    let freeEntryOnly: Bool
+    let accessibleFishingOnly: Bool
     let town: String?
     let region: FishingSpot.Region?
 
     var isSearching: Bool { query.contains { !$0.isWhitespace } }
-    var hasFilters: Bool { town != nil || filter != .all }
+    var hasFilters: Bool { town != nil || filter != .all || freeEntryOnly || accessibleFishingOnly }
     var regionTitle: String { isSearching ? "All regions" : region?.title ?? "All regions" }
 
     func matches(in spots: [SpotUIModel]) -> [SpotUIModel] {
@@ -30,6 +32,8 @@ struct ExploreSearch {
                 .joined(separator: " ")
             return (town == nil || spot.town == town)
                 && matchesFilter(spot)
+                && (!freeEntryOnly || spot.hasFreeEntry)
+                && (!accessibleFishingOnly || spot.hasAccessibleFishingArea)
                 && words.allSatisfy { searchable.localizedStandardContains($0) }
         }
     }

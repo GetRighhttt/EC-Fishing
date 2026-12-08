@@ -27,6 +27,8 @@ data class FishingSpot(
     val checkedOn: String,
     val tideStation: TideStation?,
     val waterStation: WaterStation?,
+    val hasFreeEntry: Boolean = false,
+    val hasAccessibleFishingArea: Boolean = false,
 ) {
     data class Coordinate(val latitude: Double, val longitude: Double)
 

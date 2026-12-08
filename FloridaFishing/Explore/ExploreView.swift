@@ -68,6 +68,8 @@ struct ExploreView<AppearanceButton: View>: View {
         .toolbar(.hidden, for: .navigationBar)
         .onChange(of: model.query) { _, _ in reframeSearch() }
         .onChange(of: model.filter) { _, _ in reframeSearch() }
+        .onChange(of: model.freeEntryOnly) { _, _ in reframeSearch() }
+        .onChange(of: model.accessibleFishingOnly) { _, _ in reframeSearch() }
         .onChange(of: model.town) { _, _ in reframeSearch() }
         .onChange(of: model.region) { _, _ in reframeSearch() }
         .onChange(of: showList) { _, _ in reframeSearch() }
@@ -166,18 +168,24 @@ struct ExploreView<AppearanceButton: View>: View {
             .foregroundStyle(colors.ink)
             .background(colors.soft, in: RoundedRectangle(cornerRadius: 12))
 
-            HStack(spacing: 5) {
-                townMenu
-                Spacer(minLength: 4)
-                Button(showList ? "Map" : "List") {
-                    showList.toggle()
-                    searchFocused = false
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    townMenu.fixedSize(horizontal: true, vertical: false)
+                    accessMenu.fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                    mapListButton.fixedSize(horizontal: true, vertical: false)
                 }
-                .font(.subheadline.weight(.semibold))
-                .frame(minWidth: 44, minHeight: 44)
-                .foregroundStyle(colors.accent)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    townMenu
+                    HStack(spacing: 8) {
+                        accessMenu
+                        Spacer(minLength: 0)
+                        mapListButton
+                    }
+                }
             }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             ViewThatFits(in: .horizontal) {
                 filterBar
@@ -208,6 +216,48 @@ struct ExploreView<AppearanceButton: View>: View {
         }
         .accessibilityLabel("Town filter")
         .accessibilityValue(model.town ?? "All towns")
+    }
+
+    private var accessMenu: some View {
+        let active = model.freeEntryOnly || model.accessibleFishingOnly
+        return Menu {
+            Toggle("Free entry", isOn: $model.freeEntryOnly)
+            Toggle("Accessible fishing", isOn: $model.accessibleFishingOnly)
+        } label: {
+            HStack(spacing: 5) {
+                if active {
+                    Image(systemName: "checkmark.circle.fill").accessibilityHidden(true)
+                }
+                Text("Access")
+                Image(systemName: "chevron.down").accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(colors.accent)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Fishing access filters")
+        .accessibilityValue(accessFilterSummary)
+    }
+
+    private var accessFilterSummary: String {
+        switch (model.freeEntryOnly, model.accessibleFishingOnly) {
+        case (true, true): "Free entry and accessible fishing"
+        case (true, false): "Free entry"
+        case (false, true): "Accessible fishing"
+        case (false, false): "Any"
+        }
+    }
+
+    private var mapListButton: some View {
+        Button(showList ? "Map" : "List") {
+            showList.toggle()
+            searchFocused = false
+        }
+        .buttonStyle(.plain)
+        .font(.subheadline.weight(.semibold))
+        .frame(minWidth: 44, minHeight: 44)
+        .foregroundStyle(colors.accent)
     }
 
     private var filterBar: some View {

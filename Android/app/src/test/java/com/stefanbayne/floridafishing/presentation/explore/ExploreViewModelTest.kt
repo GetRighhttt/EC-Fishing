@@ -1,5 +1,6 @@
 package com.stefanbayne.floridafishing.presentation.explore
 
+import androidx.lifecycle.SavedStateHandle
 import com.stefanbayne.floridafishing.domain.location.SpotLocationSource
 import com.stefanbayne.floridafishing.domain.spot.FishingSpot
 import com.stefanbayne.floridafishing.domain.spot.SpotCatalog
@@ -13,6 +14,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -82,7 +84,41 @@ class ExploreViewModelTest {
         assertTrue(model.state.value.satellite)
     }
 
-    private fun withModel(check: (ExploreViewModel, SpotPreferences) -> Unit) = runTest {
+    @Test
+    fun `verified access filters combine with search and stay in saved state until cleared`() {
+        val accessibleShore = keys.copy(hasFreeEntry = true, hasAccessibleFishingArea = true)
+        val freePier = keys.copy(id = "keys-pier", access = FishingSpot.Access.PIER, hasFreeEntry = true)
+        val savedState = SavedStateHandle(mapOf("accessibleFishingOnly" to true))
+
+        withModel(listOf(island, accessibleShore, freePier), savedState) { model, _ ->
+            model.selectRegion(null)
+            assertEquals(listOf(accessibleShore.id), model.state.value.visibleSpots.map { it.id })
+            assertTrue(model.state.value.hasFilters)
+
+            model.setFreeEntryOnly(true)
+            assertEquals(true, savedState.get<Boolean>("freeEntryOnly"))
+            assertEquals(listOf(accessibleShore.id), model.state.value.visibleSpots.map { it.id })
+            model.selectFilter(ExploreFilter.PIER)
+            assertTrue(model.state.value.visibleSpots.isEmpty())
+
+            model.setAccessibleFishingOnly(false)
+            assertEquals(false, savedState.get<Boolean>("accessibleFishingOnly"))
+            model.updateQuery("key west")
+            assertEquals(freePier.id, model.state.value.selectedSpot?.id)
+
+            model.clearFilters()
+            assertNull(savedState.get<Boolean>("freeEntryOnly"))
+            assertNull(savedState.get<Boolean>("accessibleFishingOnly"))
+            assertFalse(model.state.value.hasFilters)
+            assertEquals(listOf(accessibleShore.id, freePier.id), model.state.value.visibleSpots.map { it.id })
+        }
+    }
+
+    private fun withModel(
+        spots: List<FishingSpot> = listOf(island, keys),
+        savedState: SavedStateHandle = SavedStateHandle(),
+        check: (ExploreViewModel, SpotPreferences) -> Unit,
+    ) = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         try {
             val preferences = object : SpotPreferences {
@@ -91,8 +127,8 @@ class ExploreViewModelTest {
                 override var satellite = false
             }
             val model = ExploreViewModel(
-                SpotCatalog { listOf(island, keys) }, preferences,
-                SpotLocationSource { SpotLocationSource.Result.Unavailable },
+                SpotCatalog { spots }, preferences,
+                SpotLocationSource { SpotLocationSource.Result.Unavailable }, savedState,
             )
             runCurrent()
             check(model, preferences)

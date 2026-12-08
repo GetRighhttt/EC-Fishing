@@ -16,6 +16,8 @@ data class ExploreUiState(
     val satellite: Boolean = false,
     val query: String = "",
     val filter: ExploreFilter = ExploreFilter.ALL,
+    val freeEntryOnly: Boolean = false,
+    val accessibleFishingOnly: Boolean = false,
     val visibleSpots: List<SpotUiModel> = emptyList(),
     val selectedSpot: SpotUiModel? = null,
     val savedIds: List<String> = emptyList(),
@@ -24,6 +26,9 @@ data class ExploreUiState(
     val appearance: AppearanceUi = AppearanceUi.SYSTEM,
     val locationStatus: LocationUiState = LocationUiState.Idle,
 ) {
+    val hasFilters: Boolean
+        get() = town != null || filter != ExploreFilter.ALL || freeEntryOnly || accessibleFishingOnly
+
     sealed interface CatalogUiState {
         data object Loading : CatalogUiState
         data object Failed : CatalogUiState

@@ -37,9 +37,11 @@ internal fun Modifier.walkthroughEntrance(active: Boolean, delayMillis: Int): Mo
 internal enum class WalkthroughChartBadge(internal val delayMillis: Int) {
     WEATHER(240),
     ALERTS(440),
-    TIDES(760),
-    PARKING(280),
-    SAVED(880),
+    HIGH_TIDE(500),
+    LOW_TIDE(790),
+    PARKING(120),
+    FISHING_SPOT(1180),
+    SHARE(1300),
 }
 
 @Composable
@@ -72,6 +74,10 @@ internal fun Modifier.walkthroughBob(active: Boolean): Modifier {
 @Composable
 internal fun walkthroughTrace(active: Boolean): State<Float> =
     walkthroughReveal(active, durationMillis = 1150, delayMillis = 160)
+
+@Composable
+internal fun walkthroughFill(active: Boolean): State<Float> =
+    walkthroughReveal(active, durationMillis = 650, delayMillis = 530)
 
 @Composable
 private fun walkthroughReveal(active: Boolean, durationMillis: Int, delayMillis: Int): State<Float> {

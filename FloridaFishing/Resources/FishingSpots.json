@@ -34,6 +34,7 @@
     "hours": "One hour before sunrise to one hour after sunset",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasAccessibleFishingArea": true,
     "accessNote": "The county lists an accessible fishing platform. Follow signs for passenger parking near the pier.",
     "sources": [
       "https://www.myokaloosa.com/parks/ross-marler"
@@ -148,6 +149,7 @@
     "hours": "Sunrise to sunset",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasFreeEntry": true,
     "accessNote": "Fish from the public pier on Santa Rosa Sound. The park entrance is on US 98 on the mainland.",
     "sources": [
       "https://www.santarosa.fl.gov/facilities/facility/details/Navarre-Park-15",
@@ -210,6 +212,7 @@
     "hours": "County lists 24-hour access",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasFreeEntry": true,
     "accessNote": "Use the marked fishing pier or platforms on Choctawhatchee Bay. Follow the passenger parking signs below the bridge.",
     "sources": [
       "https://www.mywaltonfl.gov/facilities/facility/details/Thomas-Pilcher-Park-81"
@@ -374,6 +377,7 @@
     "hours": "Check posted hours",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasFreeEntry": true,
     "accessNote": "Fish from the shore at the public access. Keep the shallow launch clear.",
     "sources": [
       "https://myfwc.com/viewing/explore/nature-coast/",
@@ -396,6 +400,7 @@
     "hours": "Daylight hours. Check posted gates.",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasFreeEntry": true,
     "accessNote": "Fish from the shore along the canal that connects to Crystal River. Keep the kayak launch clear.",
     "sources": [
       "https://www.floridastateparks.org/parks-and-trails/crystal-river-preserve-state-park/experiences-amenities",
@@ -403,6 +408,32 @@
     ],
     "checkedOn": "Dec 6, 2026",
     "tideStation": null
+  },
+  {
+    "id": "bayport-park-fishing-pier",
+    "name": "Bayport Park Fishing Pier",
+    "town": "Spring Hill",
+    "region": "bigBend",
+    "access": "pier",
+    "latitude": 28.53401,
+    "longitude": -82.65006,
+    "parking": "Bayport Park passenger parking",
+    "directionsQuery": "Bayport Park, 4140 Cortez Boulevard, Spring Hill, FL 34607",
+    "fees": "Check posted parking fees",
+    "hours": "Check county park information",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Fish from the park pier near the mouth of the Weeki Wachee River. Use passenger parking and keep the ramps clear.",
+    "sources": [
+      "https://www.hernandocounty.us/community-recreation/parks-recreation/bayport-park",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8727151"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8727151",
+      "name": "Bayport",
+      "hourly": false
+    }
   },
   {
     "id": "skyway-north-pier",
@@ -428,6 +459,37 @@
     "tideStation": null
   },
   {
+    "id": "weedon-island-fishing-pier",
+    "name": "Weedon Island Preserve Fishing Pier",
+    "town": "St. Petersburg",
+    "region": "tampaBay",
+    "access": "pier",
+    "latitude": 27.84411,
+    "longitude": -82.6113,
+    "parking": "Pier lot at the end of Weedon Drive NE",
+    "directionsQuery": "Weedon Island Preserve Fishing Pier, Weedon Drive NE, St. Petersburg, FL 33702",
+    "fees": "Free pier access",
+    "hours": "7 AM to sunset. Check holiday closures.",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "hasFreeEntry": true,
+    "hasAccessibleFishingArea": true,
+    "accessNote": "Follow Weedon Drive to the end for the pier lot. The county marks accessible parking by the fishing pier.",
+    "sources": [
+      "https://pinellas.gov/parks/weedon-island-preserve/",
+      "https://www.weedonislandpreserve.org/fishing-pier.htm",
+      "https://www.weedonislandpreserve.org/pdf/WIVisitorsWeb.pdf#page=2",
+      "https://gis.myfwc.com/boating_guides/tampa_bay/pages/fishing_piers/weedon_island/mobile_index.html",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8726607"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8726607",
+      "name": "Old Port Tampa",
+      "hourly": true
+    }
+  },
+  {
     "id": "venice-fishing-pier",
     "name": "Venice Fishing Pier",
     "town": "Venice",
@@ -441,6 +503,7 @@
     "hours": "Open 24 hours",
     "license": "Pier license covers anglers",
     "licenseCovered": true,
+    "hasFreeEntry": true,
     "accessNote": "Enter from Brohard Park. Follow posted parking and beach access detours if work is underway.",
     "sources": [
       "https://www.venicegov.com/visiting/fishing-pier",
@@ -502,6 +565,35 @@
     }
   },
   {
+    "id": "gasparilla-island-state-park",
+    "name": "Gasparilla Island State Park",
+    "town": "Boca Grande",
+    "region": "southwestFlorida",
+    "access": "shore",
+    "latitude": 26.717295,
+    "longitude": -82.262907,
+    "parking": "Port Boca Grande Lighthouse lot",
+    "directionsQuery": "Port Boca Grande Lighthouse, 880 Belcher Road, Boca Grande, FL 33921",
+    "fees": "$3 per vehicle plus causeway toll",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the Gulf shoreline near the lighthouse. FWC gear restrictions apply inside Boca Grande Pass.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/gasparilla-island-state-park",
+      "https://www.floridastateparks.org/parks-and-trails/gasparilla-island-state-park/hours-fees",
+      "https://www.floridastateparks.org/parks-and-trails/gasparilla-island-state-park/experiences-amenities",
+      "https://myfwc.com/fishing/saltwater/recreational/tarpon/",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8725577"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8725577",
+      "name": "Port Boca Grande",
+      "hourly": false
+    }
+  },
+  {
     "id": "white-street-pier",
     "name": "Edward B. Knight Pier",
     "town": "Key West",
@@ -515,6 +607,7 @@
     "hours": "Check posted pier hours",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasFreeEntry": true,
     "accessNote": "Fish from the public pier at the foot of White Street. It is also called White Street Pier.",
     "sources": [
       "https://www.cityofkeywest-fl.gov/facilities/facility/details/Edward-B-Knight-Pier-42",
@@ -547,6 +640,59 @@
       "https://www.floridastateparks.org/parks-and-trails/long-key-state-park/experiences-amenities"
     ],
     "checkedOn": "Dec 6, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "bahia-honda-calusa-shore",
+    "name": "Bahia Honda State Park · Calusa Shore",
+    "town": "Big Pine Key",
+    "region": "floridaKeys",
+    "access": "shore",
+    "latitude": 24.6546,
+    "longitude": -81.2808,
+    "parking": "Calusa Beach day-use lot",
+    "directionsQuery": "Calusa Beach, Bahia Honda State Park, 36850 Overseas Highway, Big Pine Key, FL 33043",
+    "fees": "State park entrance fee and county surcharge",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Follow signs for Calusa Beach and fish from designated seawall areas by the old bridge. Day-use access can close when the park fills.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/bahia-honda-state-park",
+      "https://www.floridastateparks.org/parks-and-trails/bahia-honda-state-park/hours-fees",
+      "https://www.floridastateparks.org/sites/default/files/media/file/FSP_Fishing-Guide_BOOKLET_MOBILE.pdf#page=24",
+      "https://www.floridastateparks.org/sites/default/files/media/file/Bahia-Honda-0119.pdf#page=2",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8724138"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8724138",
+      "name": "Bahia Honda Key, Bahia Honda Channel",
+      "hourly": false
+    }
+  },
+  {
+    "id": "channel-five-fishing-pier-south",
+    "name": "Channel Five Fishing Pier · South End",
+    "town": "Long Key",
+    "region": "floridaKeys",
+    "access": "pier",
+    "latitude": 24.8396,
+    "longitude": -80.78001,
+    "parking": "South-end trail lot at US 1 mile marker 71",
+    "directionsQuery": "Channel Five Fishing Pier West, Overseas Highway mile marker 71, Long Key, FL",
+    "fees": "Free trail and pier access",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "hasFreeEntry": true,
+    "accessNote": "Use the south-end lot and the old bridge. The north end remains closed for construction. Keep clear of the US 1 traffic bridge.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/florida-keys-overseas-heritage-trail",
+      "https://www.floridastateparks.org/parks-and-trails/florida-keys-overseas-heritage-trail/experiences-amenities",
+      "https://gis.myfwc.com/boating_guides/florida_keys/pages/fishing_piers/channel_five_west/index.html"
+    ],
+    "checkedOn": "Dec 7, 2026",
     "tideStation": null
   },
   {
@@ -616,6 +762,57 @@
     "tideStation": null
   },
   {
+    "id": "deerfield-international-fishing-pier",
+    "name": "Deerfield Beach International Fishing Pier",
+    "town": "Deerfield Beach",
+    "region": "southeastFlorida",
+    "access": "pier",
+    "latitude": 26.3168,
+    "longitude": -80.0747,
+    "parking": "International Fishing Pier lot",
+    "directionsQuery": "International Fishing Pier Parking Lot, 200 NE 21st Avenue, Deerfield Beach, FL 33441",
+    "fees": "Paid fishing admission and parking",
+    "hours": "6 AM to 11 PM. Holiday hours may vary.",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Pay for fishing at the pier. The city offers an angler parking rate in the pier lot when spaces are available and the bait shop is open.",
+    "sources": [
+      "https://www.deerfield-beach.com/1420/International-Fishing-Pier"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": null
+  },
+  {
+    "id": "convoy-point-jetty-bridge",
+    "name": "Biscayne National Park · Convoy Point Jetty Bridge",
+    "town": "Homestead",
+    "region": "southeastFlorida",
+    "access": "pier",
+    "latitude": 25.46336,
+    "longitude": -80.33105,
+    "parking": "Dante Fascell Visitor Center lot",
+    "directionsQuery": "Dante Fascell Visitor Center parking, 9700 SW 328th Street, Homestead, FL 33033",
+    "fees": "Free park entry",
+    "hours": "7 AM to 5:30 PM",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "hasFreeEntry": true,
+    "hasAccessibleFishingArea": true,
+    "accessNote": "Follow the Jetty Walk to the wheelchair-accessible fishing bridge. Cast netting is prohibited along the jetty and footbridge.",
+    "sources": [
+      "https://www.nps.gov/thingstodo/fishing-in-biscayne-national-park.htm",
+      "https://www.nps.gov/bisc/planyourvisit/accessibility.htm",
+      "https://www.nps.gov/bisc/learn/management/superintendents-compendium.htm",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8723423"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8723423",
+      "name": "Turkey Point, Biscayne Bay",
+      "hourly": true
+    }
+  },
+  {
     "id": "fort-pierce-south-jetty",
     "name": "Fort Pierce South Jetty",
     "town": "Fort Pierce",
@@ -664,6 +861,55 @@
     "tideStation": null
   },
   {
+    "id": "jetty-park-fishing-pier",
+    "name": "Jetty Park Fishing Pier",
+    "town": "Cape Canaveral",
+    "region": "spaceAndTreasureCoasts",
+    "access": "pier",
+    "latitude": 28.40812,
+    "longitude": -80.59127,
+    "parking": "Jetty Park day-use beach and pier lot",
+    "directionsQuery": "Jetty Park Beach and Pier day-use parking, Jetty Park Drive, Cape Canaveral, FL 32920",
+    "fees": "Prepaid parking pass required",
+    "hours": "6 AM to 9 PM. Holiday hours may vary.",
+    "license": "No separate license required on the pier",
+    "licenseCovered": true,
+    "accessNote": "Buy a parking pass before driving over. Fish from the designated pier deck with a rod and reel or pole. The jetty rocks and beach are closed to fishing.",
+    "sources": [
+      "https://www.portcanaveral.com/park-services/jetty-park/beach-and-pier",
+      "https://www.portcanaveral.com/park-services/jetty-park/rules-regulations",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8721604"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8721604",
+      "name": "Trident Pier, Port Canaveral",
+      "hourly": true
+    }
+  },
+  {
+    "id": "wabasso-beach-park",
+    "name": "Wabasso Beach Park",
+    "town": "Vero Beach",
+    "region": "spaceAndTreasureCoasts",
+    "access": "shore",
+    "latitude": 27.76329,
+    "longitude": -80.39701,
+    "parking": "Wabasso Beach Park visitor lot",
+    "directionsQuery": "Wabasso Beach Park, 1820 Wabasso Beach Road, Vero Beach, FL 32963",
+    "fees": "Check posted park fees",
+    "hours": "7 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the park ramp or stairs to reach the Atlantic beach. Fish outside guarded swimming areas.",
+    "sources": [
+      "https://indianriver.gov/business_detail_T21_R33.php",
+      "https://www.indianriver.gov/page_alert_banner_detail_T52_R12.php"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": null
+  },
+  {
     "id": "daytona-beach-pier",
     "name": "Daytona Beach Pier",
     "town": "Daytona Beach",
@@ -677,6 +923,7 @@
     "hours": "Seasonal fishing hours",
     "license": "Pier license covers anglers",
     "licenseCovered": true,
+    "hasFreeEntry": true,
     "accessNote": "Fish from the public area at the east end of the pier.",
     "sources": [
       "https://www.daytonabeach.gov/529/Daytona-Beach-Pier"
@@ -698,6 +945,7 @@
     "hours": "Check posted pier hours",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasFreeEntry": true,
     "accessNote": "Fish from the county pier on the Tolomato River side, near the Vilano Bridge.",
     "sources": [
       "https://www.sjcfl.us/parks_trails/vilano-fishing-pier/",
@@ -724,10 +972,12 @@
     "hours": "6 AM to 10:30 PM, weather permitting",
     "license": "Fishing admission includes a license",
     "licenseCovered": true,
+    "hasAccessibleFishingArea": true,
     "accessNote": "Buy fishing admission at the pier entrance. The city may close the pier during dangerous weather.",
     "sources": [
       "https://www.jacksonvillebeach.org/Facilities/Facility/Details/Jacksonville-Beach-Fishing-Pier-13",
-      "https://www.jacksonvillebeach.org/657/Paid-Parking-Information"
+      "https://www.jacksonvillebeach.org/657/Paid-Parking-Information",
+      "https://www.jacksonville.gov/departments/parks-and-recreation/jaxparks/all-parks/jacksonville-beach-pier"
     ],
     "checkedOn": "Dec 6, 2026",
     "tideStation": {
@@ -750,6 +1000,7 @@
     "hours": "Sunrise to sundown",
     "license": "Check FWC visitor license rules",
     "licenseCovered": false,
+    "hasFreeEntry": true,
     "accessNote": "Use the city’s fishing pier near the junction of the Intracoastal Waterway and St. Johns River.",
     "sources": [
       "https://www.jacksonville.gov/departments/parks-and-recreation/jaxparks/all-parks/helen-cooper-floyd-park-little-jetties",
@@ -814,5 +1065,28 @@
       "name": "Nassau River Entrance",
       "hourly": false
     }
+  },
+  {
+    "id": "gamble-rogers-riverside",
+    "name": "Gamble Rogers · Riverside Shore",
+    "town": "Flagler Beach",
+    "region": "northeastFlorida",
+    "access": "shore",
+    "latitude": 29.4368,
+    "longitude": -81.1091,
+    "parking": "Riverside day-use lot west of A1A",
+    "directionsQuery": "Gamble Rogers State Recreation Area riverside day-use parking, 3100 S Oceanshore Boulevard, Flagler Beach, FL 32136",
+    "fees": "State park entrance fee",
+    "hours": "8 AM to sunset",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Enter on the riverside of A1A and follow signs to the designated Intracoastal fishing area near the ramp. Keep the launch clear. Beachside day-use parking is closed for construction.",
+    "sources": [
+      "https://www.floridastateparks.org/parks-and-trails/gamble-rogers-memorial-state-recreation-area-flagler-beach",
+      "https://www.floridastateparks.org/parks-and-trails/gamble-rogers-memorial-state-recreation-area-flagler-beach/hours-fees",
+      "https://www.floridastateparks.org/sites/default/files/media/file/Gamble%20Rogers%20MSRA_NEW_PROOF_5.8.2024.pdf#page=2"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": null
   }
 ]

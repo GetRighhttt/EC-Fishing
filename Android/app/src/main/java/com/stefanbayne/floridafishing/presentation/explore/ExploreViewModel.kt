@@ -1,5 +1,6 @@
 package com.stefanbayne.floridafishing.presentation.explore
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stefanbayne.floridafishing.domain.location.SpotLocationSource
@@ -26,9 +27,23 @@ class ExploreViewModel(
     private val catalog: SpotCatalog,
     private val preferences: SpotPreferences,
     private val location: SpotLocationSource,
+    private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
+    private val restoredRegion = savedState.get<String>("region")
     private val mutableState = MutableStateFlow(
-        ExploreUiState(savedIds = preferences.savedIds, appearance = preferences.appearance.toUi(), satellite = preferences.satellite),
+        ExploreUiState(
+            region = if (restoredRegion == "") null else FishingSpot.Region.entries.firstOrNull {
+                it.name == restoredRegion
+            } ?: FishingSpot.Region.NORTHWEST_FLORIDA,
+            town = savedState["town"],
+            query = savedState["query"] ?: "",
+            filter = ExploreFilter.entries.firstOrNull { it.name == savedState.get<String>("filter") } ?: ExploreFilter.ALL,
+            freeEntryOnly = savedState["freeEntryOnly"] ?: false,
+            accessibleFishingOnly = savedState["accessibleFishingOnly"] ?: false,
+            savedIds = preferences.savedIds,
+            appearance = preferences.appearance.toUi(),
+            satellite = preferences.satellite,
+        ),
     )
     val state = mutableState.asStateFlow()
 
@@ -56,23 +71,46 @@ class ExploreViewModel(
     }
 
     fun updateQuery(query: String) {
+        savedState["query"] = query
         mutableState.update { it.copy(query = query).withVisibleSpots() }
     }
 
     fun selectFilter(filter: ExploreFilter) {
+        savedState["filter"] = filter.name
         mutableState.update { it.copy(filter = filter).withVisibleSpots() }
     }
 
+    fun setFreeEntryOnly(enabled: Boolean) {
+        savedState["freeEntryOnly"] = enabled
+        mutableState.update { it.copy(freeEntryOnly = enabled).withVisibleSpots() }
+    }
+
+    fun setAccessibleFishingOnly(enabled: Boolean) {
+        savedState["accessibleFishingOnly"] = enabled
+        mutableState.update { it.copy(accessibleFishingOnly = enabled).withVisibleSpots() }
+    }
+
     fun selectRegion(region: FishingSpot.Region?) {
+        savedState["region"] = region?.name.orEmpty()
+        savedState.remove<String>("town")
+        savedState.remove<String>("query")
         mutableState.update { it.copy(region = region, town = null, query = "").withVisibleSpots() }
     }
 
     fun selectTown(town: String?) {
+        savedState["town"] = town
         mutableState.update { it.copy(town = town).withVisibleSpots() }
     }
 
     fun clearFilters() {
-        mutableState.update { it.copy(town = null, filter = ExploreFilter.ALL).withVisibleSpots() }
+        savedState.remove<String>("town")
+        savedState.remove<String>("filter")
+        savedState.remove<Boolean>("freeEntryOnly")
+        savedState.remove<Boolean>("accessibleFishingOnly")
+        mutableState.update {
+            it.copy(town = null, filter = ExploreFilter.ALL, freeEntryOnly = false, accessibleFishingOnly = false)
+                .withVisibleSpots()
+        }
     }
 
     fun setSatellite(enabled: Boolean) {
@@ -85,6 +123,7 @@ class ExploreViewModel(
             state.visibleSpots.firstOrNull { it.id == id }
                 ?.let { state.copy(selectedSpot = it) } ?: state
         }
+        savedState["selectedSpot"] = state.value.selectedSpot?.id
     }
 
     fun spot(id: String): SpotUiModel? = allSpots.firstOrNull { it.id == id }
@@ -156,12 +195,16 @@ class ExploreViewModel(
                 ExploreFilter.SHORE -> spot.access == SpotAccessUi.SHORE
                 ExploreFilter.LICENSE_COVERED -> spot.licenseCovered
             }
-            (town == null || spot.town == town) && matchesFilter && words.all(searchable::contains)
+            (town == null || spot.town == town) && matchesFilter &&
+                (!freeEntryOnly || spot.hasFreeEntry) &&
+                (!accessibleFishingOnly || spot.hasAccessibleFishingArea) &&
+                words.all(searchable::contains)
         }
         return copy(
             towns = inScope.map { it.town }.distinct().sorted(),
             visibleSpots = filtered,
-            selectedSpot = filtered.firstOrNull { it.id == selectedSpot?.id } ?: filtered.firstOrNull(),
+            selectedSpot = filtered.firstOrNull { it.id == (selectedSpot?.id ?: savedState.get<String>("selectedSpot")) }
+                ?: filtered.firstOrNull(),
         )
     }
 

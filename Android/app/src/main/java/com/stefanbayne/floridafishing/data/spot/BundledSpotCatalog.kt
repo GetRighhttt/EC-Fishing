@@ -41,6 +41,8 @@ class BundledSpotCatalog(private val assets: AssetManager) : SpotCatalog {
             parkingCoordinate = parkingCoordinate?.takeIf { it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
                 ?.let { FishingSpot.Coordinate(it.latitude, it.longitude) },
             fees = fees,
+            hasFreeEntry = hasFreeEntry,
+            hasAccessibleFishingArea = hasAccessibleFishingArea,
             hours = hours,
             license = license,
             licenseCovered = licenseCovered,
