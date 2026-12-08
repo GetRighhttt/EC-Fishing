@@ -490,6 +490,64 @@
     }
   },
   {
+    "id": "belleair-causeway-fishing-pier",
+    "name": "Belleair Causeway Fishing Pier",
+    "town": "Belleair Bluffs",
+    "region": "tampaBay",
+    "access": "pier",
+    "latitude": 27.917418,
+    "longitude": -82.827863,
+    "parking": "Passenger-car lot by the Belleair Bait House",
+    "directionsQuery": "Belleair Causeway Boat Ramp, 3900 West Bay Drive, Belleair Bluffs, FL 34640",
+    "fees": "Paid vehicle parking",
+    "hours": "Open 24 hours. Check county notices.",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "accessNote": "Use the fishing pier beside the bait house. Keep the boat ramps and courtesy docks clear.",
+    "sources": [
+      "https://pinellas.gov/belleair-causeway-boat-ramp/",
+      "https://pinellas.gov/wp-content/uploads/2021/11/belleair_boat_ramp_map.pdf",
+      "https://pinellas.gov/boat-ramp-parking/",
+      "https://myfwc.com/PierFinder",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8726706"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8726706",
+      "name": "Clearwater, Clearwater Harbor",
+      "hourly": false
+    }
+  },
+  {
+    "id": "wall-springs-park-fishing-piers",
+    "name": "Wall Springs Park Fishing Piers",
+    "town": "Palm Harbor",
+    "region": "tampaBay",
+    "access": "pier",
+    "latitude": 28.105928,
+    "longitude": -82.77289,
+    "parking": "Main park lot off De Soto Boulevard",
+    "directionsQuery": "Wall Springs Park, 3725 De Soto Boulevard, Palm Harbor, FL 34683",
+    "fees": "Free park and pier access",
+    "hours": "7 AM to sunset. Check holiday closures.",
+    "license": "Check FWC visitor license rules",
+    "licenseCovered": false,
+    "hasFreeEntry": true,
+    "accessNote": "Enter from De Soto Boulevard and follow the park paths to the marked fishing piers on Boggy Bayou.",
+    "sources": [
+      "https://pinellas.gov/parks/wall-springs-park",
+      "https://pinellas.gov/wp-content/uploads/2021/11/WallSprings.pdf",
+      "https://myfwc.com/PierFinder",
+      "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=8726761"
+    ],
+    "checkedOn": "Dec 7, 2026",
+    "tideStation": {
+      "id": "8726761",
+      "name": "Dunedin, St. Joseph Sound",
+      "hourly": false
+    }
+  },
+  {
     "id": "venice-fishing-pier",
     "name": "Venice Fishing Pier",
     "town": "Venice",
@@ -919,16 +977,16 @@
     "longitude": -81.0054,
     "parking": "Metered lot at Breakers Oceanfront Park",
     "directionsQuery": "Breakers Oceanfront Park parking, 13 South Atlantic Avenue, Daytona Beach, FL",
-    "fees": "Free fishing access; paid parking nearby",
-    "hours": "Seasonal fishing hours",
-    "license": "Pier license covers anglers",
-    "licenseCovered": true,
-    "hasFreeEntry": true,
-    "accessNote": "Fish from the public area at the east end of the pier.",
+    "fees": "Free fishing when open; paid parking nearby",
+    "hours": "Fishing section temporarily closed",
+    "license": "Fishing section closed for repairs",
+    "licenseCovered": false,
+    "accessNote": "The city closed the fishing section on Oct. 26, 2026 for repairs. Check the city notice for reopening before you go.",
     "sources": [
+      "https://www.daytonabeach.gov/m/newsflash/Home/Detail/2121",
       "https://www.daytonabeach.gov/529/Daytona-Beach-Pier"
     ],
-    "checkedOn": "Dec 6, 2026",
+    "checkedOn": "Dec 7, 2026",
     "tideStation": null
   },
   {

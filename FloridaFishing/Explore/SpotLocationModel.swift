@@ -1,7 +1,7 @@
 import CoreLocation
 import Observation
 
-/// Requests one approximate fix when the visitor chooses to center the map.
+/// Requests one approximate fix after a visitor asks to use their location.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
@@ -39,6 +39,12 @@ final class SpotLocationModel: NSObject, @preconcurrency CLLocationManagerDelega
 
     func clearResult() {
         result = nil
+    }
+
+    func cancel() {
+        if status == .finding { manager.stopUpdatingLocation() }
+        status = .idle
+        clearResult()
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

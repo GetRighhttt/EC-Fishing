@@ -9,13 +9,16 @@ struct SpotDirectionsView: View {
     @State private var model: SpotDirectionsViewModel
     @State private var mapPosition: MapCameraPosition
     @State private var parkingAttempt = 0
+    @State private var showsAccess = false
     @AppStorage("atlasMapStyle") private var mapStyle = AtlasMapStyle.standard
     @Environment(\.colorScheme) private var scheme
+    private let accessOverlays: FishingAccessOverlays
 
     init(spot: SpotUIModel) {
         let model = SpotDirectionsViewModel(spot: spot)
         _model = State(initialValue: model)
         _mapPosition = State(initialValue: Self.position(fishing: spot.coordinate, parking: model.parkingPin?.coordinate))
+        accessOverlays = FishingAccessOverlays(spotID: spot.id)
     }
 
     private var colors: AtlasColors { AtlasColors(scheme: scheme) }
@@ -51,9 +54,12 @@ struct SpotDirectionsView: View {
         .navigationTitle("Directions")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: parkingAttempt) { await model.loadParkingPin() }
-        .onChange(of: model.parkingPin?.isApproximate) {
-            mapPosition = Self.position(fishing: model.spot.coordinate, parking: model.parkingPin?.coordinate)
-        }
+        .onChange(of: model.parkingPin?.isApproximate) { reframeMap() }
+        .onChange(of: model.walkingPreview != nil) { reframeMap() }
+        .onChange(of: showsAccess) { reframeMap() }
+        .onChange(of: model.location.status) { model.updateDriveLocation() }
+        .onChange(of: model.location.result) { model.updateDriveLocation() }
+        .onDisappear { model.cancelRouteRequests() }
     }
 
     private var destination: some View {
@@ -65,15 +71,58 @@ struct SpotDirectionsView: View {
             Divider().padding(.vertical, 4)
             Text("Drive to").font(.headline)
             Text(model.spot.parking).font(.title3.bold())
+            if model.parkingPin != nil { driveEstimate }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(15)
         .background(colors.soft, in: RoundedRectangle(cornerRadius: 13))
     }
 
+    @ViewBuilder private var driveEstimate: some View {
+        switch model.driveState {
+        case .idle:
+            estimateButton
+        case .locating:
+            FishingProgress("Finding your location").font(.caption)
+        case .loading:
+            FishingProgress("Estimating drive time").font(.caption)
+        case .ready(let time):
+            Label("About \(time) driving", systemImage: "car")
+                .font(.subheadline)
+                .accessibilityIdentifier("directionsDriveTime")
+        case .locationDenied:
+            routeNote("Allow location access in Settings to estimate drive time.")
+            estimateButton
+        case .locationUnavailable:
+            routeNote("Couldn’t find your location.")
+            estimateButton
+        case .unavailable:
+            routeNote("Drive time is unavailable for this destination.")
+            estimateButton
+        }
+    }
+
+    private var estimateButton: some View {
+        Button(action: model.requestDriveEstimate) {
+            Label("Estimate drive time", systemImage: "car")
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .font(.subheadline.weight(.semibold))
+        .tint(colors.accent)
+        .accessibilityIdentifier("directionsEstimateDriveTime")
+    }
+
     private var parkingAndFishingMap: some View {
         VStack(alignment: .leading, spacing: 8) {
             Map(position: $mapPosition, interactionModes: []) {
+                if showsAccess { accessOverlays.mapContent }
+                if let walk = model.walkingPreview {
+                    MapPolyline(coordinates: walk.coordinates)
+                        .stroke(.white, style: walkingStroke(width: 6))
+                    MapPolyline(coordinates: walk.coordinates)
+                        .stroke(.blue, style: walkingStroke(width: 3))
+                }
                 Marker("Fishing spot", systemImage: "water.waves", coordinate: model.spot.coordinate)
                     .tint(colors.accent)
                 if let parking = model.parkingPin {
@@ -118,7 +167,58 @@ struct SpotDirectionsView: View {
             case .ready:
                 EmptyView()
             }
+
+            if model.parkingPin != nil { walkingRoute }
+            if !accessOverlays.isEmpty { accessDisclosure }
         }
+    }
+
+    @ViewBuilder private var walkingRoute: some View {
+        switch model.walkingState {
+        case .idle:
+            walkingButton
+        case .loading:
+            FishingProgress("Looking up the walk from parking").font(.caption)
+        case .ready(let walk):
+            Label("About \(walk.time) walking · \(walk.distance)", systemImage: "figure.walk")
+                .font(.subheadline)
+                .accessibilityIdentifier("directionsWalkingTime")
+            Button("Hide walking route", action: model.hideWalkingRoute)
+                .font(.subheadline)
+                .tint(colors.accent)
+        case .unavailable:
+            routeNote("A mapped walk from parking to this spot is unavailable.")
+            walkingButton
+        }
+    }
+
+    private var walkingButton: some View {
+        Button(action: model.requestWalkingRoute) {
+            Label("Show walking route", systemImage: "figure.walk")
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .font(.subheadline.weight(.semibold))
+        .tint(colors.accent)
+        .accessibilityIdentifier("directionsShowWalkingRoute")
+    }
+
+    private var accessDisclosure: some View {
+        DisclosureGroup("Fishing access", isExpanded: $showsAccess) {
+            accessOverlays.legend(colors: colors)
+                .padding(.top, 4)
+        }
+        .font(.subheadline.weight(.semibold))
+        .tint(colors.accent)
+        .accessibilityIdentifier("directionsFishingAccess")
+    }
+
+    private func routeNote(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.caption).foregroundStyle(colors.muted)
+    }
+
+    private func walkingStroke(width: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round, dash: [7, 7])
     }
 
     @ViewBuilder private var mapKey: some View {
@@ -132,11 +232,22 @@ struct SpotDirectionsView: View {
         }
     }
 
+    private func reframeMap() {
+        var additional = model.walkingPreview?.coordinates ?? []
+        if showsAccess { additional += accessOverlays.coordinates }
+        mapPosition = Self.position(
+            fishing: model.spot.coordinate,
+            parking: model.parkingPin?.coordinate,
+            including: additional
+        )
+    }
+
     private static func position(
-        fishing: CLLocationCoordinate2D, parking: CLLocationCoordinate2D?
+        fishing: CLLocationCoordinate2D, parking: CLLocationCoordinate2D?,
+        including additional: [CLLocationCoordinate2D] = []
     ) -> MapCameraPosition {
         let region = FishingMapRegion.fitting(
-            [fishing, parking ?? fishing], minimumSpan: 0.0014, padding: 2
+            [fishing, parking ?? fishing] + additional, minimumSpan: 0.0014, padding: 2
         )
         return region.map(MapCameraPosition.region) ?? .automatic
     }

@@ -96,7 +96,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Center the fishing map on your location when you tap the location button.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Use your location when you ask to center the fishing map or estimate driving time to parking.";
 				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = GetRight.FloridaFishing;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -118,7 +118,7 @@
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Center the fishing map on your location when you tap the location button.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Use your location when you ask to center the fishing map or estimate driving time to parking.";
 				MARKETING_VERSION = 1.3;
 				PRODUCT_BUNDLE_IDENTIFIER = GetRight.FloridaFishing;
 				PRODUCT_NAME = "$(TARGET_NAME)";

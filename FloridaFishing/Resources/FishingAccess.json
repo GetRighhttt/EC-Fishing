@@ -1,0 +1,53 @@
+{
+  "jetty-park-fishing-pier": {
+    "rulesURL": "https://www.portcanaveral.com/park-services/jetty-park/rules-regulations",
+    "mapURL": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_harbour/MapServer/85",
+    "chart": "US5PCVCC.000",
+    "segments": [
+      {
+        "id": "outer-fishing-deck",
+        "label": "Outer fishing deck",
+        "rule": "fishing",
+        "coordinates": [
+          { "latitude": 28.4082323, "longitude": -80.5884185 },
+          { "latitude": 28.4082457, "longitude": -80.5870202 }
+        ]
+      },
+      {
+        "id": "south-jetty-rocks",
+        "label": "No fishing from the jetty rocks",
+        "rule": "noFishing",
+        "coordinates": [
+          { "latitude": 28.4079778, "longitude": -80.5896069 },
+          { "latitude": 28.4079753, "longitude": -80.5886333 },
+          { "latitude": 28.4080078, "longitude": -80.5881804 },
+          { "latitude": 28.4080355, "longitude": -80.5877209 },
+          { "latitude": 28.4079760, "longitude": -80.5874434 },
+          { "latitude": 28.4078005, "longitude": -80.5870605 },
+          { "latitude": 28.4076992, "longitude": -80.5867632 },
+          { "latitude": 28.4077622, "longitude": -80.5865060 },
+          { "latitude": 28.4078365, "longitude": -80.5864717 },
+          { "latitude": 28.4079030, "longitude": -80.5864808 },
+          { "latitude": 28.4079827, "longitude": -80.5865671 },
+          { "latitude": 28.4081429, "longitude": -80.5869533 }
+        ]
+      }
+    ]
+  },
+  "venice-fishing-pier": {
+    "rulesURL": "https://www.venicegov.com/visiting/fishing-pier/",
+    "mapURL": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_harbour/MapServer/85",
+    "chart": "US5FL3TF.000",
+    "segments": [
+      {
+        "id": "fishing-deck",
+        "label": "Fishing deck",
+        "rule": "fishing",
+        "coordinates": [
+          { "latitude": 27.0729330, "longitude": -82.4511627 },
+          { "latitude": 27.0725357, "longitude": -82.4528415 }
+        ]
+      }
+    ]
+  }
+}

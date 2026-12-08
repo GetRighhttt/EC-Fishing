@@ -41,6 +41,7 @@ struct SpotDetailView: View {
                 visitFacts
                 lookAround
                 beforeYouGo
+                NearbyEssentialsView(spot: spot)
                 ConditionsCalendar(selection: $model.visitDay, startingAt: model.calendarStart, timeZone: model.timeZone)
                 Button {
                     model.startVisitPlan()
