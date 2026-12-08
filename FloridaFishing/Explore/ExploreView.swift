@@ -5,10 +5,9 @@ import SwiftUI
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
-struct ExploreView<AppearanceButton: View>: View {
+struct ExploreView<MoreMenu: View>: View {
     @Bindable var model: ExploreViewModel
-    let onHelp: () -> Void
-    @ViewBuilder let appearanceButton: () -> AppearanceButton
+    @ViewBuilder let moreMenu: () -> MoreMenu
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -94,19 +93,7 @@ struct ExploreView<AppearanceButton: View>: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 6)
             regionMenu
-            HStack(spacing: 0) {
-                Button(action: onHelp) {
-                    Image(systemName: "questionmark.circle")
-                        .font(.title3)
-                        .foregroundStyle(colors.accent)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Help")
-                appearanceButton()
-                    .frame(minWidth: 44, minHeight: 44)
-            }
+            moreMenu()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 5)

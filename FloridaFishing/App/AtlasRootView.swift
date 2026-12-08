@@ -22,6 +22,12 @@ struct AtlasRootView: View {
 
     private enum Tab: Hashable { case explore, saved }
 
+    private enum ExploreSheet: String, Identifiable {
+        case help, about
+
+        var id: Self { self }
+    }
+
     private struct SavedSpotDirections: Hashable {
         let spot: SpotUIModel
     }
@@ -32,7 +38,7 @@ struct AtlasRootView: View {
     @State private var explorePath: [SpotUIModel] = []
     @State private var savedPath = NavigationPath()
     @State private var walkthrough = WalkthroughViewModel()
-    @State private var showAbout = false
+    @State private var exploreSheet: ExploreSheet?
     @State private var showIntroHelp = false
     @AppStorage("atlasAppearance") private var appearance = Appearance.system
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -109,7 +115,7 @@ struct AtlasRootView: View {
             savedPath = path
         }
 
-        showAbout = false
+        exploreSheet = nil
         showIntroHelp = false
         walkthrough.endReplay()
     }
@@ -117,20 +123,25 @@ struct AtlasRootView: View {
     private var tabs: some View {
         TabView(selection: $selectedTab) {
             NavigationStack(path: $explorePath) {
-                ExploreView(model: model, onHelp: { showIntroHelp = true }) {
-                    Menu("Appearance", systemImage: "circle.lefthalf.filled") {
+                ExploreView(model: model) {
+                    Menu {
+                        Button("Help & FAQ", systemImage: "questionmark.circle") { exploreSheet = .help }
                         Picker("Appearance", selection: $appearance) {
                             ForEach(Appearance.allCases, id: \.self) { choice in
                                 Text(choice.rawValue).tag(choice)
                             }
                         }
-                        Button {
-                            showAbout = true
-                        } label: {
-                            Label("About and privacy", systemImage: "info.circle")
-                        }
+                        .pickerStyle(.menu)
+                        Button("About & Privacy", systemImage: "info.circle") { exploreSheet = .about }
+                        Button("Replay intro", systemImage: "arrow.counterclockwise") { showIntroHelp = true }
+                    } label: {
+                        Label("More", systemImage: "ellipsis.circle")
+                            .labelStyle(.iconOnly)
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
-                    .labelStyle(.iconOnly)
+                    .accessibilityLabel("More")
                 }
                 .alert("Replay the intro?", isPresented: $showIntroHelp) {
                     Button("Replay intro", action: walkthrough.startReplay)
@@ -157,14 +168,19 @@ struct AtlasRootView: View {
             .tabItem { Label("Saved", systemImage: "bookmark") }
             .tag(Tab.saved)
         }
-        .sheet(isPresented: $showAbout) {
+        .sheet(item: $exploreSheet) { sheet in
             NavigationStack {
-                AboutView()
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { showAbout = false }
-                        }
+                Group {
+                    switch sheet {
+                    case .help: HelpView()
+                    case .about: AboutView()
                     }
+                }
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { exploreSheet = nil }
+                    }
+                }
             }
         }
         .fullScreenCover(isPresented: Binding(
