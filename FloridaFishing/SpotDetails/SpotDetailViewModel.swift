@@ -13,10 +13,15 @@ final class SpotDetailViewModel {
         case loading
         case ready(Value)
         case failed(RequestFailure)
+
+        var isLoading: Bool {
+            if case .loading = self { return true }
+            return false
+        }
     }
 
     let spot: SpotUIModel
-    let calendarStart: Date
+    private(set) var calendarStart: Date
     var timeZone: TimeZone { spot.region.timeZone }
     var visitDay = VisitDay.today {
         didSet {
@@ -31,14 +36,28 @@ final class SpotDetailViewModel {
     private(set) var lookAround = LoadState<LookAroundService.Preview?>.loading
     private(set) var water = LoadState<WaterNowUIModel>.loading
     private(set) var planArrival: Date
+    private(set) var conditionsRefresh = 0
+    private(set) var lastConditionsCheck: Date?
+    private(set) var checkedTooRecently = false
+
+    var isLoadingConditions: Bool {
+        forecast.isLoading || alerts.isLoading
+            || (spot.tideStation != nil && tides.isLoading)
+            || (spot.waterStation != nil && water.isLoading)
+    }
 
     private let weatherService: WeatherService
     private let tideService: TideService
     private let waterService: WaterObservationService
-    private let visitPlanTiming: VisitPlanTiming
     private let lookAroundService = LookAroundService()
     private var tideDays: [VisitDay: TideDay] = [:]
     private var planStart: Date
+    private var lastAlertRequest: Date?
+    private var completedConditionsRefresh: Int?
+
+    private var visitPlanTiming: VisitPlanTiming {
+        VisitPlanTiming(calendarStart: calendarStart, timeZone: timeZone)
+    }
 
     init(
         spot: SpotUIModel, weatherService: WeatherService = .init(),
@@ -50,7 +69,6 @@ final class SpotDetailViewModel {
         self.tideService = tideService
         self.waterService = waterService
         self.calendarStart = calendarStart
-        visitPlanTiming = VisitPlanTiming(calendarStart: calendarStart, timeZone: spot.region.timeZone)
         planArrival = calendarStart
         planStart = calendarStart
     }
@@ -154,33 +172,65 @@ final class SpotDetailViewModel {
         .init(latitude: spot.latitude, longitude: spot.longitude)
     }
 
-    func loadWeather() async {
-        guard !Task.isCancelled else { return }
+    func refreshConditions(now: Date = .now) {
+        guard !isLoadingConditions else { return }
+        if let lastAlertRequest, now.timeIntervalSince(lastAlertRequest) < 30 {
+            checkedTooRecently = true
+            return
+        }
+
+        checkedTooRecently = false
+        let selectedDate = visitDay.interval(from: calendarStart, in: timeZone).start
+        calendarStart = now
+        tideDays.removeAll()
+        visitDay = visitPlanTiming.day(containing: selectedDate) ?? .today
+        forecast = .loading
+        alerts = .loading
+        tides = .loading
+        water = .loading
+        conditionsRefresh += 1
+    }
+
+    private func recordConditionsCheckIfFinished(refresh: Int) {
+        guard !Task.isCancelled, refresh == conditionsRefresh,
+              completedConditionsRefresh != refresh, !isLoadingConditions else { return }
+        completedConditionsRefresh = refresh
+        lastConditionsCheck = .now
+    }
+
+    func loadWeather(refresh: Int) async {
+        guard !Task.isCancelled, refresh == conditionsRefresh else { return }
+        defer { recordConditionsCheckIfFinished(refresh: refresh) }
         forecast = .loading
         do {
             let value = try await weatherService.forecast(for: point, in: timeZone, startingAt: calendarStart)
             try Task.checkCancellation()
+            guard refresh == conditionsRefresh else { return }
             forecast = .ready(value)
         } catch {
-            if !Task.isCancelled { forecast = .failed(RequestFailure(error)) }
+            if !Task.isCancelled, refresh == conditionsRefresh { forecast = .failed(RequestFailure(error)) }
         }
     }
 
-    func loadAlerts() async {
-        guard !Task.isCancelled else { return }
+    func loadAlerts(refresh: Int) async {
+        guard !Task.isCancelled, refresh == conditionsRefresh else { return }
+        defer { recordConditionsCheckIfFinished(refresh: refresh) }
+        lastAlertRequest = .now
         alerts = .loading
         do {
             let value = try await weatherService.activeAlerts(at: point)
             try Task.checkCancellation()
+            guard refresh == conditionsRefresh else { return }
             alerts = .ready(value)
         } catch {
-            if !Task.isCancelled { alerts = .failed(RequestFailure(error)) }
+            if !Task.isCancelled, refresh == conditionsRefresh { alerts = .failed(RequestFailure(error)) }
         }
     }
 
-    func loadTides() async {
-        guard !Task.isCancelled, let station = spot.tideStation else { return }
-        let requestedDay = visitDay
+    func loadTides(day requestedDay: VisitDay, refresh: Int) async {
+        guard !Task.isCancelled, refresh == conditionsRefresh,
+              visitDay == requestedDay, let station = spot.tideStation else { return }
+        defer { recordConditionsCheckIfFinished(refresh: refresh) }
         if let cached = tideDays[requestedDay] {
             tides = .ready(cached)
             return
@@ -191,23 +241,27 @@ final class SpotDetailViewModel {
                 station: station, day: requestedDay, in: timeZone, now: calendarStart
             )
             try Task.checkCancellation()
-            guard visitDay == requestedDay else { return }
+            guard refresh == conditionsRefresh, visitDay == requestedDay else { return }
             if !day.isPartial { tideDays[requestedDay] = day }
             tides = .ready(day)
         } catch {
-            if !Task.isCancelled, visitDay == requestedDay { tides = .failed(RequestFailure(error)) }
+            if !Task.isCancelled, refresh == conditionsRefresh, visitDay == requestedDay {
+                tides = .failed(RequestFailure(error))
+            }
         }
     }
 
-    func loadWater() async {
-        guard let station = spot.waterStation, !Task.isCancelled else { return }
+    func loadWater(refresh: Int) async {
+        guard !Task.isCancelled, refresh == conditionsRefresh, let station = spot.waterStation else { return }
+        defer { recordConditionsCheckIfFinished(refresh: refresh) }
         water = .loading
         do {
             let observation = try await waterService.latest(at: station)
             try Task.checkCancellation()
+            guard refresh == conditionsRefresh else { return }
             water = .ready(WaterNowUIModel(observation: observation, timeZone: timeZone))
         } catch {
-            if !Task.isCancelled { water = .failed(RequestFailure(error)) }
+            if !Task.isCancelled, refresh == conditionsRefresh { water = .failed(RequestFailure(error)) }
         }
     }
 

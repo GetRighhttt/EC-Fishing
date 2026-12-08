@@ -28,6 +28,8 @@ struct SpotDetailView: View {
 
     var body: some View {
         @Bindable var model = model
+        let refresh = model.conditionsRefresh
+        let tideDay = model.visitDay
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -43,6 +45,7 @@ struct SpotDetailView: View {
                 beforeYouGo
                 NearbyEssentialsView(spot: spot)
                 ConditionsCalendar(selection: $model.visitDay, startingAt: model.calendarStart, timeZone: model.timeZone)
+                conditionsRefresh
                 Button {
                     model.startVisitPlan()
                     showVisitPlan = true
@@ -56,7 +59,9 @@ struct SpotDetailView: View {
                 weather
                 if let station = spot.waterStation {
                     WaterNowView(state: model.water, station: station) { waterAttempt += 1 }
-                        .task(id: waterAttempt) { await model.loadWater() }
+                        .task(id: ConditionsRequest(refresh: refresh, attempt: waterAttempt)) {
+                            await model.loadWater(refresh: refresh)
+                        }
                 }
                 tide
                 sources
@@ -70,15 +75,51 @@ struct SpotDetailView: View {
         .navigationTitle("Spot details")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showVisitPlan) { VisitPlanView(model: model) }
-        .task(id: weatherAttempt) { await model.loadWeather() }
-        .task(id: alertAttempt) { await model.loadAlerts() }
-        .task(id: TideRequest(day: model.visitDay, attempt: tideAttempt)) { await model.loadTides() }
+        .task(id: ConditionsRequest(refresh: refresh, attempt: weatherAttempt)) {
+            await model.loadWeather(refresh: refresh)
+        }
+        .task(id: ConditionsRequest(refresh: refresh, attempt: alertAttempt)) {
+            await model.loadAlerts(refresh: refresh)
+        }
+        .task(id: TideRequest(day: tideDay, request: ConditionsRequest(refresh: refresh, attempt: tideAttempt))) {
+            await model.loadTides(day: tideDay, refresh: refresh)
+        }
         .task(id: lookAroundAttempt) { await model.loadLookAround() }
+    }
+
+    private struct ConditionsRequest: Equatable {
+        let refresh: Int
+        let attempt: Int
     }
 
     private struct TideRequest: Equatable {
         let day: VisitDay
-        let attempt: Int
+        let request: ConditionsRequest
+    }
+
+    private var conditionsRefresh: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Button {
+                model.refreshConditions()
+            } label: {
+                Label("Refresh conditions", systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(.bordered)
+            .font(.subheadline.weight(.semibold))
+            .tint(colors.accent)
+            .controlSize(.large)
+            .disabled(model.isLoadingConditions)
+
+            if let checked = model.lastConditionsCheck {
+                Text("Last checked \(checked.formatted(ConditionsDateFormat.dateTime(in: model.timeZone))) local")
+            }
+            if model.checkedTooRecently {
+                Text("Conditions were checked recently. Wait 30 seconds between checks.")
+            }
+            Text("NWS and NOAA update forecasts and readings on their own schedules.")
+        }
+        .font(.caption)
+        .foregroundStyle(colors.muted)
     }
 
     private var actions: some View {
