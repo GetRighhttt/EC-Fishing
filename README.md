@@ -1,9 +1,10 @@
 # EC Fishing
 
-A native app for finding public pier and shore fishing in Florida. Pick a spot, check access rules and local conditions, and get directions to its parking area.
+Find a public pier or shoreline to fish from along Florida's Gulf and Atlantic coasts, including the Keys. Check where to park, what access rules apply, and what the weather and tides look like before you leave.
 
-- iPhone 1.2 went live in the U.S. App Store on December 7, 2026. It has 34 spots along the Gulf Coast, through the Keys, and up the Atlantic coast to Jacksonville. [View on the U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
-- The 1.3 update is in development on iPhone, iPad, and Android. It adds twelve fishing spots and brings the catalog to 46. On iPad, Explore shows the map and results side by side in wide windows. [Changelog](CHANGELOG.md) · [Android setup](Android/README.md)
+- **iPhone and iPad:** Version 1.3 is available on the [U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918). Browse 46 spots across eight coastal regions. On iPad, wide windows put the map beside the spot list.
+- **Mac:** The 1.0 release candidate, built with Mac Catalyst, supports macOS 14 or later. It puts the map and spot list side by side.
+- **Android:** Build the native Jetpack Compose app from source. See [Android setup](Android/README.md).
 
 ## Screenshots and demos
 
@@ -19,6 +20,12 @@ A native app for finding public pier and shore fishing in Florida. Pick a spot, 
 
 [Full iPhone 1.2 App Store screenshot set](media/2026-12-06/ec-fishing-1.2-5/README.md)
 
+### Mac 1.0 preview
+
+| Explore | Spot details | Parking and walk |
+| :---: | :---: | :---: |
+| <img src="media/2026-12-09/ec-fishing-mac-1.0-1/01-explore.png" width="300" alt="EC Fishing for Mac with the map and spot list side by side"> | <img src="media/2026-12-09/ec-fishing-mac-1.0-1/02-spot-details.png" width="300" alt="Fishing spot access and visit details on Mac"> | <img src="media/2026-12-09/ec-fishing-mac-1.0-1/03-parking-and-walk.png" width="300" alt="Parking and walking preview on Mac"> |
+
 ### Earlier captures and demos
 
 - Watch the [iPhone 1.0 walkthrough](media/2026-12-06/ec-fishing-1.0-3/ec-fishing-northwest-walkthrough.mov) to see search, weather, tides, Saved, and the parking preview at Navarre Beach Fishing Pier.
@@ -27,26 +34,17 @@ A native app for finding public pier and shore fishing in Florida. Pick a spot, 
 
 ## What you can do
 
-- Explore public fishing spots on a map or in a list. Search by town or spot name and filter for **Pier**, **Shore**, or **License covered**. Location access is optional.
-- Check parking, hours, fees, license coverage, and access restrictions before leaving. Each spot links to the park or pier operator.
-- See today’s hourly weather and active alerts from the National Weather Service. Check NOAA tide predictions where a suitable station is available. Conditions use the spot’s local time.
-- Save spots and reopen their visit details offline. Open parking directions in Apple Maps on iPhone or Google Maps on Android.
-- Follow the system appearance or choose Light or Dark in the app.
-
-### What’s new in 1.2
-
-- Browse by region or narrow Explore to a town.
-- Pick a date to check up to five days of hourly weather and tide predictions where data is available.
-- Switch between the standard map and imagery. The directions preview shows separate fishing and parking pins where parking can be located. iPhone supports Look Around at some spots. Android can open Street View in Google Maps where Google has imagery.
-- Choose an arrival time and share a visit plan with available weather, tides, parking, and access details.
-- Check recent NOAA water level, temperature, and salinity readings where stations report them.
-- Take the intro on first launch or replay it from Help in Explore.
+- Browse the map or list by region or town, or search by spot name. Filter for piers, shore access, free entry, verified accessible fishing, or piers with confirmed license coverage. Location access is optional.
+- Check hours, fees, parking, and access restrictions. Spot details link to the park or pier operator. Some spots show mapped fishing areas and restrictions.
+- Preview the walk from verified parking. Find nearby restrooms, parking, or bait shops. Open Apple Maps or Google Maps for directions.
+- Pick an arrival time and share a visit plan. Check up to five days of hourly weather and tides where data is available, plus recent NOAA water readings at supported stations.
+- Save spots and reopen their visit details offline. On iPhone, find spots in Spotlight or open parking for a saved spot from Shortcuts.
 
 ## Architecture and technology
 
 I built and tested the SwiftUI app first, then used it as the reference for the Jetpack Compose app. Both apps use MVVM with platform-specific views and ViewModels. The ViewModels own search, bookmarks, and requests for spot conditions. Views own navigation, focus, the map camera, and animation. The bundled catalogs supply visit details while weather, alerts, and tides load independently. Android cancels active conditions requests when Spot Details closes and replaces an existing request when the visitor retries.
 
-| Area | iPhone | Android |
+| Area | iPhone, iPad, and Mac | Android |
 | --- | --- | --- |
 | UI | SwiftUI and Observation | Jetpack Compose, Material 3, ViewModel, and StateFlow |
 | Maps and location | MapKit and Core Location. Directions open Apple Maps. | MapLibre Native with OpenFreeMap and USGS imagery. Android looks up parking addresses. Directions and Street View open in Google Maps. |
@@ -69,6 +67,7 @@ cd EC-Fishing
 ```
 
 - **iPhone and iPad:** Open `FloridaFishing.xcodeproj`, select the `FloridaFishing` scheme, and run on iOS or iPadOS 17 or later. Select a development team when running on a physical device.
+- **Mac:** Open `FloridaFishing.xcodeproj`, select the `FloridaFishing` scheme and **My Mac (Mac Catalyst)**, and run on macOS 14 or later.
 - **Android:** Open `Android/` in Android Studio with JDK 21 and Android SDK 37. Run the `app` configuration on Android 8.0 or later. See the [Android setup](Android/README.md).
 
 The bundled spot catalog works offline. Live maps, conditions, and directions need an internet connection.
@@ -86,7 +85,7 @@ The original Android build ran on a Galaxy S21 FE. Android’s conditions tests 
 
 ## Documentation and releases
 
-- [Changelog](CHANGELOG.md) records changes through 1.3.
+- [Changelog](CHANGELOG.md) separates App Store releases from preview and local builds.
 - [Release guide](docs/RELEASES.md) covers version numbers, TestFlight, App Store updates, and GitHub releases.
 - [Project docs](docs/README.md) link to product decisions, App Store materials, support, and privacy.
 
