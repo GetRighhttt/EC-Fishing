@@ -1,6 +1,17 @@
 # EC Fishing changelog
 
-## 1.3 · Unreleased
+## iPhone and iPad 1.3.1 · Release candidate
+
+- Look for the new blue EC icon with a wave.
+- Refresh live conditions from Spot Details and see when the app last checked.
+
+## Mac 1.0 · Release candidate
+
+- Browse 46 coastal Florida fishing spots with the map beside the spot list.
+- Check fishing access, parking, hourly weather, and tides. Save a spot or share a visit plan.
+- Runs on Apple silicon and Intel Macs with macOS 14 or later.
+
+## iPhone and iPad 1.3 · Released
 
 - Browse 46 public shore and pier spots across eight Florida coastal regions. This update adds twelve spots from the Nature Coast and Tampa Bay to the Keys and Atlantic coast.
 - Use EC Fishing on iPad in portrait or landscape. Wide windows show the spot list and map side by side.

@@ -10,8 +10,10 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 
 | Platform | Version | Status |
 | --- | --- | --- |
-| iPhone and iPad | `1.3 (7)` | Uploaded to App Store Connect on December 7, 2026. Processing at the upload check. |
-| iPhone | `1.3 (6)` | Waiting for App Review with manual release selected at the December 7, 2026 check. |
+| iPhone and iPad | `1.3.1 (8)` | Processed and selected in the iOS draft. Prepare for Submission. |
+| Mac | `1.0 (1)` | Processed and selected in the macOS draft. Prepare for Submission. Mac Catalyst supports macOS 14 and later on Apple silicon and Intel. |
+| iPhone and iPad | `1.3 (7)` | Ready for Distribution in App Store Connect. |
+| iPhone | `1.3 (6)` | Earlier iPhone build withdrawn from review on December 7, 2026. |
 | Android | `1.3` (version code `3`) | Local statewide update. |
 | iPhone | `1.2 (5)` | Released on the U.S. App Store on December 7, 2026. |
 | iPhone | `1.1 (4)` | Earlier candidate with a signed local export and physical iPhone walkthrough. The App Store Connect draft moved to 1.2. |
@@ -19,6 +21,15 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 | Android | `1.2` (version code `2`) | Local build with 34 spots. Google Play distribution was paused. |
 
 [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [App Store record](APP_STORE.md) · [Changelog](../CHANGELOG.md)
+
+## December 9 release candidates
+
+Xcode 27.2 built both candidates from `d6fe711` with the new EC icon and the version and Mac Catalyst settings in the working tree. Both platforms use the existing `GetRight.FloridaFishing` bundle ID.
+
+- iOS `1.3.1 (8)` installed as an update to the local `1.3 (8)` build and launched on an iPhone 17 Pro. The update adds the EC icon and a refresh button for live conditions.
+- Mac `1.0 (1)` ran on an Apple silicon MacBook Air with macOS 27.2.1. In Explore, select Navarre Beach Fishing Pier, open its details, refresh conditions, and open Directions. The spot reopened from Saved. Directions showed the public lot name and an Apple Maps link.
+- The Mac archive contains arm64 and x86_64 binaries. Use the `EC Fishing Mac App Store` provisioning profile for distribution signing. The existing Mac Installer Distribution certificate signs the installer.
+- The iOS draft uses ten iPhone screenshots and five 13-inch iPad screenshots. The Mac draft has six 2560 × 1600 screenshots in gallery order. The Mac reviewer walkthrough is pending. [iOS draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/inflight) · [Mac draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/macos/version/inflight) · [Mac screenshots](../media/2026-12-09/ec-fishing-mac-1.0-1)
 
 ## Release an iOS update
 
@@ -32,11 +43,10 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 
 On December 7, 2026, build `1.3 (6)` ran in portrait and landscape on an iPad Pro 13-inch (M5) simulator with iPadOS 27.0. The UI check searched for Navarre, opened the selected spot, saved and reopened it, and opened Directions. An iPad mini (A17 Pro) simulator displayed the compact Explore layout in Dark appearance.
 
-Xcode validated and uploaded build `1.3 (7)` to the existing EC Fishing record. Build 6 is still selected for the version in review. Apple requires removing the existing submission from review to replace its build. [EC Fishing 1.3 in App Store Connect](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/inflight)
+Xcode validated and uploaded build `1.3 (7)` to the existing EC Fishing record. After build 6 was withdrawn, build 7 was selected and five 13-inch iPad screenshots were added. The gallery shows Explore, spot access, parking and the walk to the fishing spot, conditions, and Plan a visit. The iPhone gallery has ten screenshots. [EC Fishing 1.3 in App Store Connect](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/deliverable)
 
 - On a physical iPad, check Explore in portrait, landscape, and a narrow window. Select a result, open its details and parking directions, then save and reopen it. Check the intro and visit planning sheet at a large text size.
 - Upgrade from the App Store iPhone build on iPad and confirm saved spots and appearance carry over.
-- Add the native iPad screenshots to the existing iOS App Store record. Apple requires at least one screenshot in the 13-inch iPad slot. Capture Explore with the map and results visible, then check the screenshot and the iPhone gallery in the product page preview. [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
 
 ## GitHub releases
 
