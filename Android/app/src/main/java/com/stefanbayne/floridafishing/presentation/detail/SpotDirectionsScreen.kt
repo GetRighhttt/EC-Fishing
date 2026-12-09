@@ -89,9 +89,10 @@ internal fun SpotDirectionsScreen(
                     Text(stringResource(R.string.directions_parking_key, parkingLabel), color = colors.signal, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-            when (parkingState) {
+            when (val parking = parkingState) {
                 ParkingState.Loading -> FishingProgress(stringResource(R.string.directions_finding_parking), compact = true)
-                ParkingState.Failed -> {
+                is ParkingState.Failed -> {
+                    RequestGuidance(parking.reason)
                     SpotBody(stringResource(R.string.directions_parking_failed), compact = true, muted = true)
                     SpotTextAction(stringResource(R.string.detail_try_again), onClick = model::findParking)
                 }

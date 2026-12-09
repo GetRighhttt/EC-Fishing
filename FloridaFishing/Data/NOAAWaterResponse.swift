@@ -27,18 +27,17 @@ struct NOAAWaterResponse: Decodable {
         }
     }
 
-    private struct APIError: Decodable {
-        let message: String
-    }
-
     private let metadata: Metadata?
     private let data: [Record]?
-    private let error: APIError?
+    private let error: NOAADataAPI.ErrorRecord?
 
     func latestReading(
         for product: Product, stationID: String, now: Date
     ) throws -> WaterObservation.Reading? {
-        if error?.message.localizedCaseInsensitiveContains("no data") == true { return nil }
+        if let error {
+            if error.message.localizedCaseInsensitiveContains("no data") { return nil }
+            throw NOAADataAPI.ResponseError.rejected
+        }
         guard let data else { throw URLError(.cannotParseResponse) }
         if data.isEmpty { return nil }
         guard metadata?.id == stationID else { throw URLError(.cannotParseResponse) }

@@ -75,6 +75,7 @@ internal class SpotConditionsFormatter(private val zone: ZoneId) {
             },
             events = day.events.map(::event),
             isPartial = day.isPartial,
+            partialFailure = day.partialFailure?.let { ConditionsLoad.FailureReason.from(it) },
         )
     }
 

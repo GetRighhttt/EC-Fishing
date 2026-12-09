@@ -44,8 +44,8 @@ internal fun WaterNowSection(
         when (water) {
             ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.conditions_water_loading))
             is ConditionsLoad.Failed -> {
-                SpotBody(stringResource(R.string.conditions_water_failed))
                 RequestGuidance(water.reason)
+                SpotBody(stringResource(R.string.conditions_water_failed))
             }
             is ConditionsLoad.Ready -> {
                 if (water.value.isEmpty()) SpotBody(stringResource(R.string.conditions_water_empty))

@@ -37,6 +37,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import com.stefanbayne.floridafishing.R
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
+import com.stefanbayne.floridafishing.presentation.explore.TideStationUi
 import com.stefanbayne.floridafishing.presentation.theme.AtlasIcon
 import com.stefanbayne.floridafishing.presentation.theme.AtlasSymbol
 import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
@@ -117,7 +118,7 @@ fun SpotDetailScreen(
         spot.waterStation?.let { station ->
             WaterNowSection(station.name, state.water, model.waterUrl, model::loadWater)
         }
-        TideSection(spot.tideStation?.name, state.tides, model.tideUrl, model::loadTides)
+        TideSection(spot.tideStation, state.tides, model.tideUrl, model::loadTides)
         OfficialInformation(spot)
     }
     state.plan?.let { plan ->
@@ -182,6 +183,7 @@ private fun BeforeYouGo(note: String, alerts: ConditionsLoad<List<SpotDetailUiSt
         when (alerts) {
             ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.detail_alerts_loading), compact = true)
             is ConditionsLoad.Failed -> {
+                RequestGuidance(alerts.reason)
                 Text(
                     stringResource(R.string.detail_alerts_failed),
                     color = colors.ink,
@@ -189,7 +191,6 @@ private fun BeforeYouGo(note: String, alerts: ConditionsLoad<List<SpotDetailUiSt
                     letterSpacing = 0.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
-                RequestGuidance(alerts.reason)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     SpotTextAction(stringResource(R.string.detail_try_again), compact = true, onClick = onRetry)
                     OfficialLink(stringResource(R.string.detail_alerts_link), nwsUrl, compact = true)
@@ -217,8 +218,8 @@ private fun WeatherSection(forecast: ConditionsLoad<SpotDetailUiState.ForecastUi
         when (forecast) {
             ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.detail_weather_loading))
             is ConditionsLoad.Failed -> {
-                SpotBody(stringResource(R.string.detail_weather_failed))
                 RequestGuidance(forecast.reason)
+                SpotBody(stringResource(R.string.detail_weather_failed))
                 SpotTextAction(stringResource(R.string.detail_try_again), onClick = onRetry)
             }
             is ConditionsLoad.Ready -> {
@@ -259,7 +260,7 @@ private fun ForecastRow(hour: SpotDetailUiState.Hour) {
 
 @Composable
 private fun TideSection(
-    station: String?,
+    station: TideStationUi?,
     tides: ConditionsLoad<SpotDetailUiState.TideDayUi>,
     tideUrl: String?,
     onRetry: () -> Unit,
@@ -270,17 +271,21 @@ private fun TideSection(
             SpotBody(stringResource(R.string.detail_tide_unavailable))
             return@Column
         }
-        SpotBody(stringResource(R.string.detail_tide_station, station), compact = true, muted = true)
+        SpotBody(stringResource(R.string.detail_tide_station, station.name), compact = true, muted = true)
+        if (!station.hourly) {
+            SpotBody(stringResource(R.string.detail_tide_high_low_only), compact = true, muted = true)
+        }
         when (tides) {
             ConditionsLoad.Loading -> FishingProgress(stringResource(R.string.detail_tide_loading))
             is ConditionsLoad.Failed -> {
-                SpotBody(stringResource(R.string.detail_tide_failed))
                 RequestGuidance(tides.reason)
+                SpotBody(stringResource(R.string.detail_tide_failed))
                 SpotTextAction(stringResource(R.string.detail_try_again), onClick = onRetry)
             }
             is ConditionsLoad.Ready -> {
                 TideChart(tides.value)
                 if (tides.value.isPartial) {
+                    tides.value.partialFailure?.let { RequestGuidance(it) }
                     val message = if (tides.value.events.isEmpty()) R.string.detail_tide_events_unavailable
                         else R.string.detail_tide_chart_unavailable
                     SpotBody(stringResource(message), compact = true, muted = true)
@@ -295,12 +300,32 @@ private fun TideSection(
 @Composable
 internal fun RequestGuidance(reason: ConditionsLoad.FailureReason) {
     val message = when (reason) {
-        ConditionsLoad.FailureReason.CONNECTION -> R.string.detail_connection_failed
-        ConditionsLoad.FailureReason.TIMEOUT -> R.string.detail_request_timeout
-        ConditionsLoad.FailureReason.RATE_LIMITED -> R.string.detail_rate_limited
-        ConditionsLoad.FailureReason.UNAVAILABLE -> return
+        ConditionsLoad.FailureReason.Connection -> stringResource(R.string.detail_connection_failed)
+        ConditionsLoad.FailureReason.Timeout -> stringResource(R.string.detail_request_timeout)
+        is ConditionsLoad.FailureReason.Http -> stringResource(httpGuidanceResource(reason.code), reason.code)
+        ConditionsLoad.FailureReason.NoTidePredictions -> stringResource(R.string.detail_noaa_no_tides)
+        ConditionsLoad.FailureReason.NoaaRejected -> stringResource(R.string.detail_noaa_rejected)
+        ConditionsLoad.FailureReason.InvalidResponse -> stringResource(R.string.detail_invalid_response)
+        ConditionsLoad.FailureReason.Unavailable -> return
     }
-    SpotBody(stringResource(message), compact = true, muted = true)
+    SpotBody(message, compact = true, muted = true)
+}
+
+private fun httpGuidanceResource(status: Int): Int = when (status) {
+    400 -> R.string.detail_http_bad_request
+    401 -> R.string.detail_http_unauthorized
+    403 -> R.string.detail_http_forbidden
+    404 -> R.string.detail_http_not_found
+    408 -> R.string.detail_http_request_timeout
+    410 -> R.string.detail_http_gone
+    422 -> R.string.detail_http_unprocessable
+    429 -> R.string.detail_rate_limited
+    500 -> R.string.detail_http_internal_error
+    502 -> R.string.detail_http_bad_gateway
+    503 -> R.string.detail_http_unavailable
+    504 -> R.string.detail_http_gateway_timeout
+    in 500..599 -> R.string.detail_http_server_error
+    else -> R.string.detail_http_unexpected
 }
 
 @Composable

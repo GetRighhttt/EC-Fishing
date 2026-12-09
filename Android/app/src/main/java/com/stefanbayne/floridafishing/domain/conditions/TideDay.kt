@@ -16,6 +16,7 @@ data class TideDay(
     val events: List<TidePoint>,
     val isPartial: Boolean = false,
     val zone: ZoneId = FloridaZone,
+    val partialFailure: Throwable? = null,
 ) {
     companion object {
         val FloridaZone: ZoneId = ZoneId.of("America/Chicago")

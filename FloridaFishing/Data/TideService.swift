@@ -28,10 +28,14 @@ struct TideService: Sendable {
         guard samples.count > 1 || !events.isEmpty else {
             _ = try eventResult.get()
             _ = try hourlyResult.get()
-            throw URLError(.cannotParseResponse)
+            throw NOAADataAPI.ResponseError.noTidePredictions
         }
         let isPartial = events.isEmpty || (station.hourly && samples.count < 2)
-        return TideDay(start: start, end: end, timeZone: timeZone, samples: samples, events: events, isPartial: isPartial)
+        let partialFailure = events.isEmpty ? eventResult.failure : (samples.count < 2 ? hourlyResult.failure : nil)
+        return TideDay(
+            start: start, end: end, timeZone: timeZone, samples: samples, events: events,
+            isPartial: isPartial, partialFailure: partialFailure
+        )
     }
 
     private func predictionResult(
@@ -58,6 +62,13 @@ struct TideService: Sendable {
         let (data, response) = try await session.data(for: request)
         try ConditionsHTTPError.validateResponse(response)
         let payload = try JSONDecoder().decode(NOAATideResponse.self, from: data)
-        return payload.points(in: start..<end)
+        return try payload.points(in: start..<end)
+    }
+}
+
+private extension Result {
+    var failure: Failure? {
+        if case .failure(let error) = self { return error }
+        return nil
     }
 }

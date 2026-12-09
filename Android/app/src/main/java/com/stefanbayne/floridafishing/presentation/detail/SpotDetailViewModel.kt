@@ -3,15 +3,11 @@ package com.stefanbayne.floridafishing.presentation.detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
 import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
 import com.stefanbayne.floridafishing.domain.conditions.TideDay
 import com.stefanbayne.floridafishing.domain.conditions.VisitPlanTiming
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
-import java.io.InterruptedIOException
-import java.net.NoRouteToHostException
-import java.net.UnknownHostException
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -195,12 +191,6 @@ internal class SpotDetailViewModel(
         throw exception
     } catch (exception: Exception) {
         currentCoroutineContext().ensureActive()
-        val reason = when (exception) {
-            is UnknownHostException, is NoRouteToHostException -> ConditionsLoad.FailureReason.CONNECTION
-            is InterruptedIOException -> ConditionsLoad.FailureReason.TIMEOUT
-            is ConditionsRateLimitException -> ConditionsLoad.FailureReason.RATE_LIMITED
-            else -> ConditionsLoad.FailureReason.UNAVAILABLE
-        }
-        ConditionsLoad.Failed(reason)
+        ConditionsLoad.Failed(ConditionsLoad.FailureReason.from(exception))
     }
 }

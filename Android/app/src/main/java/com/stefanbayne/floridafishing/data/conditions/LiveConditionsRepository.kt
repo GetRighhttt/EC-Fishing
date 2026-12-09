@@ -1,7 +1,7 @@
 package com.stefanbayne.floridafishing.data.conditions
 
-import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
+import com.stefanbayne.floridafishing.domain.conditions.NoaaResponseException
 import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
 import com.stefanbayne.floridafishing.domain.conditions.SpotWeatherAlert
 import com.stefanbayne.floridafishing.domain.conditions.TideDay
@@ -22,7 +22,6 @@ import okhttp3.CacheControl
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
-import org.json.JSONObject
 
 /**
  * Maps NWS and NOAA records into conditions for the spot's local day.
@@ -42,11 +41,11 @@ class LiveConditionsRepository(
         latitude: Double, longitude: Double, firstDate: LocalDate, zone: ZoneId,
     ): SpotForecast {
         val pointAddress = "https://api.weather.gov/points/${point(latitude, longitude)}".toHttpUrl()
-        val hourly = WeatherRecords.hourlyAddress(read(weatherRequest(pointAddress))).toHttpUrl()
+        val hourly = WeatherRecords.hourlyAddress(client.read(weatherRequest(pointAddress))).toHttpUrl()
         if (!hourly.isHttps || hourly.host != "api.weather.gov" || hourly.port != 443) {
             throw IOException("Unexpected NWS forecast address")
         }
-        val record = WeatherRecords.forecast(read(weatherRequest(hourly)))
+        val record = WeatherRecords.forecast(client.read(weatherRequest(hourly)))
         return record.toForecast(firstDate, zone, Instant.now())
     }
 
@@ -56,7 +55,7 @@ class LiveConditionsRepository(
             .build()
         val now = Instant.now()
         val request = weatherRequest(address, CacheControl.FORCE_NETWORK)
-        return WeatherRecords.alerts(read(request)).mapNotNull {
+        return WeatherRecords.alerts(client.read(request)).mapNotNull {
             if (it.expires <= now || (it.ends != null && it.ends <= now)) return@mapNotNull null
             SpotWeatherAlert(it.id, it.event, it.headline, it.ends)
         }
@@ -76,10 +75,15 @@ class LiveConditionsRepository(
         val events = eventResult.getOrNull().orEmpty()
         if (samples.size < 2 && events.isEmpty()) {
             throw eventResult.exceptionOrNull() ?: hourlyResult?.exceptionOrNull()
-                ?: IOException("NOAA returned no predictions for $date")
+                ?: NoaaResponseException(noTidePredictions = true)
         }
         val isPartial = events.isEmpty() || (hourly && samples.size < 2)
-        TideDay(start, end, samples, events, isPartial, zone)
+        val partialFailure = when {
+            events.isEmpty() -> eventResult.exceptionOrNull()
+            samples.size < 2 -> hourlyResult?.exceptionOrNull()
+            else -> null
+        }
+        TideDay(start, end, samples, events, isPartial, zone, partialFailure)
     }
 
     override suspend fun water(stationId: String, reportsSalinity: Boolean): WaterObservation = coroutineScope {
@@ -108,7 +112,7 @@ class LiveConditionsRepository(
         val address = NoaaDataApi.address(stationId, product.apiName).addQueryParameter("date", "latest")
         if (product == WaterRecords.Product.LEVEL) address.addQueryParameter("datum", "MLLW")
         val request = Request.Builder().url(address.build()).cacheControl(CacheControl.FORCE_NETWORK).build()
-        val records = WaterRecords.readings(read(request), stationId, product)
+        val records = WaterRecords.readings(client.read(request), stationId, product)
         WaterRecords.latest(records, product, now)
     }
 
@@ -118,13 +122,6 @@ class LiveConditionsRepository(
         throw exception
     } catch (exception: Exception) {
         Result.failure(exception)
-    }
-
-    private suspend fun read(request: Request): JSONObject = try {
-        client.read(request)
-    } catch (failure: ConditionsHttpClient.HttpFailure) {
-        if (failure.statusCode == 429) throw ConditionsRateLimitException()
-        throw failure
     }
 
     private fun weatherRequest(address: HttpUrl, cacheControl: CacheControl? = null): Request {
@@ -143,7 +140,7 @@ class LiveConditionsRepository(
             .addQueryParameter("datum", "MLLW")
             .addQueryParameter("interval", interval)
             .build()
-        val json = read(Request.Builder().url(address).build())
+        val json = client.read(Request.Builder().url(address).build())
         return TideRecords.predictions(json).mapNotNull {
             val time = NoaaDataApi.instant(it.time) ?: return@mapNotNull null
             val feet = it.feet.toDoubleOrNull()?.takeIf(Double::isFinite) ?: return@mapNotNull null

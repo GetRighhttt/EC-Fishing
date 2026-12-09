@@ -23,7 +23,7 @@ internal class SpotDirectionsViewModel(private val spot: SpotUiModel, private va
     sealed interface ParkingState {
         data object Loading : ParkingState
         data object Unavailable : ParkingState
-        data object Failed : ParkingState
+        data class Failed(val reason: ConditionsLoad.FailureReason) : ParkingState
         data class Pin(val coordinate: Coordinate, val approximate: Boolean) : ParkingState
     }
 
@@ -47,9 +47,9 @@ internal class SpotDirectionsViewModel(private val spot: SpotUiModel, private va
                 }
                 pin?.let { ParkingState.Pin(it, approximate = true) } ?: ParkingState.Unavailable
             } catch (_: TimeoutCancellationException) {
-                ParkingState.Failed
-            } catch (_: IOException) {
-                ParkingState.Failed
+                ParkingState.Failed(ConditionsLoad.FailureReason.Timeout)
+            } catch (failure: IOException) {
+                ParkingState.Failed(ConditionsLoad.FailureReason.from(failure))
             }
         }
     }

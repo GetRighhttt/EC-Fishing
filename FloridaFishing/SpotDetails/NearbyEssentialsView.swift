@@ -85,10 +85,10 @@ struct NearbyEssentialsView: View {
                 .accessibilityHint("Opens in Apple Maps")
             }
         case .failed(let failure):
-            Text("Couldn’t load nearby places.").font(.subheadline)
             if let guidance = failure.guidance {
                 Text(guidance).font(.caption).foregroundStyle(colors.muted)
             }
+            Text("Couldn’t load nearby places.").font(.subheadline)
             if let category = model.category {
                 Button("Try again") { model.select(category) }
                     .font(.subheadline)

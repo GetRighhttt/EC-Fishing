@@ -1,5 +1,7 @@
 package com.stefanbayne.floridafishing.data.conditions
 
+import com.stefanbayne.floridafishing.domain.conditions.NoaaResponseException
+
 import org.json.JSONObject
 
 /**
@@ -12,6 +14,10 @@ internal object TideRecords {
     data class Prediction(val time: String, val feet: String, val type: String?)
 
     fun predictions(json: JSONObject): List<Prediction> {
+        json.optJSONObject("error")?.let { error ->
+            val noPredictions = error.optString("message").contains("no predictions data", ignoreCase = true)
+            throw NoaaResponseException(noTidePredictions = noPredictions)
+        }
         val predictions = json.getJSONArray("predictions")
         return List(predictions.length()) { index ->
             val item = predictions.getJSONObject(index)

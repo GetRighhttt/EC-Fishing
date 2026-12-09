@@ -41,10 +41,10 @@ struct WaterNowView: View {
                     .accessibilityElement(children: .combine)
                 }
             case .failed(let failure):
-                Text("Couldn’t load water readings.").font(.subheadline)
                 if let guidance = failure.guidance {
                     Text(guidance).font(.caption).foregroundStyle(colors.muted)
                 }
+                Text("Couldn’t load water readings.").font(.subheadline)
             }
 
             ViewThatFits(in: .horizontal) {

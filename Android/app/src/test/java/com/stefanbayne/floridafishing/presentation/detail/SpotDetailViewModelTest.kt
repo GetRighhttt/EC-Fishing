@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.stefanbayne.floridafishing.domain.conditions.ConditionsRepository
-import com.stefanbayne.floridafishing.domain.conditions.ConditionsRateLimitException
+import com.stefanbayne.floridafishing.domain.conditions.ConditionsHttpException
 import com.stefanbayne.floridafishing.domain.conditions.ForecastHour
 import com.stefanbayne.floridafishing.domain.conditions.SpotForecast
 import com.stefanbayne.floridafishing.domain.conditions.SpotWeatherAlert
@@ -90,14 +90,14 @@ class SpotDetailViewModelTest {
             runCurrent()
 
             repository.forecasts.single().completeExceptionally(UnknownHostException())
-            repository.alertResponses.single().completeExceptionally(ConditionsRateLimitException())
+            repository.alertResponses.single().completeExceptionally(ConditionsHttpException(429))
             repository.tideResponses.single().completeExceptionally(SocketTimeoutException())
             runCurrent()
 
             val failed = model.uiState.value
-            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.CONNECTION), failed.forecast)
-            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.RATE_LIMITED), failed.alerts)
-            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.TIMEOUT), failed.tides)
+            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.Connection), failed.forecast)
+            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.Http(429)), failed.alerts)
+            assertEquals(ConditionsLoad.Failed(ConditionsLoad.FailureReason.Timeout), failed.tides)
 
             model.loadAlerts()
             model.loadTides()
@@ -106,7 +106,10 @@ class SpotDetailViewModelTest {
             val tide = TidePoint(start.plusSeconds(3_600), 1.2, TidePoint.Kind.HIGH)
             repository.alertResponses.last().complete(emptyList())
             repository.tideResponses.last().complete(
-                TideDay(start, start.plusSeconds(86_400), emptyList(), listOf(tide), isPartial = true),
+                TideDay(
+                    start, start.plusSeconds(86_400), emptyList(), listOf(tide),
+                    isPartial = true, partialFailure = ConditionsHttpException(503),
+                ),
             )
             runCurrent()
 
@@ -115,6 +118,7 @@ class SpotDetailViewModelTest {
             assertEquals(failed.forecast, state.forecast)
             assertEquals(ConditionsLoad.Ready(emptyList<SpotDetailUiState.AlertUi>()), state.alerts)
             assertTrue(day.value.isPartial)
+            assertEquals(ConditionsLoad.FailureReason.Http(503), day.value.partialFailure)
             assertEquals(SpotDetailUiState.TideKind.HIGH, day.value.events.single().kind)
         } finally {
             store.clear()

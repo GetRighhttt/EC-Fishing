@@ -11,9 +11,17 @@ struct NOAATideResponse: Decodable {
         let type: String?
     }
 
-    private let predictions: [Record]
+    private let predictions: [Record]?
+    private let error: NOAADataAPI.ErrorRecord?
 
-    func points(in interval: Range<Date>) -> [TidePoint] {
+    func points(in interval: Range<Date>) throws -> [TidePoint] {
+        if let error {
+            if error.message.localizedCaseInsensitiveContains("no predictions data") {
+                throw NOAADataAPI.ResponseError.noTidePredictions
+            }
+            throw NOAADataAPI.ResponseError.rejected
+        }
+        guard let predictions else { throw URLError(.cannotParseResponse) }
         let formatter = NOAADataAPI.utcFormatter("yyyy-MM-dd HH:mm")
         return predictions.compactMap { record in
             guard let time = formatter.date(from: record.t), interval.contains(time),

@@ -5,6 +5,15 @@ import Foundation
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
 enum NOAADataAPI {
+    enum ResponseError: Error {
+        case noTidePredictions
+        case rejected
+    }
+
+    struct ErrorRecord: Decodable {
+        let message: String
+    }
+
     static func request(
         stationID: String, product: String, parameters: [URLQueryItem],
         cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy

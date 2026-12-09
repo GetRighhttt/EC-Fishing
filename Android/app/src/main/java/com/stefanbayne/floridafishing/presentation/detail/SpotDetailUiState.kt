@@ -36,7 +36,12 @@ internal data class SpotDetailUiState(
     )
 
     data class AlertUi(val title: String, val headline: String?, val ends: String?)
-    data class TideDayUi(val curve: List<TideSample>, val events: List<TideEvent>, val isPartial: Boolean)
+    data class TideDayUi(
+        val curve: List<TideSample>,
+        val events: List<TideEvent>,
+        val isPartial: Boolean,
+        val partialFailure: ConditionsLoad.FailureReason? = null,
+    )
     data class TideSample(val dayFraction: Float, val feet: Double)
     data class TideEvent(val kind: TideKind?, val time: String, val feet: String)
     enum class TideKind { HIGH, LOW }

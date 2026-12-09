@@ -11,6 +11,7 @@ struct TideDay: Sendable {
     let samples: [TidePoint]
     let events: [TidePoint]
     let isPartial: Bool
+    let partialFailure: (any Error)?
 }
 
 struct TidePoint: Identifiable, Sendable {

@@ -146,14 +146,14 @@ struct SpotDirectionsView: View {
                 FishingProgress("Finding the parking area")
                     .font(.caption)
             case .failed(let failure):
-                Text("Couldn’t look up the parking pin. Use the destination above for directions.")
-                    .font(.caption)
-                    .foregroundStyle(colors.muted)
                 if let guidance = failure.guidance {
                     Text(guidance)
                         .font(.caption)
                         .foregroundStyle(colors.muted)
                 }
+                Text("Couldn’t look up the parking pin. Use the destination above for directions.")
+                    .font(.caption)
+                    .foregroundStyle(colors.muted)
                 Button("Try again") { parkingAttempt += 1 }
                     .font(.subheadline)
             case .ready(let pin) where pin.isApproximate:

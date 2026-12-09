@@ -1,5 +1,7 @@
 package com.stefanbayne.floridafishing.data.conditions
 
+import com.stefanbayne.floridafishing.domain.conditions.NoaaResponseException
+
 import com.stefanbayne.floridafishing.domain.conditions.WaterObservation
 import java.io.IOException
 import java.time.Instant
@@ -21,8 +23,10 @@ internal object WaterRecords {
     data class Record(val time: String, val value: String?)
 
     fun readings(json: JSONObject, stationId: String, product: Product): List<Record> {
-        val error = json.optJSONObject("error")?.optString("message")
-        if (error?.contains("no data", ignoreCase = true) == true) return emptyList()
+        json.optJSONObject("error")?.let { error ->
+            if (error.optString("message").contains("no data", ignoreCase = true)) return emptyList()
+            throw NoaaResponseException()
+        }
         val rows = json.getJSONArray("data")
         if (rows.length() == 0) return emptyList()
         if (json.getJSONObject("metadata").getString("id") != stationId) {
