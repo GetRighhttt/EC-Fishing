@@ -5,12 +5,13 @@ import Foundation
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
 struct WaterObservationService: Sendable {
-    let session: URLSession
+    private let session: URLSession
 
     init(session: URLSession = .shared) {
         self.session = session
     }
 
+    /// Returns available sensor readings and throws when no reading succeeds and a request failed.
     func latest(at station: WaterObservationStation, now: Date = .now) async throws -> WaterObservation {
         async let level = result(for: .level, station: station.id, now: now)
         async let temperature = result(for: .temperature, station: station.id, now: now)

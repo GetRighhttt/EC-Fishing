@@ -1,5 +1,6 @@
 import Foundation
 
+/// Maps service errors to recovery guidance shown by the conditions and Maps views.
 enum RequestFailure {
     case connection
     case timeout

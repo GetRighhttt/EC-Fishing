@@ -1,5 +1,6 @@
 import Foundation
 
+/// Keeps HTTP status codes available for actionable request failure messages.
 struct ConditionsHTTPError: Error {
     let statusCode: Int
 

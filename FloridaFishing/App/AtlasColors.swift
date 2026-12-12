@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The two Gulf Atlas palettes used by the map, cards, and splash.
+/// Supplies light and dark colors for the map, cards, and launch artwork.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06

@@ -5,12 +5,13 @@ import Foundation
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
 struct TideService: Sendable {
-    let session: URLSession
+    private let session: URLSession
 
     init(session: URLSession = .shared) {
         self.session = session
     }
 
+    /// Returns usable predictions when either NOAA request succeeds, with any partial failure attached.
     func predictions(
         station: FishingSpot.TideStation, day: VisitDay, in timeZone: TimeZone, now: Date = .now
     ) async throws -> TideDay {

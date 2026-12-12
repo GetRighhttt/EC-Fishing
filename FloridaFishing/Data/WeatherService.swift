@@ -5,7 +5,7 @@ import Foundation
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-06
 struct WeatherService: Sendable {
-    let session: URLSession
+    private let session: URLSession
 
     init(session: URLSession = .shared) {
         self.session = session

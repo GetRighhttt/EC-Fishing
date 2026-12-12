@@ -32,6 +32,7 @@ struct SpotForecast: Sendable {
         hoursByDay[day, default: []]
     }
 
+    /// Excludes today because its early hours may already have passed.
     func overnightHours(for day: VisitDay) -> ArraySlice<ForecastHour> {
         guard day != .today else { return [] }
         var calendar = Calendar(identifier: .gregorian)
