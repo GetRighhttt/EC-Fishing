@@ -1,3 +1,10 @@
+//
+//  Animation+SpotConditions.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Keeps the date selection quick and shortens the game’s playbook trace for a single tide-chart reveal.

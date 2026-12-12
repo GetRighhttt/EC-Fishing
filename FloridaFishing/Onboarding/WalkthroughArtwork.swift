@@ -1,3 +1,10 @@
+//
+//  WalkthroughArtwork.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Illustrates each step. The surrounding page supplies the instructions for VoiceOver.

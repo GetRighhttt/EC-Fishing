@@ -1,3 +1,10 @@
+//
+//  ConditionsCalendar.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Selects one of the next five dates using the fishing spot’s local calendar.

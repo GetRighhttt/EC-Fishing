@@ -1,3 +1,10 @@
+//
+//  SpotDetailView.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import MapKit
 import SwiftUI
 

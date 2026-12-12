@@ -1,3 +1,10 @@
+//
+//  NOAAWaterResponse.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Decodes readings from a single NOAA product and discards samples outside the live window.

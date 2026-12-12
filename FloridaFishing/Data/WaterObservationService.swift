@@ -1,3 +1,10 @@
+//
+//  WaterObservationService.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Reads the newest NOAA measurements for a catalog gauge. Each sensor can report on its own.

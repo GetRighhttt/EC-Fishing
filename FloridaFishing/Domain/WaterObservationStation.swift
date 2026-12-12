@@ -1,3 +1,10 @@
+//
+//  WaterObservationStation.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 /// Identifies a NOAA gauge that measures conditions near a catalog spot.
 ///
 /// - Author: Stefan Bayne

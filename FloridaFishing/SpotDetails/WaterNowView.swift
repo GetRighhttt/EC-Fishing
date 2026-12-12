@@ -1,3 +1,10 @@
+//
+//  WaterNowView.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Shows measurements and their source beside the forecast and tide predictions.

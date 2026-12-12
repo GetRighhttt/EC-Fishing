@@ -1,3 +1,10 @@
+//
+//  Animation+AtlasLaunch.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Adapts the game’s kickoff settle to a shorter launch handoff.

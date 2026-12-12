@@ -1,3 +1,10 @@
+//
+//  SpotCatalog.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Reads the local catalog so discovery works before any network request.

@@ -1,3 +1,10 @@
+//
+//  NOAATideResponse.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Converts NOAA predictions into ordered tide points for the selected local day.

@@ -1,3 +1,10 @@
+//
+//  NearbyEssentialsSearch.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/7/26.
+//
+
 import MapKit
 
 /// Finds relevant Apple Maps places near a catalog spot.

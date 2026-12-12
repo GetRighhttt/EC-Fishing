@@ -1,3 +1,10 @@
+//
+//  SavedView.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Opens saved details from the bundled catalog without a network request.

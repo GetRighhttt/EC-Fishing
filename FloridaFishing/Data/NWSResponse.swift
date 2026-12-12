@@ -1,3 +1,10 @@
+//
+//  NWSResponse.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Converts NWS payloads into forecast hours and active alerts for the selected spot.

@@ -1,3 +1,10 @@
+//
+//  AboutView.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Lists the data sources and privacy choices inside the app.

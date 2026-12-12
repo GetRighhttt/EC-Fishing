@@ -1,3 +1,10 @@
+//
+//  Animation+Walkthrough.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Defines the intro’s page and illustration motion, including the settled state for reduced motion.

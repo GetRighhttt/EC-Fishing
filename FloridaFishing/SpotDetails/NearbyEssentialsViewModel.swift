@@ -1,3 +1,10 @@
+//
+//  NearbyEssentialsViewModel.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/7/26.
+//
+
 import MapKit
 import Observation
 

@@ -1,3 +1,10 @@
+//
+//  SpotLaunchRequest.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/7/26.
+//
+
 import Observation
 
 /// Keeps an incoming search or shortcut destination until the app can show it.

@@ -1,3 +1,10 @@
+//
+//  WaterNowUIModel.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Formats NOAA measurements in the fishing spot’s local time.

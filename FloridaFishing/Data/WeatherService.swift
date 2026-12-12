@@ -1,3 +1,10 @@
+//
+//  WeatherService.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Uses a public fishing spot for NWS requests, so the forecast works without location permission.

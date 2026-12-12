@@ -1,3 +1,10 @@
+//
+//  SpotConditions.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Selects a calendar day at the fishing spot, including days with a clock change.

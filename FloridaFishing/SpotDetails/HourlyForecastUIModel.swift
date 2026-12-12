@@ -1,3 +1,10 @@
+//
+//  HourlyForecastUIModel.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Groups the forecast into the visible hours and the two expandable sections.

@@ -1,3 +1,10 @@
+//
+//  FishingSpot.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// The access details needed to choose a place and get there.

@@ -1,3 +1,10 @@
+//
+//  FishingAccessCatalog.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/7/26.
+//
+
 import Foundation
 
 /// Reads fishing access geometry separately from the spot and parking catalog.

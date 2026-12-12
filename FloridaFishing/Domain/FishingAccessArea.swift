@@ -1,3 +1,10 @@
+//
+//  FishingAccessArea.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/7/26.
+//
+
 import Foundation
 
 /// Describes a fishing rule along a mapped stretch of shoreline or pier.

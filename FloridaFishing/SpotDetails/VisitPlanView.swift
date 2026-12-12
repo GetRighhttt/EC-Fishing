@@ -1,3 +1,10 @@
+//
+//  VisitPlanView.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Lets anglers choose an arrival time and share the details needed to meet at the right place.

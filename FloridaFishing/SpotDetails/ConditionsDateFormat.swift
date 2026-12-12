@@ -1,3 +1,10 @@
+//
+//  ConditionsDateFormat.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Formats measurements and forecasts in the fishing spot’s time zone.

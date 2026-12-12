@@ -1,3 +1,10 @@
+//
+//  NearbyEssentialsView.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/7/26.
+//
+
 import SwiftUI
 
 /// Shows optional Apple Maps results beneath the catalog's visit information.

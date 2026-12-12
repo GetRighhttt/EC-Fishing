@@ -1,3 +1,10 @@
+//
+//  TideDay.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// The hourly predictions and named high and low events for a Florida day.

@@ -1,3 +1,10 @@
+//
+//  Animation+Explore.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Uses the game’s short difficulty transition for selection and save feedback.

@@ -1,3 +1,10 @@
+//
+//  LookAroundService.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import MapKit
 
 /// Looks for street-level imagery near parking before trying the fishing pin.

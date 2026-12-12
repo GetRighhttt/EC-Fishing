@@ -1,3 +1,10 @@
+//
+//  ParkingDestination.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Compares a mapped place with a catalog destination using its name or street address.

@@ -1,3 +1,10 @@
+//
+//  RequestFailure.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Maps service errors to recovery guidance shown by the conditions and Maps views.

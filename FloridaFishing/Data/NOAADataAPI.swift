@@ -1,3 +1,10 @@
+//
+//  NOAADataAPI.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Shares the NOAA Data API endpoint, units, and UTC date format across conditions requests.

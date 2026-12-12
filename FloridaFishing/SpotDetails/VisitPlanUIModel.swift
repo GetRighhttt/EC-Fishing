@@ -1,3 +1,10 @@
+//
+//  VisitPlanUIModel.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Supplies the trip summary and the text sent through the system share sheet.

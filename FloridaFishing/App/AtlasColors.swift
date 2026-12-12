@@ -1,3 +1,10 @@
+//
+//  AtlasColors.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Supplies light and dark colors for the map, cards, and launch artwork.

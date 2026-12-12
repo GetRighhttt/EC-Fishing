@@ -1,3 +1,10 @@
+//
+//  FishingMapRegion.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import MapKit
 
 /// Fits fishing and parking pins with padding for the screen that shows them.

@@ -1,3 +1,10 @@
+//
+//  ExploreSearch.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Matches the words and filters visitors use to find spots on the map and list.

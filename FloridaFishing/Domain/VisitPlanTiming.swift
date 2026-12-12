@@ -1,3 +1,10 @@
+//
+//  VisitPlanTiming.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Calculates the visit planner’s date bounds and arrival times in the fishing spot’s time zone.

@@ -1,3 +1,10 @@
+//
+//  TideService.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import Foundation
 
 /// Downloads NOAA predictions in UTC so the chart can use Florida local time.

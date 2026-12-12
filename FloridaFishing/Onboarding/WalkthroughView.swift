@@ -1,3 +1,10 @@
+//
+//  WalkthroughView.swift
+//  FloridaFishing
+//
+//  Created by Stefan Bayne on 12/6/26.
+//
+
 import SwiftUI
 
 /// Shares the intro pager between first launch and the replay opened from Explore.
