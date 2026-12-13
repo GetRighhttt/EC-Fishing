@@ -1,5 +1,10 @@
 # EC Fishing changelog
 
+## Mac 1.0.1 (2) · In preparation
+
+- Clicking a fishing spot on the map or in the sidebar highlights its pin and centers the map on that spot.
+- Search results have more map padding so nearby pins are easier to reach.
+
 ## iPhone and iPad 1.3.2 (9) · In preparation
 
 - Tap a map pin to highlight the selected fishing spot and center it on the map.
