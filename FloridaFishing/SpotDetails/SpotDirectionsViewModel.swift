@@ -48,6 +48,7 @@ final class SpotDirectionsViewModel {
     private(set) var parkingState: ParkingState = .loading
     private(set) var walkingState: WalkingState = .idle
     private(set) var driveState: DriveState = .idle
+    @ObservationIgnored private let taskScope = ViewModelTaskScope()
     @ObservationIgnored private var walkingTask: Task<Void, Never>?
     @ObservationIgnored private var drivingTask: Task<Void, Never>?
 
@@ -102,21 +103,12 @@ final class SpotDirectionsViewModel {
         }
         walkingState = .loading
         let fishing = spot.coordinate
-        walkingTask = Task { [weak self] in
-            let route = try? await ParkingRoutes().walkingRoute(from: parking, to: fishing)
-            guard let self, !Task.isCancelled else { return }
-            walkingTask = nil
-            guard let route else {
-                walkingState = .unavailable
-                return
-            }
-            walkingState = .ready(WalkingPreview(
-                coordinates: route.coordinates,
-                time: Self.travelTime(route.expectedTravelTime),
-                distance: Measurement(value: route.distance, unit: UnitLength.meters)
-                    .formatted(.measurement(width: .abbreviated, usage: .road))
-            ))
-        }
+        walkingTask = Task.scoped(
+            to: taskScope,
+            operation: { try await ParkingRoutes().walkingRoute(from: parking, to: fishing) },
+            onSuccess: { [weak self] route in self?.finishWalkingRoute(route) },
+            onFailure: { [weak self] _ in self?.finishWalkingRoute(nil) }
+        )
     }
 
     func hideWalkingRoute() {
@@ -144,29 +136,48 @@ final class SpotDirectionsViewModel {
             guard let fix = location.result, let parking = parkingPin?.coordinate else { return }
             driveState = .loading
             location.clearResult()
-            drivingTask = Task { [weak self] in
-                let time = try? await ParkingRoutes().drivingTime(from: fix.coordinate, to: parking)
-                guard let self, !Task.isCancelled else { return }
-                drivingTask = nil
-                driveState = time.map { .ready(Self.travelTime($0)) } ?? .unavailable
-            }
+            drivingTask = Task.scoped(
+                to: taskScope,
+                operation: { try await ParkingRoutes().drivingTime(from: fix.coordinate, to: parking) },
+                onSuccess: { [weak self] time in self?.finishDriveEstimate(time) },
+                onFailure: { [weak self] _ in self?.finishDriveEstimate(nil) }
+            )
         }
     }
 
+    /// Cancels route work when the screen disappears; later visits can request new estimates.
     func cancelRouteRequests() {
+        taskScope.cancelAll()
         location.cancel()
-        if let drivingTask {
-            drivingTask.cancel()
-            self.drivingTask = nil
+        if drivingTask != nil {
+            drivingTask = nil
             driveState = .idle
         } else if case .locating = driveState {
             driveState = .idle
         }
-        if let walkingTask {
-            walkingTask.cancel()
-            self.walkingTask = nil
+        if walkingTask != nil {
+            walkingTask = nil
             walkingState = .idle
         }
+    }
+
+    private func finishWalkingRoute(_ route: ParkingRoutes.Walk?) {
+        walkingTask = nil
+        guard let route else {
+            walkingState = .unavailable
+            return
+        }
+        walkingState = .ready(WalkingPreview(
+            coordinates: route.coordinates,
+            time: Self.travelTime(route.expectedTravelTime),
+            distance: Measurement(value: route.distance, unit: UnitLength.meters)
+                .formatted(.measurement(width: .abbreviated, usage: .road))
+        ))
+    }
+
+    private func finishDriveEstimate(_ time: TimeInterval?) {
+        drivingTask = nil
+        driveState = time.map { .ready(Self.travelTime($0)) } ?? .unavailable
     }
 
     private static func travelTime(_ seconds: TimeInterval) -> String {

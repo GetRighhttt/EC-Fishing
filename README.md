@@ -42,6 +42,8 @@ Find a public pier or shoreline to fish from along Florida's Gulf and Atlantic c
 
 ## Architecture and technology
 
+ViewModel-owned asynchronous actions use the GetRight `Task.scoped` pattern. A `ViewModelTaskScope` tracks tasks and cancels outstanding work during explicit cleanup or when released. Result callbacks run on the main actor, keep weak ViewModel captures visible, and skip cancellation. SwiftUI tasks continue to own work driven by the view lifecycle.
+
 I built and tested the SwiftUI app first, then used it as the reference for the Jetpack Compose app. Both apps use MVVM with platform-specific views and ViewModels. The ViewModels own search, bookmarks, and requests for spot conditions. Views own navigation, focus, the map camera, and animation. The bundled catalogs supply visit details while weather, alerts, and tides load independently. Android cancels active conditions requests when Spot Details closes and replaces an existing request when the visitor retries.
 
 | Area | iPhone, iPad, and Mac | Android |
