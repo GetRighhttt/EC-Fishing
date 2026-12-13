@@ -10,6 +10,8 @@ An App Store Connect check on December 13, 2026 showed iOS `1.3.1 (8)` and Mac `
 
 The iOS `1.3.2` draft is in Prepare for Submission. Its U.S. English description and What's New explain the Explore map-selection fix. The description also tells customers we're keeping a close eye on the app as we add features. Xcode validated and uploaded build 9 on December 13, and App Store Connect showed Ready to Submit after processing. [Bugfix release notes and review draft](RELEASES.md#december-13-map-selection-bugfix-preparation) · [Map regression evidence](MAP_PIN_REGRESSION.md)
 
+The Mac `1.0.1` draft is in Prepare for Submission. Its U.S. English description and What's New cover the same map-selection fix for mouse clicks. Build 2 passed both map and sidebar selection on Mac and Apple's archive validation. Xcode uploaded it on December 13, and App Store Connect showed Ready to Submit after processing. [Mac patch record](RELEASES.md#december-13-mac-map-selection-patch)
+
 ## iPhone 1.2 update
 
 December 7, 2026 · EC Fishing 1.2 (5)

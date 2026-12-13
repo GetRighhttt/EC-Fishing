@@ -3,7 +3,7 @@
 Find a public pier or shoreline to fish from along Florida's Gulf and Atlantic coasts, including the Keys. Check where to park, what access rules apply, and what the weather and tides look like before you leave.
 
 - **iPhone and iPad:** Version 1.3.1 (8) is live, and 1.3.2 (9) is the map-pin fix candidate. Browse 46 spots across eight coastal regions. On iPad, wide windows put the map beside the spot list. [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [Release guide](docs/RELEASES.md)
-- **Mac:** The 1.0 release candidate, built with Mac Catalyst, supports macOS 14 or later. It puts the map and spot list side by side.
+- **Mac:** Version 1.0 (1) is live, and 1.0.1 (2) is the map-pin fix candidate. The Mac Catalyst app supports macOS 14 or later and puts the map and spot list side by side.
 - **Android:** The local build is 1.4 (4). Build the native Jetpack Compose app from source. See [Android setup](Android/README.md).
 
 ## Screenshots and demos

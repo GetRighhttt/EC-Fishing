@@ -18,6 +18,8 @@ A repeat-tap check found that the search for Navarre returned two spots, but the
 
 On an iPhone 17 Pro running iOS 27.3, the signed `1.3.2 (9)` Release build passed the UI test that searched Navarre and switched from Navarre Park to Navarre Beach Fishing Pier and back without relaunching. The spot card and selected trait moved to each pin, and the previous pin lost its selected trait. Separate taps on Pensacola Beach Gulf Pier and M.B. Miller County Pier also verified that their pins centered and Directions opened.
 
+On an M4 MacBook Air running macOS 27.2.1, the signed Mac Catalyst `1.0.1 (2)` archive passed the same two-spot Navarre search. Both pins and both sidebar rows were clicked without relaunching, then a pin was clicked again after using the sidebar. Screenshots and accessibility state confirmed that the map centered and the ring, sidebar highlight, and spot card followed the new selection.
+
 ## Reusable regression checks
 
 1. Follow the normal user flow on the physical iPhone: open Explore, choose a region or search a town, and tap a visible pin. Check the shelf's spot name, the new pin's visible ring and selected accessibility trait, and the camera's center.

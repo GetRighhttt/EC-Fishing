@@ -37,12 +37,27 @@ EC Fishing helps anglers find public shore and pier fishing along Florida's coas
 
 Map imagery and routes need an internet connection. Location permission is optional for this flow.
 
+## December 13 Mac map-selection patch
+
+The Mac Catalyst `1.0.1 (2)` archive comes from `35709c5` and is available in Xcode Organizer. It includes arm64 and x86_64 and targets macOS 14 or later. The signed archive ran on an M4 MacBook Air with macOS 27.2.1. Repeated clicks on the two Navarre map pins and their sidebar rows moved the ring, sidebar highlight, spot card, and map center together. Apple validation passed on December 13. [Map regression note](MAP_PIN_REGRESSION.md)
+
+Xcode uploaded build 2 at 4:11 a.m. Central on December 13. App Store Connect showed the upload Complete and the build Ready to Submit. The Mac `1.0.1` draft is in Prepare for Submission. Its U.S. English description and What's New were saved and verified after reload. [Mac App Store Connect draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/macos/version/inflight)
+
+### Mac description addition
+
+> In this update, we fixed an issue where clicking a fishing spot could leave the previous pin highlighted or fail to center the map. We're keeping a close eye on how the app works as we add new features.
+
+### Mac What's New
+
+> Fixed an issue where clicking a fishing spot could leave the previous pin highlighted or fail to center the map.
+
 ## EC Fishing versions
 
 | Platform | Version | Status |
 | --- | --- | --- |
 | iPhone and iPad | `1.3.2 (9)` | Validated, uploaded, and processed December 13. Build Ready to Submit. Draft in Prepare for Submission. |
 | iPhone and iPad | `1.3.1 (8)` | Ready for Distribution in App Store Connect, verified December 13, 2026. |
+| Mac | `1.0.1 (2)` | Validated, uploaded, and processed December 13. Build Ready to Submit. Draft in Prepare for Submission. |
 | Mac | `1.0 (1)` | Ready for Distribution in App Store Connect, verified December 13, 2026. Mac Catalyst supports macOS 14 and later on Apple silicon and Intel. |
 | iPhone and iPad | `1.3 (7)` | Ready for Distribution in App Store Connect. |
 | iPhone | `1.3 (6)` | Earlier iPhone build withdrawn from review on December 7, 2026. |
