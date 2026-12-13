@@ -60,26 +60,35 @@ struct NearbyEssentialsSearch {
                 Task { @MainActor in cancel() }
             }
             try Task.checkCancellation()
-            let origin = CLLocation(latitude: spot.latitude, longitude: spot.longitude)
-            let matches = response.mapItems.compactMap { item -> Match? in
-                guard let name = item.name?.trimmingCharacters(in: .whitespacesAndNewlines),
-                      !name.isEmpty, category.matches(item, name: name),
-                      let location = location(for: item) else { return nil }
-                let distance = location.distance(from: origin)
-                guard distance <= category.radius else { return nil }
-                return Match(
-                    id: "\(name.lowercased())-\(location.coordinate.latitude)-\(location.coordinate.longitude)",
-                    item: item,
-                    name: name,
-                    distance: distance
-                )
-            }.sorted { $0.distance < $1.distance }
-
-            var ids: Set<String> = []
-            return Array(matches.filter { ids.insert($0.id).inserted }.prefix(3))
+            return nearbyMatches(in: response.mapItems, for: category, near: spot)
         } catch let error as MKError where error.code == .placemarkNotFound {
             return []
         }
+    }
+
+    /// Keeps the three closest distinct places after category and distance filtering.
+    private func nearbyMatches(
+        in items: [MKMapItem], for category: Category, near spot: CLLocationCoordinate2D
+    ) -> [Match] {
+        let origin = CLLocation(latitude: spot.latitude, longitude: spot.longitude)
+        let matches = items.compactMap { match(for: $0, category: category, origin: origin) }
+            .sorted { $0.distance < $1.distance }
+        var ids: Set<String> = []
+        return Array(matches.filter { ids.insert($0.id).inserted }.prefix(3))
+    }
+
+    private func match(for item: MKMapItem, category: Category, origin: CLLocation) -> Match? {
+        guard let name = item.name?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !name.isEmpty, category.matches(item, name: name),
+              let location = location(for: item) else { return nil }
+        let distance = location.distance(from: origin)
+        guard distance <= category.radius else { return nil }
+        return Match(
+            id: "\(name.lowercased())-\(location.coordinate.latitude)-\(location.coordinate.longitude)",
+            item: item,
+            name: name,
+            distance: distance
+        )
     }
 
     private func makeSearch(for category: Category, near spot: CLLocationCoordinate2D) -> MKLocalSearch {
