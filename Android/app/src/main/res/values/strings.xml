@@ -4,9 +4,6 @@
     <string name="walkthrough_brand">EC Fishing</string>
     <string name="walkthrough_skip">Skip</string>
     <string name="walkthrough_close">Close</string>
-    <string name="walkthrough_help">Help</string>
-    <string name="walkthrough_replay_title">Replay the intro?</string>
-    <string name="walkthrough_replay_detail">See how to find fishing spots, check conditions, and plan a visit.</string>
     <string name="walkthrough_replay">Replay intro</string>
     <string name="walkthrough_step">Step %1$d of %2$d</string>
     <string name="walkthrough_continue">Continue</string>

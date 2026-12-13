@@ -69,6 +69,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.backgroundColor
 import org.maplibre.android.style.layers.PropertyFactory.fillColor
@@ -92,12 +93,15 @@ internal fun ParkingMap(
     parkingLabel: String,
     satellite: Boolean,
     modifier: Modifier = Modifier,
+    lines: List<GulfMapLine> = emptyList(),
 ) {
     val pins = remember(spot, parking, parkingLabel) {
         listOfNotNull(spot.mapPin(), parking?.let { GulfMapPin("parking", parkingLabel, it, null) })
     }
     GulfMapView(
-        pins = pins, satellite = satellite, frameCoordinates = pins.map { it.coordinate },
+        pins = pins, satellite = satellite,
+        frameCoordinates = pins.map { it.coordinate } + lines.flatMap { it.coordinates },
+        lines = lines,
         viewport = MapViewport(spot.latitude, spot.longitude, 16.3), maxFrameZoom = 16.3, modifier = modifier,
     )
 }
@@ -123,6 +127,7 @@ internal fun GulfMapView(
     onSelect: ((String) -> Unit)? = null,
     onShowList: (() -> Unit)? = null,
     maxFrameZoom: Double = 13.75,
+    lines: List<GulfMapLine> = emptyList(),
     overlay: @Composable BoxScope.(failed: Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -156,6 +161,7 @@ internal fun GulfMapView(
     val uriHandler = LocalUriHandler.current
     val latestCameraIdle by rememberUpdatedState(onCameraIdle)
     var map by remember(mapView) { mutableStateOf<MapLibreMap?>(null) }
+    var loadedStyle by remember(mapView) { mutableStateOf<Style?>(null) }
     var nativeFailure by remember(mapView) { mutableStateOf(false) }
     var styleAttempt by remember(mapView) { mutableIntStateOf(0) }
     var projectionRevision by remember { mutableIntStateOf(0) }
@@ -202,6 +208,7 @@ internal fun GulfMapView(
         if (!online) return@LaunchedEffect
         nativeFailure = false
         val styleUrl = if (dark) "https://tiles.openfreemap.org/styles/fiord" else "https://tiles.openfreemap.org/styles/bright"
+        loadedStyle = null
         ready.setStyle(styleUrl) { style ->
             nativeFailure = false
             if (satellite) style.addNationalMapImagery()
@@ -210,7 +217,17 @@ internal fun GulfMapView(
             style.layers.filter { it.id.startsWith("poi") }.forEach {
                 it.setProperties(visibility(Property.NONE))
             }
+            loadedStyle = style
         }
+    }
+
+    val style = loadedStyle
+    var renderedLineCount by remember(style) { mutableIntStateOf(0) }
+    LaunchedEffect(style, lines) {
+        if (style == null) return@LaunchedEffect
+        for (index in 0 until renderedLineCount) style.removeMapLine(index)
+        lines.forEachIndexed(style::addMapLine)
+        renderedLineCount = lines.size
     }
 
     val edgePadding = with(LocalDensity.current) { 44.dp.roundToPx() }

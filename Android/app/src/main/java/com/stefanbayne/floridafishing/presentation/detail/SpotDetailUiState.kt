@@ -17,6 +17,8 @@ internal data class SpotDetailUiState(
     val tides: ConditionsLoad<TideDayUi> = ConditionsLoad.Loading,
     val water: ConditionsLoad<List<WaterReading>> = ConditionsLoad.Loading,
     val plan: VisitPlan? = null,
+    val lastConditionsCheck: String? = null,
+    val checkedTooRecently: Boolean = false,
 ) {
     data class Day(
         val date: LocalDate,

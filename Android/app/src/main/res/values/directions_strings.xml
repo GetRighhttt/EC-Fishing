@@ -9,4 +9,17 @@
     <string name="directions_parking_failed">Couldn’t look up the parking pin. Use the destination above for directions.</string>
     <string name="directions_no_parking_pin">Parking pin unavailable. Use the destination above for directions.</string>
     <string name="directions_approximate_pin">Approximate parking pin. Follow the parking instructions above.</string>
+    <string name="directions_drive_maps">Drive time in Google Maps</string>
+    <string name="directions_walk_maps">Walking route in Google Maps</string>
+    <string name="directions_fishing_access">Fishing access</string>
+    <string name="directions_restricted_segment">Dashed line: %1$s</string>
+    <string name="directions_fishing_segment">Solid line: %1$s</string>
+    <string name="directions_operator_rules">Operator fishing rules</string>
+    <string name="directions_chart_source">NOAA chart source</string>
+    <string name="nearby_essentials">Nearby essentials</string>
+    <string name="nearby_maps_detail">Search near this fishing spot in Google Maps.</string>
+    <string name="nearby_restrooms">Public restrooms</string>
+    <string name="nearby_parking">Public parking</string>
+    <string name="nearby_bait">Bait and tackle shops</string>
+    <string name="nearby_search">%1$s near %2$s, %3$s, Florida</string>
 </resources>

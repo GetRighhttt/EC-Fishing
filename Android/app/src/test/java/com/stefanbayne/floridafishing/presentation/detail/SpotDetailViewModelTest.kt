@@ -199,6 +199,51 @@ class SpotDetailViewModelTest {
     }
 
     @Test
+    fun `refresh waits between checks then bypasses cached conditions`() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repository = PendingConditions()
+            var now = Instant.parse("2026-12-07T05:59:00Z")
+            val clock = object : Clock() {
+                override fun instant(): Instant = now
+                override fun getZone(): ZoneId = ZoneId.of("UTC")
+                override fun withZone(zone: ZoneId): Clock = fixed(now, zone)
+            }
+            val model = modelIn(store, repository, clock)
+            runCurrent()
+
+            val firstDay = model.uiState.value.selectedDay.date
+            val start = firstDay.atStartOfDay(TideDay.FloridaZone).toInstant()
+            repository.forecasts.single().complete(SpotForecast(now, TideDay.FloridaZone, emptyList()))
+            repository.alertResponses.single().complete(emptyList())
+            repository.tideResponses.single().complete(TideDay(start, start.plusSeconds(86_400), emptyList(), emptyList()))
+            repository.waterResponses.single().complete(WaterObservation(null, null, null))
+            runCurrent()
+            val previousCheck = checkNotNull(model.uiState.value.lastConditionsCheck)
+
+            model.refreshConditions()
+            runCurrent()
+            assertTrue(model.uiState.value.checkedTooRecently)
+            assertEquals(listOf(false), repository.forecastRefreshes)
+
+            now = now.plusSeconds(90)
+            model.refreshConditions()
+            runCurrent()
+            assertEquals(firstDay.plusDays(1), model.uiState.value.selectedDay.date)
+            assertEquals(listOf(false, true), repository.forecastRefreshes)
+            assertEquals(listOf(false, true), repository.tideRefreshes)
+            assertEquals(2, repository.alertResponses.size)
+            assertEquals(2, repository.waterResponses.size)
+            assertEquals(previousCheck, model.uiState.value.lastConditionsCheck)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun `an arrival in the repeated fall hour can use its remaining occurrence`() {
         val date = LocalDate.of(2026, 11, 1)
         val timing = VisitPlanTiming(date, ZoneId.of("America/New_York"))
@@ -206,7 +251,11 @@ class SpotDetailViewModelTest {
         assertEquals(Instant.parse("2026-11-01T06:45:00Z"), timing.arrival(date, LocalTime.of(1, 45), afterClocksChange))
     }
 
-    private fun modelIn(store: ViewModelStore, repository: ConditionsRepository): SpotDetailViewModel {
+    private fun modelIn(
+        store: ViewModelStore,
+        repository: ConditionsRepository,
+        clock: Clock = Clock.fixed(Instant.parse("2026-12-06T18:00:00Z"), ZoneId.of("UTC")),
+    ): SpotDetailViewModel {
         val spot = SpotUiModel(
             id = "liza-jackson",
             name = "Liza Jackson Park",
@@ -227,7 +276,6 @@ class SpotDetailViewModelTest {
             tideStation = TideStationUi("8729572", "Mary Esther", true),
             waterStation = FishingSpot.WaterStation("8729108", "Panama City Beach", false),
         )
-        val clock = Clock.fixed(Instant.parse("2026-12-06T18:00:00Z"), ZoneId.of("UTC"))
         val factory = viewModelFactory { initializer { SpotDetailViewModel(spot, repository, clock) } }
         return ViewModelProvider.create(store, factory)[SpotDetailViewModel::class]
     }
@@ -239,8 +287,11 @@ class SpotDetailViewModelTest {
         val waterResponses = mutableListOf<CompletableDeferred<WaterObservation>>()
         val tideResponses = mutableListOf<CompletableDeferred<TideDay>>()
         val finished = mutableSetOf<String>()
+        val forecastRefreshes = mutableListOf<Boolean>()
+        val tideRefreshes = mutableListOf<Boolean>()
 
-        override suspend fun forecast(latitude: Double, longitude: Double, firstDate: LocalDate, zone: ZoneId): SpotForecast {
+        override suspend fun forecast(latitude: Double, longitude: Double, firstDate: LocalDate, zone: ZoneId, refresh: Boolean): SpotForecast {
+            forecastRefreshes.add(refresh)
             val response = CompletableDeferred<SpotForecast>()
             forecasts.add(response)
             return response.waitFor("forecast ${forecasts.size}")
@@ -249,7 +300,8 @@ class SpotDetailViewModelTest {
         override suspend fun activeAlerts(latitude: Double, longitude: Double): List<SpotWeatherAlert> =
             CompletableDeferred<List<SpotWeatherAlert>>().also(alertResponses::add).waitFor("alerts")
 
-        override suspend fun predictions(stationId: String, hourly: Boolean, date: LocalDate, zone: ZoneId): TideDay {
+        override suspend fun predictions(stationId: String, hourly: Boolean, date: LocalDate, zone: ZoneId, refresh: Boolean): TideDay {
+            tideRefreshes.add(refresh)
             tideDates.add(date)
             return CompletableDeferred<TideDay>().also(tideResponses::add).waitFor("tides")
         }

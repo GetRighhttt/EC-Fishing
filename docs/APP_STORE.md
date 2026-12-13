@@ -2,19 +2,48 @@
 
 Stefan Bayne · December 6, 2026
 
-EC Fishing 1.0 went live in the U.S. App Store on December 6, 2026. The preflight record below describes the state before submission. See the release guide when preparing an update. [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [Release guide](RELEASES.md)
+EC Fishing 1.2 went live in the U.S. App Store on December 7, 2026. The first release, 1.0, went live on December 6. See the release guide when preparing an update. [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [Release guide](RELEASES.md)
 
 ## iPhone 1.2 update
 
-December 6, 2026 · EC Fishing 1.2 (5)
+December 7, 2026 · EC Fishing 1.2 (5)
 
-- The former 1.1 draft is now the 1.2 draft. The description, What's New, and App Review notes cover visit planning, the intro, and NOAA water readings. Manual release is selected. [1.2 draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/inflight)
-- Xcode 27.2 built and exported the signed iPhone archive for `GetRight.FloridaFishing`. The archive uses the iOS 27.2 SDK, supports iOS 17 and later, includes the privacy manifest, and declares no non-exempt encryption. Apple validated and processed build 5. It is selected in the 1.2 draft, which is in **Prepare for Submission**.
+- Apple’s U.S. storefront reports 1.2 with a release timestamp of December 7, 2026 at 5:34 p.m. Central. The listing covers 34 spots, five-day conditions, satellite imagery, parking previews, visit planning, NOAA water readings, and the intro. [Apple storefront lookup](https://itunes.apple.com/lookup?id=6843752918&country=us&entity=software)
+- Xcode 27.2 built and exported the signed iPhone archive for `GetRight.FloridaFishing`. The archive uses the iOS 27.2 SDK, supports iOS 17 and later, includes the privacy manifest, and declares no non-exempt encryption. Apple validated and processed build 5, which was selected for 1.2 before submission.
 - Build 5 launched on an iPhone 17 Pro running iOS 27.3. Four tests using a separate QA app built from the same 1.2 source in Release configuration passed on that phone. They covered Navarre tides, saving and reopening a spot, directions, visit planning and measured water at M.B. Miller County Pier, and salinity at Little Jetties Fishing Pier.
 - On December 7, 2026, the physical iPhone 17 Pro upgraded from App Store 1.0 (3) to TestFlight 1.2 (5). The installed versions were verified before and after the upgrade. Stefan confirmed Dark appearance and the spot saved in 1.0 carried over.
-- Ten physical iPhone screenshots are saved in the U.S. draft's iPhone with Dynamic Island (medium display) slot. The sequence opens with the statewide map, Plan a visit, and parking directions. The angler header is attached and the iPhone product-page preview shows both the profile and reel. The saved 1.1 walkthrough remains part of the 1.1 record. [1.2 store media](../media/2026-12-06/ec-fishing-1.2-5/README.md)
+- The U.S. listing was prepared with ten physical iPhone screenshots in the iPhone with Dynamic Island (medium display) slot. The sequence opens with the statewide map, Plan a visit, and parking directions. The angler header appeared in the iPhone product-page preview. [1.2 store media](../media/2026-12-06/ec-fishing-1.2-5/README.md)
 - The public support and privacy pages describe visit sharing and NOAA water readings. Both were verified without sign-in after publication on December 7, 2026. The App Privacy label shows Data Not Collected. [Public support](https://ec-fishing-help.neongrant3.chatgpt.site/) · [Public privacy policy](https://ec-fishing-help.neongrant3.chatgpt.site/privacy/)
-- TestFlight build 1.2 (5) is available to the existing single-tester internal QA group. [TestFlight](https://appstoreconnect.apple.com/teams/75a3062a-3a6d-41d4-b807-afe6b8d10573/apps/6843752918/testflight)
+- TestFlight build 1.2 (5) was assigned to the internal QA group for the pre-release checks. [TestFlight](https://appstoreconnect.apple.com/teams/75a3062a-3a6d-41d4-b807-afe6b8d10573/apps/6843752918/testflight)
+
+## iPhone 1.1 update
+
+December 6, 2026 · EC Fishing 1.1 (4)
+
+- Before the draft became 1.2, it held the 1.1 description, promotional text, keywords, What's New, and App Review notes, with manual release selected. The upload history then ended at 1.0 (3).
+- The Release archive uses Xcode 27.1 and the iOS 27.1 SDK. The iPhone app has bundle ID `GetRight.FloridaFishing`, version 1.1 (4), a minimum OS of iOS 17, and a privacy manifest. The archive declares no non-exempt encryption. Local App Store distribution export succeeded after the parking catalog corrections. Apple-side validation and upload are pending.
+- The 1.1 gallery contains 29 physical iPhone screenshots and a ten-image sequence for the medium iPhone slot. App Store Connect still has the eight inherited 1.0 screenshots. [1.1 screenshot gallery](../media/2026-12-06/ec-fishing-1.1-4/README.md) · [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+- The physical iPhone check covered live conditions, saved spots offline, and opening Apple Maps. The navigation audit corrected three parking destinations. [Release device checks](ENGINEERING.md#iphone-11-release-checks)
+- The local reviewer clip is `ec-fishing-1.1-walkthrough.mp4`. The draft’s review attachment field is empty. [Reviewer walkthrough](../media/2026-12-06/ec-fishing-1.1-4/ec-fishing-1.1-walkthrough.mp4)
+- The public support and privacy URLs both loaded without sign-in. The local drafts describe the updated catalog, map style preference, parking lookup, and Look Around for publication with 1.1. [Support draft](SUPPORT.md) · [Privacy draft](PRIVACY.md) · [Public support](https://ec-fishing-help.neongrant3.chatgpt.site/) · [Public privacy policy](https://ec-fishing-help.neongrant3.chatgpt.site/privacy/)
+
+### What’s New
+
+- Explore 34 public fishing spots across Florida’s Gulf coast, the Keys, and the Atlantic coast. Filter by region or town.
+- Check up to five days of hourly weather and tide predictions where data is available.
+- Switch to satellite imagery, see parking and fishing pins where available, and preview some spots with Look Around.
+
+### 1.1 App Review notes
+
+EC Fishing helps anglers find public pier and shore fishing access along Florida’s coast. The app requires no account or purchase. Park admission, parking fees, and fishing licenses are handled by the operators or agencies.
+
+1. Open Explore, choose **All regions**, and search for **Navarre Beach Fishing Pier**. Open the spot, check the access details, and tap **Save**.
+2. Scroll to the conditions calendar and choose a later date. Check the hourly National Weather Service forecast and the NOAA tide predictions for the selected date.
+3. Open **Saved** and reopen the pier. Tap **Directions** to see the parking destination. **Open in Apple Maps** hands off to Maps.
+
+Location permission is optional and is used to center the Explore map. The catalog and saved access details work offline. Map imagery, parking lookup, Look Around, forecasts, tides, and external links need an internet connection.
+
+The walkthrough `ec-fishing-1.1-walkthrough.mp4` shows launch through the parking preview on an iPhone 17 Pro running iOS 27.3 with build 1.1 (4). [Reviewer walkthrough](../media/2026-12-06/ec-fishing-1.1-4/ec-fishing-1.1-walkthrough.mp4)
 
 ## App and developer information
 

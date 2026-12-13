@@ -9,4 +9,4 @@ EC Fishing 1.0 (2) on an iPhone 17 Pro running iOS 27.3. Both walkthrough tests 
 - [Light walkthrough](ec-fishing-iphone-light.mov) and [Dark walkthrough](ec-fishing-iphone-dark.mov)
 - [App Store header](../app-store-candidates/ec-fishing-header.png)
 
-The header is assigned to the iOS 1.0 draft and visible in Apple's iPhone preview. Apple processed all eight screenshots in Asset Library as iPhone with Dynamic Island medium-display assets. The iOS draft page did not expose a screenshot-placement control. The videos are saved locally.
+At capture time, the header was assigned to the iOS 1.0 draft and visible in Apple's iPhone preview. Apple processed all eight screenshots in Asset Library as iPhone with Dynamic Island medium-display assets. The iOS draft page did not expose a screenshot-placement control. The videos are saved locally.

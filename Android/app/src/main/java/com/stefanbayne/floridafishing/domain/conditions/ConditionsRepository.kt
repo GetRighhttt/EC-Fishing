@@ -10,8 +10,8 @@ import java.time.ZoneId
  * @since 2026-12-06
  */
 interface ConditionsRepository {
-    suspend fun forecast(latitude: Double, longitude: Double, firstDate: LocalDate, zone: ZoneId): SpotForecast
+    suspend fun forecast(latitude: Double, longitude: Double, firstDate: LocalDate, zone: ZoneId, refresh: Boolean = false): SpotForecast
     suspend fun activeAlerts(latitude: Double, longitude: Double): List<SpotWeatherAlert>
-    suspend fun predictions(stationId: String, hourly: Boolean, date: LocalDate, zone: ZoneId): TideDay
+    suspend fun predictions(stationId: String, hourly: Boolean, date: LocalDate, zone: ZoneId, refresh: Boolean = false): TideDay
     suspend fun water(stationId: String, reportsSalinity: Boolean): WaterObservation
 }

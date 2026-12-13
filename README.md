@@ -2,9 +2,9 @@
 
 Find a public pier or shoreline to fish from along Florida's Gulf and Atlantic coasts, including the Keys. Check where to park, what access rules apply, and what the weather and tides look like before you leave.
 
-- **iPhone and iPad:** Version 1.3 is available on the [U.S. App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918). Browse 46 spots across eight coastal regions. On iPad, wide windows put the map beside the spot list.
+- **iPhone and iPad:** The source is at release candidate 1.3.1 (8), following the 1.3 release recorded in the [changelog](CHANGELOG.md). Browse 46 spots across eight coastal regions. On iPad, wide windows put the map beside the spot list. [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918)
 - **Mac:** The 1.0 release candidate, built with Mac Catalyst, supports macOS 14 or later. It puts the map and spot list side by side.
-- **Android:** Build the native Jetpack Compose app from source. See [Android setup](Android/README.md).
+- **Android:** The local build is 1.4 (4). Build the native Jetpack Compose app from source. See [Android setup](Android/README.md).
 
 ## Screenshots and demos
 
@@ -37,8 +37,8 @@ Find a public pier or shoreline to fish from along Florida's Gulf and Atlantic c
 - Browse the map or list by region or town, or search by spot name. Filter for piers, shore access, free entry, verified accessible fishing, or piers with confirmed license coverage. Location access is optional.
 - Check hours, fees, parking, and access restrictions. Spot details link to the park or pier operator. Some spots show mapped fishing areas and restrictions.
 - Preview the walk from verified parking. Find nearby restrooms, parking, or bait shops. Open Apple Maps or Google Maps for directions.
-- Pick an arrival time and share a visit plan. Check up to five days of hourly weather and tides where data is available, plus recent NOAA water readings at supported stations.
-- Save spots and reopen their visit details offline. On iPhone, find spots in Spotlight or open parking for a saved spot from Shortcuts.
+- Pick an arrival time and share a visit plan. Check up to five days of hourly weather and tides where data is available, plus recent NOAA water readings at supported stations. Refresh conditions from Spot Details and see when the app last checked.
+- Save spots and reopen their visit details offline. On iPhone, find spots in Spotlight or open parking for a saved spot from Shortcuts. Open Help & FAQ from Explore for visit guidance or to replay the intro.
 
 ## Architecture and technology
 

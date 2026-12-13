@@ -35,9 +35,9 @@ internal class SpotDetailViewModel(
 ) : ViewModel() {
     private val zone = spot.timeZone
     private val formatter = SpotConditionsFormatter(zone)
-    private val firstDate = LocalDate.now(clock.withZone(zone))
-    private val timing = VisitPlanTiming(firstDate, zone)
-    private val days = timing.dates.map(formatter::day)
+    private var firstDate = LocalDate.now(clock.withZone(zone))
+    private var timing = VisitPlanTiming(firstDate, zone)
+    private var days = timing.dates.map(formatter::day)
     private var planStart = clock.instant()
     private var arrival = savedState.get<Long>("arrival")?.let(Instant::ofEpochMilli)?.let { restored ->
         timing.clamp(restored, planStart)
@@ -66,12 +66,59 @@ internal class SpotDetailViewModel(
     private var alertsJob: Job? = null
     private var tideJob: Job? = null
     private var waterJob: Job? = null
+    private var lastAlertRequest: Instant? = null
 
     init {
         loadWeather()
         loadAlerts()
         loadTides()
         loadWater()
+    }
+
+    fun refreshConditions() {
+        val now = clock.instant()
+        if (isLoadingConditions(screen.value)) return
+        if (lastAlertRequest?.plusSeconds(30)?.isAfter(now) == true) {
+            screen.update { it.copy(checkedTooRecently = true) }
+            return
+        }
+
+        firstDate = now.atZone(zone).toLocalDate()
+        timing = VisitPlanTiming(firstDate, zone)
+        days = timing.dates.map(formatter::day)
+        planStart = now
+        arrival = arrival?.let { timing.clamp(it, now) }
+        arrival?.let { savedState["arrival"] = it.toEpochMilli() }
+        val selectedDate = arrival?.atZone(zone)?.toLocalDate() ?: screen.value.selectedDay.date
+        val day = days.firstOrNull { it.date == selectedDate } ?: days.first()
+        savedState["selectedDay"] = day.date.toEpochDay()
+        tideDays.clear()
+        tides = ConditionsLoad.Loading
+        screen.update {
+            it.copy(
+                days = days,
+                selectedDay = day,
+                alerts = ConditionsLoad.Loading,
+                water = ConditionsLoad.Loading,
+                checkedTooRecently = false,
+            )
+        }
+        loadWeather(refresh = true)
+        loadAlerts()
+        loadTides(refresh = true)
+        loadWater()
+    }
+
+    fun isLoadingConditions(state: SpotDetailUiState): Boolean =
+        state.forecast == ConditionsLoad.Loading || state.alerts == ConditionsLoad.Loading ||
+            (spot.tideStation != null && state.tides == ConditionsLoad.Loading) ||
+            (spot.waterStation != null && state.water == ConditionsLoad.Loading)
+
+    private fun recordCompletedCheck() {
+        screen.update {
+            if (isLoadingConditions(it)) it
+            else it.copy(lastConditionsCheck = formatter.localDateTime(clock.instant()))
+        }
     }
 
     fun selectDay(day: SpotDetailUiState.Day) {
@@ -100,20 +147,24 @@ internal class SpotDetailViewModel(
         if (day == screen.value.selectedDay) publishConditions() else selectDay(day)
     }
 
-    fun loadWeather() {
+    fun loadWeather() = loadWeather(refresh = false)
+
+    private fun loadWeather(refresh: Boolean) {
         weatherJob?.cancel()
         forecast = ConditionsLoad.Loading
         publishConditions()
         weatherJob = viewModelScope.launch {
-            forecast = load { repository.forecast(spot.latitude, spot.longitude, firstDate, zone) }
+            forecast = load { repository.forecast(spot.latitude, spot.longitude, firstDate, zone, refresh) }
             publishConditions()
+            recordCompletedCheck()
         }
     }
 
     fun loadAlerts() {
         alertsJob?.cancel()
+        lastAlertRequest = clock.instant()
+        screen.update { it.copy(alerts = ConditionsLoad.Loading, checkedTooRecently = false) }
         alertsJob = viewModelScope.launch {
-            screen.update { it.copy(alerts = ConditionsLoad.Loading) }
             val result = load {
                 repository.activeAlerts(spot.latitude, spot.longitude).map {
                     SpotDetailUiState.AlertUi(
@@ -124,10 +175,13 @@ internal class SpotDetailViewModel(
                 }
             }
             screen.update { it.copy(alerts = result) }
+            recordCompletedCheck()
         }
     }
 
-    fun loadTides() {
+    fun loadTides() = loadTides(refresh = false)
+
+    private fun loadTides(refresh: Boolean) {
         tideJob?.cancel()
         val date = screen.value.selectedDay.date
         val cached = tideDays[date]
@@ -136,20 +190,22 @@ internal class SpotDetailViewModel(
         val station = spot.tideStation ?: return
         if (cached != null) return
         tideJob = viewModelScope.launch {
-            val result = load { repository.predictions(station.id, station.hourly, date, zone) }
+            val result = load { repository.predictions(station.id, station.hourly, date, zone, refresh) }
             if (result is ConditionsLoad.Ready && !result.value.isPartial) tideDays[date] = result.value
             tides = result
             publishConditions()
+            recordCompletedCheck()
         }
     }
 
     fun loadWater() {
         val station = spot.waterStation ?: return
         waterJob?.cancel()
+        screen.update { it.copy(water = ConditionsLoad.Loading) }
         waterJob = viewModelScope.launch {
-            screen.update { it.copy(water = ConditionsLoad.Loading) }
             val result = load { formatter.water(repository.water(station.id, station.reportsSalinity)) }
             screen.update { it.copy(water = result) }
+            recordCompletedCheck()
         }
     }
 

@@ -14,9 +14,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -27,7 +31,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.stefanbayne.floridafishing.R
+import com.stefanbayne.floridafishing.data.spot.BundledFishingAccess
+import com.stefanbayne.floridafishing.domain.spot.FishingAccessArea
 import com.stefanbayne.floridafishing.domain.spot.ParkingSearch
+import com.stefanbayne.floridafishing.presentation.explore.GulfMapLine
 import com.stefanbayne.floridafishing.presentation.detail.SpotDirectionsViewModel.ParkingState
 import com.stefanbayne.floridafishing.presentation.explore.ParkingMap
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
@@ -51,11 +58,15 @@ internal fun SpotDirectionsScreen(
     bottomPadding: Dp,
 ) {
     val colors = AtlasTheme.colors
+    val context = LocalContext.current
     val uri = LocalUriHandler.current
     val model = viewModel<SpotDirectionsViewModel>(viewModelStoreOwner = rememberViewModelStoreOwner(), key = spot.id) {
-        SpotDirectionsViewModel(spot, parkingSearch)
+        SpotDirectionsViewModel(spot, parkingSearch, BundledFishingAccess(context))
     }
     val parkingState by model.state.collectAsStateWithLifecycle()
+    val access by model.fishingAccess.collectAsStateWithLifecycle()
+    var showAccess by rememberSaveable(spot.id) { mutableStateOf(false) }
+    val segments = if (showAccess) access?.segments.orEmpty() else emptyList()
     val pin = parkingState as? ParkingState.Pin
     val parkingLabel = stringResource(if (pin?.approximate == true) R.string.directions_parking_area else R.string.detail_parking)
     SpotPage(title = stringResource(R.string.detail_directions), onBack = onBack, bottomPadding = bottomPadding) {
@@ -70,15 +81,24 @@ internal fun SpotDirectionsScreen(
             Text(spot.parking, color = colors.ink, fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Bold)
         }
         SpotAction(
-            title = stringResource(R.string.detail_open_maps),
+            title = stringResource(R.string.directions_drive_maps),
             symbol = AtlasSymbol.DIRECTIONS,
             primary = true,
             onClick = { uri.openUri(spot.directionsUrl) },
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (access != null) {
+                ExpandableForecastButton(stringResource(R.string.directions_fishing_access), showAccess) {
+                    showAccess = !showAccess
+                }
+            }
             ParkingMap(
                 spot, pin?.coordinate, parkingLabel, satellite,
                 Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(13.dp)),
+                lines = segments.map { segment ->
+                    val restricted = segment.rule == FishingAccessArea.Rule.NO_FISHING
+                    GulfMapLine(segment.coordinates, if (restricted) colors.signal else colors.accent, restricted)
+                },
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -101,6 +121,28 @@ internal fun SpotDirectionsScreen(
                     SpotBody(stringResource(R.string.directions_approximate_pin), compact = true, muted = true)
                 }
             }
+        }
+        if (showAccess) {
+            access?.let { area ->
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    area.segments.forEach { segment ->
+                        val key = if (segment.rule == FishingAccessArea.Rule.NO_FISHING) {
+                            R.string.directions_restricted_segment
+                        } else R.string.directions_fishing_segment
+                        SpotBody(stringResource(key, segment.label))
+                    }
+                    OfficialLink(stringResource(R.string.directions_operator_rules), area.rulesUrl)
+                    OfficialLink(stringResource(R.string.directions_chart_source), area.mapUrl)
+                }
+            }
+        }
+        if (pin != null && !pin.approximate) {
+            SpotAction(
+                title = stringResource(R.string.directions_walk_maps),
+                symbol = AtlasSymbol.WALK,
+                primary = false,
+                onClick = { uri.openUri(VisitMaps.walking(spot, pin.coordinate)) },
+            )
         }
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             SpotHeading(stringResource(R.string.detail_fishing_area))

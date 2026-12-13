@@ -2,6 +2,8 @@ package com.stefanbayne.floridafishing.presentation.detail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.stefanbayne.floridafishing.data.spot.BundledFishingAccess
+import com.stefanbayne.floridafishing.domain.spot.FishingAccessArea
 import com.stefanbayne.floridafishing.domain.spot.FishingSpot.Coordinate
 import com.stefanbayne.floridafishing.domain.spot.ParkingSearch
 import com.stefanbayne.floridafishing.presentation.explore.SpotUiModel
@@ -19,7 +21,11 @@ import kotlinx.coroutines.withTimeout
  * @author Stefan Bayne
  * @since 2026-12-07
  */
-internal class SpotDirectionsViewModel(private val spot: SpotUiModel, private val search: ParkingSearch) : ViewModel() {
+internal class SpotDirectionsViewModel(
+    private val spot: SpotUiModel,
+    private val search: ParkingSearch,
+    accessCatalog: BundledFishingAccess,
+) : ViewModel() {
     sealed interface ParkingState {
         data object Loading : ParkingState
         data object Unavailable : ParkingState
@@ -31,10 +37,13 @@ internal class SpotDirectionsViewModel(private val spot: SpotUiModel, private va
         spot.parkingCoordinate?.let { ParkingState.Pin(it, approximate = false) } ?: ParkingState.Loading,
     )
     val state = parking.asStateFlow()
+    private val access = MutableStateFlow<FishingAccessArea?>(null)
+    val fishingAccess = access.asStateFlow()
     private var request: Job? = null
 
     init {
         if (spot.parkingCoordinate == null) findParking()
+        viewModelScope.launch { access.value = accessCatalog.area(spot.id) }
     }
 
     fun findParking() {

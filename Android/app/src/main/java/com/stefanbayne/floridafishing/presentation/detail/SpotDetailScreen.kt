@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -109,7 +110,20 @@ fun SpotDetailScreen(
         }
         VisitFacts(spot)
         OfficialLink(stringResource(R.string.conditions_street_view), model.streetViewUrl)
+        NearbyEssentials(spot)
         BeforeYouGo(spot.accessNote, state.alerts, model.nwsUrl, model::loadAlerts)
+        Column {
+            TextButton(onClick = model::refreshConditions, enabled = !model.isLoadingConditions(state)) {
+                Text(stringResource(R.string.conditions_refresh_all))
+            }
+            state.lastConditionsCheck?.let {
+                SpotBody(stringResource(R.string.conditions_last_check, it), compact = true, muted = true)
+            }
+            if (state.checkedTooRecently) {
+                SpotBody(stringResource(R.string.conditions_refresh_wait), compact = true, muted = true)
+            }
+            SpotBody(stringResource(R.string.conditions_refresh_source), compact = true, muted = true)
+        }
         ConditionsCalendar(state.days, state.selectedDay, model::selectDay)
         PlannerButton(stringResource(R.string.plan_title), icon = R.drawable.plan_calendar, onClick = model::startPlan)
         key(state.selectedDay.date) {

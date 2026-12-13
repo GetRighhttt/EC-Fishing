@@ -1,13 +1,13 @@
 # EC Fishing
 
-Project brief by Stefan Bayne · December 6, 2026
+Project documentation by Stefan Bayne
 
-EC Fishing 1.0 is available for iPhone in the U.S. App Store. The launch catalog covers Northwest Florida from Navarre to South Walton. [View on the App Store](https://apps.apple.com/us/app/ec-fishing/id6843752918)
+The current source covers 46 public shore and pier fishing spots across eight Florida coastal regions. The iPhone and iPad release candidate is 1.3.1 (8), Mac is 1.0 (1), and the local Android build is 1.4 (4). See the [repository README](../README.md) for setup and platform behavior and the [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) for the published app.
 
-- [Changelog](../CHANGELOG.md) records the 1.0 release and changes in the 1.1 preview.
-- [Release guide](RELEASES.md) covers iOS versions, build numbers, and how to record a release.
+- [Changelog](../CHANGELOG.md) separates published releases, release candidates, and local Android builds.
+- [Release guide](RELEASES.md) covers platform versions, build numbers, and how to record a release.
 - [Product and design](PRODUCT.md) covers the original release scope, Gulf Atlas screens, motion, and spot selection.
 - [Engineering and verification](ENGINEERING.md) covers the SwiftUI architecture, data sources, and device checks.
-- [App Store record](APP_STORE.md) contains the 1.0 listing copy, reviewer notes, and preflight results.
+- [App Store record](APP_STORE.md) contains listing copy, reviewer notes, and historical release checks.
 - [TestFlight guide](TESTFLIGHT.md) covers internal testing and sharing a private beta with friends for any of your Apple apps.
 - [Public privacy policy](https://ec-fishing-help.neongrant3.chatgpt.site/privacy/) and [public support page](https://ec-fishing-help.neongrant3.chatgpt.site/) are linked from the app. [Privacy copy](PRIVACY.md) · [Support copy](SUPPORT.md)

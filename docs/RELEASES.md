@@ -14,7 +14,8 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 | Mac | `1.0 (1)` | Processed and selected in the macOS draft. Prepare for Submission. Mac Catalyst supports macOS 14 and later on Apple silicon and Intel. |
 | iPhone and iPad | `1.3 (7)` | Ready for Distribution in App Store Connect. |
 | iPhone | `1.3 (6)` | Earlier iPhone build withdrawn from review on December 7, 2026. |
-| Android | `1.3` (version code `3`) | Local statewide update. |
+| Android | `1.4` (version code `4`) | Local debug build for the Galaxy S21 FE. |
+| Android | `1.3` (version code `3`) | Earlier local statewide update. |
 | iPhone | `1.2 (5)` | Released on the U.S. App Store on December 7, 2026. |
 | iPhone | `1.1 (4)` | Earlier candidate with a signed local export and physical iPhone walkthrough. The App Store Connect draft moved to 1.2. |
 | iPhone | `1.0 (3)` | First U.S. App Store release on December 6, 2026. |

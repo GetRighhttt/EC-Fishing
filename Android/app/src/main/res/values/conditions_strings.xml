@@ -44,4 +44,8 @@
     <string name="plan_labeled_value">%1$s: %2$s</string>
     <string name="conditions_expanded">Expanded</string>
     <string name="conditions_collapsed">Collapsed</string>
+    <string name="conditions_refresh_all">Refresh conditions</string>
+    <string name="conditions_last_check">Last checked %1$s local</string>
+    <string name="conditions_refresh_wait">Conditions were checked recently. Wait 30 seconds between checks.</string>
+    <string name="conditions_refresh_source">NWS and NOAA update forecasts and readings on their own schedules.</string>
 </resources>

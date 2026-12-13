@@ -43,6 +43,32 @@ import com.stefanbayne.floridafishing.presentation.theme.AtlasTheme
  */
 @Composable
 internal fun AboutScreen(onDone: () -> Unit) {
+    AtlasInfoSheet(stringResource(R.string.about_title), onDone) {
+        AtlasInfoGroup(R.string.about_privacy) {
+            AboutText(R.string.about_privacy_device)
+            AboutText(R.string.about_privacy_conditions)
+            AboutText(R.string.about_map_tile_privacy)
+            AtlasInfoLink(R.string.about_privacy_link, "https://ec-fishing-help.neongrant3.chatgpt.site/privacy/")
+            AtlasInfoLink(R.string.about_openfreemap, "https://openfreemap.org/")
+            AtlasInfoLink(R.string.about_usgs, "https://www.usgs.gov/programs/national-geospatial-program/national-map")
+            AtlasInfoLink(R.string.about_google_maps_privacy, "https://policies.google.com/privacy")
+            AtlasInfoLink(R.string.about_nws_privacy, "https://www.weather.gov/privacy")
+            AtlasInfoLink(R.string.about_noaa_privacy, "https://tidesandcurrents.noaa.gov/privacy.html")
+        }
+        AtlasInfoGroup(R.string.about_support) {
+            AtlasInfoLink(R.string.about_support_link, "https://ec-fishing-help.neongrant3.chatgpt.site/")
+        }
+        AtlasInfoGroup(R.string.about_sources) {
+            AboutText(R.string.about_spot_sources)
+            AtlasInfoLink(R.string.about_license, "https://myfwc.com/license/recreational/visitors/")
+            AtlasInfoLink(R.string.about_nws, "https://www.weather.gov/")
+            AtlasInfoLink(R.string.about_noaa, "https://tidesandcurrents.noaa.gov/")
+        }
+    }
+}
+
+@Composable
+internal fun AtlasInfoSheet(title: String, onDone: () -> Unit, content: @Composable () -> Unit) {
     val colors = AtlasTheme.colors
     Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(contentAlignment = Alignment.BottomCenter) {
@@ -57,7 +83,7 @@ internal fun AboutScreen(onDone: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        stringResource(R.string.about_title), Modifier.weight(1f).semantics { heading() },
+                        title, Modifier.weight(1f).semantics { heading() },
                         fontSize = 16.sp, fontWeight = FontWeight.Bold,
                     )
                     TextButton(onClick = onDone) { Text(stringResource(R.string.about_done)) }
@@ -66,26 +92,7 @@ internal fun AboutScreen(onDone: () -> Unit) {
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    AboutGroup(R.string.about_privacy) {
-                        AboutText(R.string.about_privacy_device)
-                        AboutText(R.string.about_privacy_conditions)
-                        AboutText(R.string.about_map_tile_privacy)
-                        AboutLink(R.string.about_privacy_link, "https://ec-fishing-help.neongrant3.chatgpt.site/privacy/")
-                        AboutLink(R.string.about_openfreemap, "https://openfreemap.org/")
-                        AboutLink(R.string.about_usgs, "https://www.usgs.gov/programs/national-geospatial-program/national-map")
-                        AboutLink(R.string.about_google_maps_privacy, "https://policies.google.com/privacy")
-                        AboutLink(R.string.about_nws_privacy, "https://www.weather.gov/privacy")
-                        AboutLink(R.string.about_noaa_privacy, "https://tidesandcurrents.noaa.gov/privacy.html")
-                    }
-                    AboutGroup(R.string.about_support) {
-                        AboutLink(R.string.about_support_link, "https://ec-fishing-help.neongrant3.chatgpt.site/")
-                    }
-                    AboutGroup(R.string.about_sources) {
-                        AboutText(R.string.about_spot_sources)
-                        AboutLink(R.string.about_license, "https://myfwc.com/license/recreational/visitors/")
-                        AboutLink(R.string.about_nws, "https://www.weather.gov/")
-                        AboutLink(R.string.about_noaa, "https://tidesandcurrents.noaa.gov/")
-                    }
+                    content()
                 }
             }
         }
@@ -93,7 +100,7 @@ internal fun AboutScreen(onDone: () -> Unit) {
 }
 
 @Composable
-private fun AboutGroup(@StringRes title: Int, content: @Composable () -> Unit) {
+internal fun AtlasInfoGroup(@StringRes title: Int, content: @Composable () -> Unit) {
     val colors = AtlasTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Text(
@@ -114,7 +121,7 @@ private fun AboutText(@StringRes text: Int) {
 }
 
 @Composable
-private fun AboutLink(@StringRes title: Int, url: String) {
+internal fun AtlasInfoLink(@StringRes title: Int, url: String) {
     val colors = AtlasTheme.colors
     val handler = LocalUriHandler.current
     Row(

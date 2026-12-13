@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="help_title">Help &amp; FAQ</string>
+    <string name="help_before_you_go">Before you go</string>
+    <string name="help_getting_there">Getting there</string>
+    <string name="help_using_the_app">Using the app</string>
+    <string name="help_license_q">Do I need a fishing license?</string>
+    <string name="help_license_a">Check the license information on the spot page and ask the operator where its license coverage applies. See Florida’s visitor fishing license guidance below.</string>
+    <string name="help_fee_q">Is there a fee?</string>
+    <string name="help_fee_a">Check the spot page for admission and parking details. Use the operator’s website to confirm current fees before you leave.</string>
+    <string name="help_closures_q">How do I check closures and where fishing is allowed?</string>
+    <string name="help_closures_a">Check the access notes and the operator’s website for current closures. Where available, open Directions and expand Fishing access to see the mapped fishing areas and restrictions.</string>
+    <string name="help_walking_q">Where should I park, and can I walk from there?</string>
+    <string name="help_walking_a">Open Directions for parking instructions and a map pin when available. Use Walking route in Google Maps where EC Fishing has a verified parking pin. Follow the written instructions and posted signs if the pin is approximate.</string>
+    <string name="help_nearby_q">How do I find restrooms, parking, or bait?</string>
+    <string name="help_nearby_a">Open Nearby essentials on a spot page and choose a category to search around the fishing spot in Google Maps.</string>
+    <string name="help_location_q">Do I have to share my location?</string>
+    <string name="help_location_a">You can browse and search without location access. EC Fishing asks for location when you center the map. Google Maps handles location for driving directions.</string>
+    <string name="help_offline_q">What works offline?</string>
+    <string name="help_offline_a">You can browse included spot details and reopen saved spots offline. Map imagery, routes, nearby searches, and live conditions need an internet connection.</string>
+    <string name="help_conditions_q">What if the forecast or tides won’t load?</string>
+    <string name="help_conditions_a">Check your connection and tap Try again in the affected section. Tide predictions depend on coverage from the NOAA station on the spot page.</string>
+    <string name="help_report">Report a spot correction</string>
+</resources>

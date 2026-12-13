@@ -2,6 +2,20 @@
 
 Stefan Bayne · December 6, 2026
 
+## 1.4 planning notes
+
+Use iPhone 1.3 (6), built from `5054efe`, as the reference for walking routes from parking, drive estimates, mapped fishing access, Nearby Essentials, and Help & FAQ. Android 1.4 shows the same catalog fishing-access lines in Directions and adds Help & FAQ and Refresh conditions. Google Maps handles driving time, the walk from verified parking, and Nearby essentials searches. Use Gradle and `adb` from the terminal and test on the connected Galaxy S21 FE. [Android device checks](ENGINEERING.md#android-14-device-check)
+
+## 1.3 statewide update
+
+The catalog grew from the first ten Northwest Florida spots to 34 across eight coastal regions in iPhone 1.2. Explore already has region and town browsing, statewide search, a list, and parking previews. Spot Details already has visit planning, forecasts, and NOAA water readings where stations report them.
+
+This update adds ten public shore and pier spots in seven regions. Explore has an Access menu for free entry and accessible fishing. Both filters can be used together. Include a spot in these filters when the operator confirms the corresponding access.
+
+On iPhone, a public spot can open from Spotlight. Saved Spot Directions in Shortcuts opens the parking preview for a spot in Saved.
+
+Keep adding spots where the catalog is thin. Check the fishing area, public access, parking entrance, fees, license notes, and local tide station before adding a location. Keep catalog IDs stable on both platforms so existing bookmarks still open. [Changelog](../CHANGELOG.md)
+
 ## Who it is for
 
 A visitor with a rod and a few hours should be able to choose a public place to fish without needing a boat or knowing the area. The first release covers public shore and pier access on Northwest Florida’s Gulf coast from Navarre to South Walton, including Fort Walton Beach, Okaloosa Island, Destin, and Niceville. Expand along Florida’s coastline as more areas are checked. Start with the iPhone and use the verified iOS flow as the reference if Android follows.

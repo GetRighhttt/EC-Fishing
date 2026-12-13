@@ -76,4 +76,30 @@ December 6, 2026 · iPhone 17 Pro · EC Fishing 1.1 (4), local device build
 
 - Checked the statewide map, region selection, the Jacksonville parking preview, and weather and tides across five dates. Verified Look Around with and without coverage. Checked separate parking and fishing pins in the satellite view.
 - Built and launched the updated splash on an iPhone 17 Pro and a Galaxy S21 FE. Reviewed rendered frames from the iOS ripple and ran the Android unit tests.
-- Before release, test upgrading from the App Store 1.0 build with saved spots and a custom appearance. Check the new parking routes to the actual entrances. [Release guide](RELEASES.md)
+
+## iPhone 1.1 release checks
+
+December 6, 2026 · EC Fishing 1.1 (4) · iPhone 17 Pro running iOS 27.3
+
+The walkthrough and signed export use commit `11f61fd` plus the three catalog corrections below. The later workspace changes to request recovery and partial tide results need their own build and verification before they ship.
+
+- The release walkthrough opened Explore, searched for Navarre Beach Fishing Pier, showed access details, saved the spot, changed the forecast date, displayed the NOAA tide chart, and reopened the pier from Saved. The exported clip ends at the parking preview. A separate physical-device check showed both pins at Thomas Pilcher Park and an approximate parking pin at Jacksonville Beach Fishing Pier, then opened Apple Maps. [Release walkthrough](../media/2026-12-06/ec-fishing-1.1-4/ec-fishing-1.1-walkthrough.mp4)
+- With Airplane Mode on and Wi-Fi off, relaunched the app, reopened The Island Pier from Saved, and reached **Boardwalk visitor parking**. Xcode disconnected during network restoration. A separate device check confirmed Airplane Mode was off and Wi-Fi was back on.
+- Upgraded a locally built 1.0 (3) to 1.1 (4) on an isolated iPad Pro 13-inch simulator running iPadOS 27.0. Dark appearance and The Island Pier bookmark carried over. Reopened the saved spot and reached its parking preview in the iPhone compatibility window. An update from the App Store build on a physical device remains pending.
+- Checked the 24 new parking queries with MapKit. Twenty-one returned a result within 2 km of the fishing pin. The initial results for Fort Pickens and East Slough pointed away from the intended lots, and Adams Beach returned no result. The bundled catalog now uses coordinates for the Fort Pickens fishing pier lot, the East Slough lot, and the Adams Beach access. MapKit driving routes ended within 25 m of the checked points. The other locations had a lookup check without on-site entrance verification. [Fort Pickens lot](https://www.nps.gov/planyourvisit/event-details.htm?id=A9559DFC-C0DC-02D2-50C3F82835A58939) · [East Slough park map](https://www.floridastateparks.org/sites/default/files/media/file/stg-brochure.pdf) · [FWC ramp inventory](https://gis.myfwc.com/mapping/rest/services/Open_Data/FWC_Florida_Boat_Ramp_Inventory/MapServer/4)
+
+## Android 1.3 device check
+
+December 8, 2026 · Galaxy S21 FE running Android 16 · EC Fishing 1.3 (version code 3)
+
+- Installed the existing debug APK over 1.2 (version code 2) with `adb install -r`. Confirmed that the APK’s 46-spot catalog matched the source and that a cold launch reached Explore with Access, List, and Saved visible.
+- Check that saved spots and appearance carried over, then test directions and conditions on the phone.
+
+## Android 1.4 device check
+
+December 8, 2026 · Galaxy S21 FE running Android 16 · EC Fishing 1.4 (version code 4)
+
+- Built the debug APK, ran 11 unit tests, and ran Android lint. Installed over the existing app with `adb install -r` and confirmed a cold launch.
+- Opened Help & FAQ and expanded the license answer. Opened Nearby essentials at Venice Fishing Pier and confirmed all three search links. Spot Details showed Refresh conditions and the last check in the spot’s local time.
+- Viewed the fishing deck overlay and source links at Venice Fishing Pier. Android’s geocoder put the approximate parking pin on the pier. The app offered written parking details and withheld the walking route for that pin.
+- Opened the walking route from the verified parking pin at Thomas Pilcher Park and confirmed the handoff to Google Maps.

@@ -11,6 +11,12 @@
 - Check fishing access, parking, hourly weather, and tides. Save a spot or share a visit plan.
 - Runs on Apple silicon and Intel Macs with macOS 14 or later.
 
+## Android 1.4 · Local build
+
+- See mapped fishing areas and restrictions in Directions where catalog coverage is available. Open Google Maps for drive time or a walking route from a verified parking pin.
+- Search for restrooms, parking, and bait shops from Nearby essentials. Open Help & FAQ from Explore.
+- Refresh live conditions from Spot Details and see when the app last checked.
+
 ## iPhone and iPad 1.3 · Released
 
 - Browse 46 public shore and pier spots across eight Florida coastal regions. This update adds twelve spots from the Nature Coast and Tampa Bay to the Keys and Atlantic coast.

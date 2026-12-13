@@ -12,10 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -69,7 +66,7 @@ internal fun AtlasApp(
     val tabPadding = 68.dp
     var activeTab by rememberSaveable { mutableStateOf(AtlasTab.EXPLORE) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
-    var showIntroHelp by rememberSaveable { mutableStateOf(false) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
     var exploreSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var savedSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var exploreDirectionsId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -151,10 +148,10 @@ internal fun AtlasApp(
                                     onDirections = { setDirections(it.id) },
                                 ) {
                                     Row {
-                                        IconButton(onClick = { showIntroHelp = true }, modifier = Modifier.size(44.dp)) {
+                                        IconButton(onClick = { showHelp = true }, modifier = Modifier.size(44.dp)) {
                                             AtlasIcon(
                                                 AtlasSymbol.HELP, Modifier.size(20.dp), colors.accent,
-                                                contentDescription = stringResource(R.string.walkthrough_help),
+                                                contentDescription = stringResource(R.string.help_title),
                                             )
                                         }
                                         AppearanceMenu(state.appearance, model::setAppearance) { showAbout = true }
@@ -183,22 +180,12 @@ internal fun AtlasApp(
         }
     }
     if (showAbout) AboutScreen { showAbout = false }
-    if (showIntroHelp) {
-        AlertDialog(
-            onDismissRequest = { showIntroHelp = false },
-            containerColor = colors.paper,
-            titleContentColor = colors.ink,
-            textContentColor = colors.muted,
-            title = { Text(stringResource(R.string.walkthrough_replay_title)) },
-            text = { Text(stringResource(R.string.walkthrough_replay_detail)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showIntroHelp = false
-                    onReplayIntro()
-                }) { Text(stringResource(R.string.walkthrough_replay)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showIntroHelp = false }) { Text(stringResource(android.R.string.cancel)) }
+    if (showHelp) {
+        HelpScreen(
+            onDone = { showHelp = false },
+            onReplayIntro = {
+                showHelp = false
+                onReplayIntro()
             },
         )
     }
