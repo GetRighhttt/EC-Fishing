@@ -29,29 +29,9 @@ struct ParkingRoutes {
         }
         try Task.checkCancellation()
 
-        // Apple Maps may stop at a nearby road when it cannot route all the way to a pier.
-        for route in response.routes where route.transportType == .walking {
-            let line = route.polyline
-            guard
-                line.pointCount >= 2,
-                route.expectedTravelTime.isFinite,
-                route.expectedTravelTime > 0,
-                route.distance.isFinite,
-                route.distance > 0
-            else {
-                continue
-            }
-            let points = line.points()
-            let parkingOffset = points[0].distance(to: MKMapPoint(parking))
-            let fishingOffset = points[line.pointCount - 1].distance(to: MKMapPoint(fishing))
-            guard parkingOffset <= 50, fishingOffset <= 50 else { continue }
-            return Walk(
-                coordinates: (0..<line.pointCount).map { points[$0].coordinate },
-                expectedTravelTime: route.expectedTravelTime,
-                distance: route.distance
-            )
-        }
-        return nil
+        return response.routes.lazy.compactMap {
+            walkingPreview(for: $0, from: parking, to: fishing)
+        }.first
     }
 
     func drivingTime(from location: CLLocationCoordinate2D, to parking: CLLocationCoordinate2D) async throws -> TimeInterval? {
@@ -65,6 +45,32 @@ struct ParkingRoutes {
         try Task.checkCancellation()
         let time = estimate.expectedTravelTime
         return time.isFinite && time >= 0 ? time : nil
+    }
+
+    /// Apple Maps may stop at a nearby road, so a preview must reach both requested endpoints.
+    private func walkingPreview(
+        for route: MKRoute, from parking: CLLocationCoordinate2D, to fishing: CLLocationCoordinate2D
+    ) -> Walk? {
+        guard route.transportType == .walking else { return nil }
+        let line = route.polyline
+        guard
+            line.pointCount >= 2,
+            route.expectedTravelTime.isFinite,
+            route.expectedTravelTime > 0,
+            route.distance.isFinite,
+            route.distance > 0
+        else {
+            return nil
+        }
+        let points = line.points()
+        let parkingOffset = points[0].distance(to: MKMapPoint(parking))
+        let fishingOffset = points[line.pointCount - 1].distance(to: MKMapPoint(fishing))
+        guard parkingOffset <= 50, fishingOffset <= 50 else { return nil }
+        return Walk(
+            coordinates: (0..<line.pointCount).map { points[$0].coordinate },
+            expectedTravelTime: route.expectedTravelTime,
+            distance: route.distance
+        )
     }
 
     private func directions(
