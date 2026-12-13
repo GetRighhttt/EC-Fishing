@@ -89,7 +89,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				"CURRENT_PROJECT_VERSION[sdk=macosx*]" = 1;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				DEVELOPMENT_TEAM = 5P5T7XT5P2;
@@ -107,7 +107,7 @@
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Use your location when you ask to center the fishing map or estimate driving time to parking.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "$(INFOPLIST_KEY_NSLocationWhenInUseUsageDescription)";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3.1;
+				MARKETING_VERSION = 1.3.2;
 				"MARKETING_VERSION[sdk=macosx*]" = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = GetRight.FloridaFishing;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -123,7 +123,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				"CURRENT_PROJECT_VERSION[sdk=macosx*]" = 1;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				DEVELOPMENT_TEAM = 5P5T7XT5P2;
@@ -141,7 +141,7 @@
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Use your location when you ask to center the fishing map or estimate driving time to parking.";
 				INFOPLIST_KEY_NSLocationUsageDescription = "$(INFOPLIST_KEY_NSLocationWhenInUseUsageDescription)";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3.1;
+				MARKETING_VERSION = 1.3.2;
 				"MARKETING_VERSION[sdk=macosx*]" = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = GetRight.FloridaFishing;
 				PRODUCT_NAME = "$(TARGET_NAME)";

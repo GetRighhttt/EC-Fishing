@@ -119,8 +119,6 @@ struct ExploreView<MoreMenu: View>: View {
                 let selected = model.selectedID == spot.id
                 Button {
                     selectMapSpot(spot)
-                    let region = MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 6_000, longitudinalMeters: 6_000)
-                    withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
                 } label: {
                     SpotRow(spot: spot, showsDisclosure: false)
                         .padding(.horizontal, 16)
@@ -352,26 +350,9 @@ struct ExploreView<MoreMenu: View>: View {
         Map(position: $mapPosition) {
             ForEach(model.visibleSpots) { spot in
                 Annotation(spot.name, coordinate: spot.coordinate, anchor: .bottom) {
-                    let selected = model.selectedID == spot.id
-                    Button {
+                    SpotPin(spot: spot, colors: colors, selectedID: $model.selectedID) {
                         selectMapSpot(spot)
-                    } label: {
-                        Image(systemName: spot.access == .pier ? "water.waves" : "figure.walk")
-                            .font(.caption.weight(.heavy))
-                            .frame(width: 30, height: 30)
-                            .foregroundStyle(colors.onAccent)
-                            .background(colors.accent, in: Circle())
-                            .overlay { Circle().strokeBorder(colors.paper, lineWidth: 2) }
-                            .padding(3)
-                            .overlay {
-                                if selected { Circle().strokeBorder(colors.accent, lineWidth: 2) }
-                            }
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(spot.name)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
                 .annotationTitles(.hidden)
             }
@@ -484,6 +465,8 @@ struct ExploreView<MoreMenu: View>: View {
     private func selectMapSpot(_ spot: SpotUIModel) {
         searchFocused = false
         withAnimation(reduceMotion ? nil : .spotSelection) { model.selectedID = spot.id }
+        let region = MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 8_000, longitudinalMeters: 8_000)
+        withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
     }
 
     private func reframeSearch(showMap: Bool) {
@@ -492,11 +475,41 @@ struct ExploreView<MoreMenu: View>: View {
         let region: MKCoordinateRegion
         if spots.count == 1, let spot = spots.first {
             region = MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 1_800, longitudinalMeters: 1_800)
-        } else if let bounds = FishingMapRegion.fitting(spots.map(\.coordinate), minimumSpan: 0.02, padding: 1.25) {
+        } else if let bounds = FishingMapRegion.fitting(spots.map(\.coordinate), minimumSpan: 0.02, padding: 1.65) {
             region = bounds
         } else {
             return
         }
         withAnimation(reduceMotion ? nil : .mapReframe) { mapPosition = .region(region) }
+    }
+}
+
+/// Reads selection inside the annotation so the ring updates when MapKit reuses the pin view.
+private struct SpotPin: View {
+    let spot: SpotUIModel
+    let colors: AtlasColors
+    @Binding var selectedID: String?
+    let select: () -> Void
+
+    private var isSelected: Bool { selectedID == spot.id }
+
+    var body: some View {
+        Button(action: select) {
+            Image(systemName: spot.access == .pier ? "water.waves" : "figure.walk")
+                .font(.caption.weight(.heavy))
+                .frame(width: 30, height: 30)
+                .foregroundStyle(colors.onAccent)
+                .background(colors.accent, in: Circle())
+                .overlay { Circle().strokeBorder(colors.paper, lineWidth: 2) }
+                .padding(3)
+                .overlay {
+                    if isSelected { Circle().strokeBorder(colors.accent, lineWidth: 2) }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(spot.name)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

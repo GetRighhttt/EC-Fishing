@@ -6,12 +6,34 @@ The App Store version is the number people see. In Xcode, **Version** sets `MARK
 
 The build number identifies an individual upload. In Xcode, **Build** sets `CURRENT_PROJECT_VERSION`, which becomes `CFBundleVersion`. Use a single integer that increases with each upload. If 4 is the highest build used, upload `1.1 (5)`, then `1.1 (6)` if another build is needed. Check App Store Connect before choosing the number and confirm the processed build after upload. [Apple’s distribution guide](https://developer.apple.com/documentation/xcode/preparing-your-app-for-distribution)
 
+## December 13 map-selection bugfix preparation
+
+The local iOS target is `1.3.2 (9)`, bundle ID `GetRight.FloridaFishing`. On December 13, App Store Connect showed iOS `1.3.1 (8)` as Ready for Distribution. TestFlight's Build Uploads list ended at build 8 and had no 1.3.2 entry. The Mac target remains `1.0 (1)`.
+
+The candidate fixes map-pin highlighting and camera centering, with more padding around search results. The patched development build passed both Explore UI tests on iPhone 17 Pro. One test switched between two Navarre pins and back. The other checked selection, camera centering, and Directions on two piers. [Map regression note](MAP_PIN_REGRESSION.md)
+
+### What's New draft
+
+Tap a map pin to highlight the selected fishing spot and center it on the map. Search results now leave more room around nearby pins.
+
+### App Review notes draft
+
+EC Fishing helps anglers find public shore and pier fishing along Florida's coast. This update fixes selecting spots on the Explore map. No account or purchase is required.
+
+1. Open Explore, choose All regions, and search for Navarre.
+2. Tap a visible fishing pin. Its selection ring and spot details should update, and the camera should center on that spot.
+3. Tap a different pin without relaunching. Check that selection moves to the new spot, then open its details and Directions.
+4. Return to Explore, pan the map, and repeat the selection. Clear the search to browse the full catalog.
+
+Map imagery and routes need an internet connection. Location permission is optional for this flow.
+
 ## EC Fishing versions
 
 | Platform | Version | Status |
 | --- | --- | --- |
-| iPhone and iPad | `1.3.1 (8)` | Processed and selected in the iOS draft. Prepare for Submission. |
-| Mac | `1.0 (1)` | Processed and selected in the macOS draft. Prepare for Submission. Mac Catalyst supports macOS 14 and later on Apple silicon and Intel. |
+| iPhone and iPad | `1.3.2 (9)` | Local bugfix candidate. Patched development build passed iPhone Explore checks. |
+| iPhone and iPad | `1.3.1 (8)` | Ready for Distribution in App Store Connect, verified December 13, 2026. |
+| Mac | `1.0 (1)` | Ready for Distribution in App Store Connect, verified December 13, 2026. Mac Catalyst supports macOS 14 and later on Apple silicon and Intel. |
 | iPhone and iPad | `1.3 (7)` | Ready for Distribution in App Store Connect. |
 | iPhone | `1.3 (6)` | Earlier iPhone build withdrawn from review on December 7, 2026. |
 | Android | `1.4` (version code `4`) | Local debug build for the Galaxy S21 FE. |

@@ -1,5 +1,10 @@
 # EC Fishing changelog
 
+## iPhone and iPad 1.3.2 (9) · In preparation
+
+- Tap a map pin to highlight the selected fishing spot and center it on the map.
+- Search results have more map padding so nearby pins are easier to reach.
+
 ## iPhone and iPad 1.3.1 · Release candidate
 
 - Look for the new blue EC icon with a wave.

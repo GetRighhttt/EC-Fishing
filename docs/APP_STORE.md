@@ -4,6 +4,12 @@ Stefan Bayne · December 6, 2026
 
 EC Fishing 1.2 went live in the U.S. App Store on December 7, 2026. The first release, 1.0, went live on December 6. See the release guide when preparing an update. [App Store listing](https://apps.apple.com/us/app/ec-fishing/id6843752918) · [Release guide](RELEASES.md)
 
+## December 13 status and bugfix preparation
+
+A read-only App Store Connect check on December 13, 2026 showed iOS `1.3.1 (8)` and Mac `1.0 (1)` as Ready for Distribution. TestFlight's latest iOS upload was build 8. Earlier draft statuses below are historical.
+
+The local iOS target is `1.3.2 (9)` for the Explore map-selection fix. See the release guide for the device results and current candidate status. [Bugfix release notes and review draft](RELEASES.md#december-13-map-selection-bugfix-preparation) · [Map regression evidence](MAP_PIN_REGRESSION.md)
+
 ## iPhone 1.2 update
 
 December 7, 2026 · EC Fishing 1.2 (5)
