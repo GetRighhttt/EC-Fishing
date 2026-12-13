@@ -95,7 +95,11 @@ struct ConditionsCalendar: View {
                     .fill(active ? colors.accent : colors.soft)
                     .animation(reduceMotion ? nil : .conditionsDaySelection, value: active)
                     .overlay {
-                        if active, rippleDay == day, !reduceMotion {
+                        if
+                            active,
+                            rippleDay == day,
+                            !reduceMotion
+                        {
                             ConditionsWaterRipple(tint: colors.onAccent)
                                 .clipShape(outline)
                         }

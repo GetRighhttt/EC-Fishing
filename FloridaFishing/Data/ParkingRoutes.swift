@@ -32,9 +32,15 @@ struct ParkingRoutes {
         // Apple Maps may stop at a nearby road when it cannot route all the way to a pier.
         for route in response.routes where route.transportType == .walking {
             let line = route.polyline
-            guard line.pointCount >= 2,
-                  route.expectedTravelTime.isFinite, route.expectedTravelTime > 0,
-                  route.distance.isFinite, route.distance > 0 else { continue }
+            guard
+                line.pointCount >= 2,
+                route.expectedTravelTime.isFinite,
+                route.expectedTravelTime > 0,
+                route.distance.isFinite,
+                route.distance > 0
+            else {
+                continue
+            }
             let points = line.points()
             let parkingOffset = points[0].distance(to: MKMapPoint(parking))
             let fishingOffset = points[line.pointCount - 1].distance(to: MKMapPoint(fishing))

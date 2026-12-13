@@ -58,9 +58,13 @@ struct SpotCatalog {
         }
 
         var spot: FishingSpot? {
-            guard let access = FishingSpot.Access(rawValue: access),
-                  (-90...90).contains(latitude), (-180...180).contains(longitude)
-            else { return nil }
+            guard
+                let access = FishingSpot.Access(rawValue: access),
+                (-90...90).contains(latitude),
+                (-180...180).contains(longitude)
+            else {
+                return nil
+            }
             return FishingSpot(
                 id: id, name: name, town: town, region: region ?? .northwestFlorida, access: access,
                 coordinate: .init(latitude: latitude, longitude: longitude),
@@ -78,12 +82,19 @@ struct SpotCatalog {
     }
 
     func load(bundle: Bundle = .main) throws -> [FishingSpot] {
-        guard let url = bundle.url(forResource: "FishingSpots", withExtension: "json")
-        else { throw CocoaError(.fileNoSuchFile) }
+        guard
+            let url = bundle.url(forResource: "FishingSpots", withExtension: "json")
+        else {
+            throw CocoaError(.fileNoSuchFile)
+        }
         let records = try JSONDecoder().decode([Record].self, from: Data(contentsOf: url))
         let spots = records.compactMap(\.spot)
-        guard spots.count == records.count, Set(spots.map(\.id)).count == spots.count
-        else { throw CocoaError(.fileReadCorruptFile) }
+        guard
+            spots.count == records.count,
+            Set(spots.map(\.id)).count == spots.count
+        else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
         return spots
     }
 }

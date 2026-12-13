@@ -53,7 +53,13 @@ struct AtlasRootView: View {
     @State private var markSettled = false
 
     private var readySpotDestination: SpotLaunchRequest.Destination? {
-        guard !showSplash, walkthrough.state.presentation != .firstLaunch, !model.catalogFailed else { return nil }
+        guard
+            !showSplash,
+            walkthrough.state.presentation != .firstLaunch,
+            !model.catalogFailed
+        else {
+            return nil
+        }
         return SpotLaunchRequest.shared.destination
     }
 

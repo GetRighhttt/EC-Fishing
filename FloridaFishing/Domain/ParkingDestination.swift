@@ -37,7 +37,13 @@ struct ParkingDestination {
 
     private static func streetKey(_ text: String) -> [String]? {
         let words = text.lowercased().split { !$0.isLetter && !$0.isNumber }
-        guard words.count > 1, let number = words.first, number.allSatisfy(\.isNumber) else { return nil }
+        guard
+            words.count > 1,
+            let number = words.first,
+            number.allSatisfy(\.isNumber)
+        else {
+            return nil
+        }
         return words.map { streetSpellings[String($0)] ?? String($0) }
     }
 }

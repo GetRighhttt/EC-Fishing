@@ -97,7 +97,11 @@ struct ExploreView<MoreMenu: View>: View {
                     }
                 }
                 .scrollDismissesKeyboard(.interactively)
-                if !model.catalogFailed, !model.visibleSpots.isEmpty, !searchFocused {
+                if
+                    !model.catalogFailed,
+                    !model.visibleSpots.isEmpty,
+                    !searchFocused
+                {
                     Divider().overlay(colors.line)
                     selectionShelf
                 }

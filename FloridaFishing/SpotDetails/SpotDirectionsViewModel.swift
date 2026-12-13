@@ -93,7 +93,13 @@ final class SpotDirectionsViewModel {
     }
 
     func requestWalkingRoute() {
-        guard let parking = parkingPin?.coordinate, walkingTask == nil, walkingPreview == nil else { return }
+        guard
+            let parking = parkingPin?.coordinate,
+            walkingTask == nil,
+            walkingPreview == nil
+        else {
+            return
+        }
         walkingState = .loading
         let fishing = spot.coordinate
         walkingTask = Task { [weak self] in

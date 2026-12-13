@@ -146,9 +146,11 @@ final class SpotDetailViewModel {
         case .failed:
             return .unavailable(String(localized: "Forecast unavailable."))
         case .ready(let value):
-            guard let hour = value.hours(for: visitDay).last(where: {
-                $0.start <= planArrival && planArrival < $0.start.addingTimeInterval(3600)
-            }) else {
+            guard
+                let hour = value.hours(for: visitDay).last(where: {
+                    $0.start <= planArrival && planArrival < $0.start.addingTimeInterval(3600)
+                })
+            else {
                 return .unavailable(String(localized: "No hourly forecast for this time."))
             }
             return .available(String(localized: "\(hour.temperature)°\(hour.unit) · \(hour.summary) · Wind \(hour.windDirection) \(hour.windSpeed)"))
@@ -199,8 +201,14 @@ final class SpotDetailViewModel {
     }
 
     private func recordConditionsCheckIfFinished(refresh: Int) {
-        guard !Task.isCancelled, refresh == conditionsRefresh,
-              completedConditionsRefresh != refresh, !isLoadingConditions else { return }
+        guard
+            !Task.isCancelled,
+            refresh == conditionsRefresh,
+            completedConditionsRefresh != refresh,
+            !isLoadingConditions
+        else {
+            return
+        }
         completedConditionsRefresh = refresh
         lastConditionsCheck = .now
     }
@@ -235,8 +243,14 @@ final class SpotDetailViewModel {
     }
 
     func loadTides(day requestedDay: VisitDay, refresh: Int) async {
-        guard !Task.isCancelled, refresh == conditionsRefresh,
-              visitDay == requestedDay, let station = spot.tideStation else { return }
+        guard
+            !Task.isCancelled,
+            refresh == conditionsRefresh,
+            visitDay == requestedDay,
+            let station = spot.tideStation
+        else {
+            return
+        }
         defer { recordConditionsCheckIfFinished(refresh: refresh) }
         if let cached = tideDays[requestedDay] {
             tides = .ready(cached)
@@ -252,14 +266,24 @@ final class SpotDetailViewModel {
             if !day.isPartial { tideDays[requestedDay] = day }
             tides = .ready(day)
         } catch {
-            if !Task.isCancelled, refresh == conditionsRefresh, visitDay == requestedDay {
+            if
+                !Task.isCancelled,
+                refresh == conditionsRefresh,
+                visitDay == requestedDay
+            {
                 tides = .failed(RequestFailure(error))
             }
         }
     }
 
     func loadWater(refresh: Int) async {
-        guard !Task.isCancelled, refresh == conditionsRefresh, let station = spot.waterStation else { return }
+        guard
+            !Task.isCancelled,
+            refresh == conditionsRefresh,
+            let station = spot.waterStation
+        else {
+            return
+        }
         defer { recordConditionsCheckIfFinished(refresh: refresh) }
         water = .loading
         do {

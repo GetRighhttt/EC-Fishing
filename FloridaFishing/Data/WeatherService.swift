@@ -22,11 +22,18 @@ struct WeatherService: Sendable {
         for coordinate: FishingSpot.Coordinate, in timeZone: TimeZone,
         startingAt firstDate: Date, now: Date = .now
     ) async throws -> SpotForecast {
-        guard let lookup = URL(string: "https://api.weather.gov/points/\(point(for: coordinate))")
-        else { throw URLError(.badURL) }
+        guard
+            let lookup = URL(string: "https://api.weather.gov/points/\(point(for: coordinate))")
+        else {
+            throw URLError(.badURL)
+        }
         let point = try await read(NWSResponse.Envelope<NWSResponse.Point>.self, at: lookup).properties
-        guard point.forecastHourly.scheme == "https", point.forecastHourly.host == "api.weather.gov"
-        else { throw URLError(.badURL) }
+        guard
+            point.forecastHourly.scheme == "https",
+            point.forecastHourly.host == "api.weather.gov"
+        else {
+            throw URLError(.badURL)
+        }
 
         let payload = try await read(NWSResponse.Envelope<NWSResponse.Forecast>.self, at: point.forecastHourly)
         return try payload.properties.forecast(in: timeZone, startingAt: firstDate, now: now)

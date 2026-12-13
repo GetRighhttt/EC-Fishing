@@ -31,8 +31,14 @@ struct NOAATideResponse: Decodable {
         guard let predictions else { throw URLError(.cannotParseResponse) }
         let formatter = NOAADataAPI.utcFormatter("yyyy-MM-dd HH:mm")
         return predictions.compactMap { record in
-            guard let time = formatter.date(from: record.t), interval.contains(time),
-                  let feet = Double(record.v), feet.isFinite else { return nil }
+            guard
+                let time = formatter.date(from: record.t),
+                interval.contains(time),
+                let feet = Double(record.v),
+                feet.isFinite
+            else {
+                return nil
+            }
             return TidePoint(time: time, feet: feet, kind: record.type.flatMap(TidePoint.Kind.init(rawValue:)))
         }.sorted { $0.time < $1.time }
     }

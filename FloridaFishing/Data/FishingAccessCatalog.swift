@@ -32,9 +32,12 @@ enum FishingAccessCatalog {
         let coordinates: [CoordinateRecord]
 
         var segment: FishingAccessArea.Segment? {
-            guard coordinates.count > 1,
-                  coordinates.allSatisfy({ (-90...90).contains($0.latitude) && (-180...180).contains($0.longitude) })
-            else { return nil }
+            guard
+                coordinates.count > 1,
+                coordinates.allSatisfy({ (-90...90).contains($0.latitude) && (-180...180).contains($0.longitude) })
+            else {
+                return nil
+            }
             return FishingAccessArea.Segment(
                 id: id, label: label, rule: rule,
                 coordinates: coordinates.map { .init(latitude: $0.latitude, longitude: $0.longitude) }
@@ -48,10 +51,13 @@ enum FishingAccessCatalog {
     }
 
     private static let bundled: [String: FishingAccessArea] = {
-        guard let url = Bundle.main.url(forResource: "FishingAccess", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let records = try? JSONDecoder().decode([String: Record].self, from: data)
-        else { return [:] }
+        guard
+            let url = Bundle.main.url(forResource: "FishingAccess", withExtension: "json"),
+            let data = try? Data(contentsOf: url),
+            let records = try? JSONDecoder().decode([String: Record].self, from: data)
+        else {
+            return [:]
+        }
         return records.compactMapValues(\.area)
     }()
 

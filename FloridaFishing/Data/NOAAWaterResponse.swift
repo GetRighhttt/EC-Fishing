@@ -52,12 +52,16 @@ struct NOAAWaterResponse: Decodable {
         let formatter = NOAADataAPI.utcFormatter("yyyy-MM-dd HH:mm")
 
         return data.compactMap { record -> WaterObservation.Reading? in
-            guard let rawValue = product == .salinity ? record.salinity : record.value,
-                  let value = Double(rawValue), value.isFinite,
-                  product != .salinity || value >= 0,
-                  let timestamp = formatter.date(from: record.time),
-                  (-5 * 60...30 * 60).contains(now.timeIntervalSince(timestamp))
-            else { return nil }
+            guard
+                let rawValue = product == .salinity ? record.salinity : record.value,
+                let value = Double(rawValue),
+                value.isFinite,
+                product != .salinity || value >= 0,
+                let timestamp = formatter.date(from: record.time),
+                (-5 * 60...30 * 60).contains(now.timeIntervalSince(timestamp))
+            else {
+                return nil
+            }
             return .init(value: value, measuredAt: timestamp)
         }.max { $0.measuredAt < $1.measuredAt }
     }

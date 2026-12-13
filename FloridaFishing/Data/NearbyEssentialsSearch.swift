@@ -78,9 +78,14 @@ struct NearbyEssentialsSearch {
     }
 
     private func match(for item: MKMapItem, category: Category, origin: CLLocation) -> Match? {
-        guard let name = item.name?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !name.isEmpty, category.matches(item, name: name),
-              let location = location(for: item) else { return nil }
+        guard
+            let name = item.name?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !name.isEmpty,
+            category.matches(item, name: name),
+            let location = location(for: item)
+        else {
+            return nil
+        }
         let distance = location.distance(from: origin)
         guard distance <= category.radius else { return nil }
         return Match(
