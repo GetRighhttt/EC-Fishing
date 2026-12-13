@@ -8,9 +8,9 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 
 ## December 13 map-selection bugfix preparation
 
-The iOS target is `1.3.2 (9)`, bundle ID `GetRight.FloridaFishing`. On December 13, App Store Connect showed iOS `1.3.1 (8)` and Mac `1.0 (1)` as Ready for Distribution. Build 8 was the latest iOS upload. The iOS `1.3.2` draft is in Prepare for Submission and the release build awaits upload. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/inflight)
+The iOS target is `1.3.2 (9)`, bundle ID `GetRight.FloridaFishing`. On December 13, App Store Connect showed iOS `1.3.1 (8)` and Mac `1.0 (1)` as Ready for Distribution. Xcode uploaded build 9 at 4:01 a.m. Central. App Store Connect finished processing and showed Ready to Submit. The iOS `1.3.2` draft is in Prepare for Submission. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/inflight)
 
-The candidate fixes map-pin highlighting and camera centering, with more padding around search results. The signed iOS Release archive came from `49b5f2c` and is available in Xcode Organizer. Xcode exported an App Store-signed IPA locally. Apple-side validation and build upload are pending.
+The candidate fixes map-pin highlighting and camera centering, with more padding around search results. The signed iOS Release archive came from `49b5f2c` and is available in Xcode Organizer. Xcode exported an App Store-signed IPA locally, and Apple's archive validation passed on December 13.
 
 Both Explore UI tests passed on an iPhone 17 Pro running iOS 27.3 with the app installed from the `1.3.2 (9)` archive. One test switched between two Navarre pins and back. The other checked selection, camera centering, and Directions on two piers. [Map regression note](MAP_PIN_REGRESSION.md)
 
@@ -41,7 +41,7 @@ Map imagery and routes need an internet connection. Location permission is optio
 
 | Platform | Version | Status |
 | --- | --- | --- |
-| iPhone and iPad | `1.3.2 (9)` | Signed archive and local App Store export. iPhone Explore checks passed. Draft in Prepare for Submission. |
+| iPhone and iPad | `1.3.2 (9)` | Validated, uploaded, and processed December 13. Build Ready to Submit. Draft in Prepare for Submission. |
 | iPhone and iPad | `1.3.1 (8)` | Ready for Distribution in App Store Connect, verified December 13, 2026. |
 | Mac | `1.0 (1)` | Ready for Distribution in App Store Connect, verified December 13, 2026. Mac Catalyst supports macOS 14 and later on Apple silicon and Intel. |
 | iPhone and iPad | `1.3 (7)` | Ready for Distribution in App Store Connect. |
