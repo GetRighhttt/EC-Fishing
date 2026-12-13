@@ -8,13 +8,23 @@ The build number identifies an individual upload. In Xcode, **Build** sets `CURR
 
 ## December 13 map-selection bugfix preparation
 
-The local iOS target is `1.3.2 (9)`, bundle ID `GetRight.FloridaFishing`. On December 13, App Store Connect showed iOS `1.3.1 (8)` as Ready for Distribution. TestFlight's Build Uploads list ended at build 8 and had no 1.3.2 entry. The Mac target remains `1.0 (1)`.
+The iOS target is `1.3.2 (9)`, bundle ID `GetRight.FloridaFishing`. On December 13, App Store Connect showed iOS `1.3.1 (8)` and Mac `1.0 (1)` as Ready for Distribution. Build 8 was the latest iOS upload. The iOS `1.3.2` draft is in Prepare for Submission and the release build awaits upload. [App Store Connect draft](https://appstoreconnect.apple.com/apps/6843752918/distribution/ios/version/inflight)
 
-The candidate fixes map-pin highlighting and camera centering, with more padding around search results. The patched development build passed both Explore UI tests on iPhone 17 Pro. One test switched between two Navarre pins and back. The other checked selection, camera centering, and Directions on two piers. [Map regression note](MAP_PIN_REGRESSION.md)
+The candidate fixes map-pin highlighting and camera centering, with more padding around search results. The signed iOS Release archive came from `49b5f2c` and is available in Xcode Organizer. Xcode exported an App Store-signed IPA locally. Apple-side validation and build upload are pending.
 
-### What's New draft
+Both Explore UI tests passed on an iPhone 17 Pro running iOS 27.3 with the app installed from the `1.3.2 (9)` archive. One test switched between two Navarre pins and back. The other checked selection, camera centering, and Directions on two piers. [Map regression note](MAP_PIN_REGRESSION.md)
 
-Tap a map pin to highlight the selected fishing spot and center it on the map. Search results now leave more room around nearby pins.
+### Description addition and What's New
+
+The U.S. English description and What's New were saved and verified by reloading the draft.
+
+**Description addition**
+
+> In this update, we fixed an issue where tapping a fishing spot could leave the previous pin highlighted or fail to center the map. We're keeping a close eye on how the app works as we add new features.
+
+**What's New**
+
+> Fixed an issue where tapping a fishing spot could leave the previous pin highlighted or fail to center the map.
 
 ### App Review notes draft
 
@@ -31,7 +41,7 @@ Map imagery and routes need an internet connection. Location permission is optio
 
 | Platform | Version | Status |
 | --- | --- | --- |
-| iPhone and iPad | `1.3.2 (9)` | Local bugfix candidate. Patched development build passed iPhone Explore checks. |
+| iPhone and iPad | `1.3.2 (9)` | Signed archive and local App Store export. iPhone Explore checks passed. Draft in Prepare for Submission. |
 | iPhone and iPad | `1.3.1 (8)` | Ready for Distribution in App Store Connect, verified December 13, 2026. |
 | Mac | `1.0 (1)` | Ready for Distribution in App Store Connect, verified December 13, 2026. Mac Catalyst supports macOS 14 and later on Apple silicon and Intel. |
 | iPhone and iPad | `1.3 (7)` | Ready for Distribution in App Store Connect. |

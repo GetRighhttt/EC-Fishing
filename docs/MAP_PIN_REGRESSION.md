@@ -1,6 +1,6 @@
 # EC Fishing map pin regression
 
-Recorded December 13, 2026. Source: [ExploreView.swift](../FloridaFishing/Explore/ExploreView.swift).
+Recorded December 13, 2026. [ExploreView.swift](../FloridaFishing/Explore/ExploreView.swift)
 
 ## Observed behavior
 
@@ -16,7 +16,7 @@ The fix moves the pin into a `SpotPin` child with a binding to `selectedID`. The
 
 A repeat-tap check found that the search for Navarre returned two spots, but the tight camera framing clipped Navarre Park's pin at the map edge. The map now adds more room around multiple search results. The wider region after a tap also leaves room for nearby pins.
 
-On the iPhone 17 Pro, the UI test searched Navarre and switched from Navarre Park to Navarre Beach Fishing Pier and back without relaunching. The spot card and selected trait moved to each pin, and the previous pin lost its selected trait. Separate taps on Pensacola Beach Gulf Pier and M.B. Miller County Pier also verified that their pins centered and Directions opened.
+On an iPhone 17 Pro running iOS 27.3, the signed `1.3.2 (9)` Release build passed the UI test that searched Navarre and switched from Navarre Park to Navarre Beach Fishing Pier and back without relaunching. The spot card and selected trait moved to each pin, and the previous pin lost its selected trait. Separate taps on Pensacola Beach Gulf Pier and M.B. Miller County Pier also verified that their pins centered and Directions opened.
 
 ## Reusable regression checks
 
